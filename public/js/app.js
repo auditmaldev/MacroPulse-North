@@ -13,6 +13,7 @@ const state = {
   compareB: { key: 'policy_rate', yMin: '', yMax: '', yStep: '' },
   searchIndex: [],
   cmdSelectedIdx: 0,
+  revealObserver: null,
 };
 
 const TONE_SPARK_COLORS = {
@@ -21,6 +22,63 @@ const TONE_SPARK_COLORS = {
   neg: '#ef4444',
   neutral: '#38bdf8',
 };
+
+const ICON_PATHS = {
+  gdp: '<path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>',
+  labour: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+  inflation: '<path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-3-7-1 2-2 2-2 2s1-3-2-5z"/>',
+  markets: '<path d="M3 10h18M5 10v8M12 10v8M19 10v8M2 18h20M12 2l10 5H2l10-5z"/>',
+  housing: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',
+  tools: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>',
+  fx: '<line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  curve: '<path d="M3 3v18h18"/><path d="M7 15c3-5 6-7 12-8"/>',
+  pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  arrow: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+};
+
+const SECTION_META = {
+  gdp: { title: 'GDP & Domestic Output', sub: 'Quarterly Statistics Canada expenditure accounts and growth drivers', icon: 'gdp' },
+  labour: { title: 'Labour Market & Wages', sub: 'Monthly Labour Force Survey unemployment, job creation, and hourly wages', icon: 'labour' },
+  inflation: { title: 'Inflation & Bank of Canada Core', sub: 'Headline CPI alongside BoC CPI-trim, CPI-median, and the 2.0% midpoint', icon: 'inflation' },
+  markets: { title: 'Bank of Canada, Yields & FX', sub: 'Policy overnight target, Government of Canada yield curve, and USD/CAD', icon: 'markets' },
+  housing: { title: 'Housing Starts & Provincial Snapshot', sub: 'CMHC national SAAR housing starts and regional provincial comparison', icon: 'housing' },
+  tools: { title: 'Compare, Taylor Rule & Calendar', sub: 'Side-by-side custom Y-axis charts, policy rate model, G7 table, and release dates', icon: 'tools' },
+};
+
+function icon(name) {
+  const path = ICON_PATHS[name] || ICON_PATHS.gdp;
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+}
+
+/* ---------- Scroll Reveal Observer ---------- */
+function initScrollReveal() {
+  if (state.revealObserver) state.revealObserver.disconnect();
+  const nodes = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    nodes.forEach((el) => el.classList.add('in-view'));
+    return;
+  }
+
+  state.revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          state.revealObserver.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+  );
+
+  nodes.forEach((el) => {
+    if (!el.classList.contains('in-view')) state.revealObserver.observe(el);
+  });
+}
 
 /* ---------- Theme ---------- */
 function initTheme() {
@@ -37,8 +95,10 @@ function initTheme() {
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  const btn = document.getElementById('btn-theme');
-  if (btn) btn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+  const label = document.getElementById('theme-label');
+  const ico = document.getElementById('theme-ico');
+  if (label) label.textContent = theme === 'dark' ? 'Light' : 'Dark';
+  if (ico) ico.innerHTML = theme === 'dark' ? ICON_PATHS.sun : ICON_PATHS.moon;
 }
 
 /* ---------- Header Dropdown Tabs ---------- */
@@ -72,7 +132,7 @@ function initHeaderDropdowns() {
       closeTimer = setTimeout(() => {
         dd.classList.remove('open');
         trigger?.setAttribute('aria-expanded', 'false');
-      }, 150);
+      }, 160);
     };
 
     dd.addEventListener('mouseenter', open);
@@ -122,10 +182,10 @@ function updateDropdownStats() {
   setTxt('dd-stat-housing', k.housing_starts.value);
 }
 
-/* ---------- Live Ticker Tape ---------- */
+/* ---------- Smooth Marquee Ticker ---------- */
 function renderTicker() {
-  const host = document.getElementById('ticker-inner');
-  if (!host || !state.data) return;
+  const track = document.getElementById('ticker-track');
+  if (!track || !state.data) return;
   const k = state.data.kpis;
   const items = [
     { lbl: 'BOC RATE', val: k.policy_rate.value, delta: k.policy_rate.delta, tone: k.policy_rate.tone },
@@ -137,7 +197,7 @@ function renderTicker() {
     { lbl: 'STARTS', val: k.housing_starts.value, delta: k.housing_starts.delta, tone: 'neutral' },
   ];
 
-  const html = items
+  const singleHtml = items
     .map(
       (it) => `
       <span class="ticker-item">
@@ -153,7 +213,9 @@ function renderTicker() {
     ? `<span class="ticker-item"><span class="ticker-lbl">NEXT</span><span class="ticker-val">${escapeHtml(nextRel.release)} (${escapeHtml(nextRel.date)})</span></span>`
     : '';
 
-  host.innerHTML = `<span class="ticker-badge">CA LIVE</span>${html}${nextHtml}`;
+  const group = `${singleHtml}${nextHtml}`;
+  // Duplicate once so translateX(-50%) loops seamlessly
+  track.innerHTML = group + group;
 }
 
 /* ---------- Command Desk: Spotlight Chart + Watchlist Ledger ---------- */
@@ -253,7 +315,7 @@ function renderPulseAndLedger() {
         <div class="meter-row">
           <div class="meter-top">
             <span><strong>${escapeHtml(label)}</strong> · ${escapeHtml(text)}</span>
-            <span>${z >= 0 ? '+' : ''}${z.toFixed(1)} σ</span>
+            <span class="meter-val">${z >= 0 ? '+' : ''}${z.toFixed(1)} σ</span>
           </div>
           <div class="meter-track">
             <div class="meter-fill" style="left:${left}%;width:${Math.max(2, pct)}%;background:${color};"></div>
@@ -262,19 +324,19 @@ function renderPulseAndLedger() {
         </div>`;
     };
     metersHost.innerHTML =
-      buildBar('ACTIVITY', vc.activityZ, vc.activityLabel, '#38bdf8') +
-      buildBar('INFLATION', vc.inflationZ, vc.inflationLabel, '#f59e0b');
+      buildBar('Activity', vc.activityZ, vc.activityLabel, '#38bdf8') +
+      buildBar('Inflation', vc.inflationZ, vc.inflationLabel, '#f59e0b');
   }
 
   const ledgerHost = document.getElementById('ledger-list');
   if (!ledgerHost) return;
   const watchlist = [
-    { spot: 'cpi_multi', kpi: state.data.kpis.cpi_headline, sub: `Core Trim ${state.data.kpis.cpi_trim.value}` },
-    { spot: 'real_gdp', kpi: state.data.kpis.real_gdp, sub: state.data.kpis.real_gdp.asOf },
-    { spot: 'unemployment_rate', kpi: state.data.kpis.unemployment_rate, sub: `Jobs ${state.data.kpis.employment_change.value}` },
-    { spot: 'policy_rate', kpi: state.data.kpis.policy_rate, sub: state.data.kpis.policy_rate.asOf },
-    { spot: 'yield_curve', kpi: state.data.kpis.goc_10y, sub: `Slope ${state.data.kpis.spread_10y2y.value}` },
-    { spot: 'usdcad', kpi: state.data.kpis.usdcad, sub: state.data.kpis.usdcad.asOf },
+    { spot: 'cpi_multi', icon: 'inflation', kpi: state.data.kpis.cpi_headline, sub: `Core Trim ${state.data.kpis.cpi_trim.value}` },
+    { spot: 'real_gdp', icon: 'gdp', kpi: state.data.kpis.real_gdp, sub: state.data.kpis.real_gdp.asOf },
+    { spot: 'unemployment_rate', icon: 'labour', kpi: state.data.kpis.unemployment_rate, sub: `Jobs ${state.data.kpis.employment_change.value}` },
+    { spot: 'policy_rate', icon: 'markets', kpi: state.data.kpis.policy_rate, sub: state.data.kpis.policy_rate.asOf },
+    { spot: 'yield_curve', icon: 'curve', kpi: state.data.kpis.goc_10y, sub: `Slope ${state.data.kpis.spread_10y2y.value}` },
+    { spot: 'usdcad', icon: 'fx', kpi: state.data.kpis.usdcad, sub: state.data.kpis.usdcad.asOf },
   ];
 
   ledgerHost.innerHTML = '';
@@ -286,7 +348,7 @@ function renderPulseAndLedger() {
     const tone = sanitizeTone(item.kpi.tone);
     row.innerHTML = `
       <span>
-        <span class="ledger-name">${escapeHtml(item.kpi.label)}</span>
+        <span class="ledger-name">${icon(item.icon)} ${escapeHtml(item.kpi.label)}</span>
         <span class="ledger-sub">${escapeHtml(item.sub)}</span>
       </span>
       <span class="ledger-val">${escapeHtml(item.kpi.value)}</span>
@@ -295,6 +357,56 @@ function renderPulseAndLedger() {
     row.addEventListener('click', () => renderSpotlight(item.spot));
     ledgerHost.append(row);
   }
+}
+
+/* ---------- Horizontal Scrollable Provincial Rail ---------- */
+function renderProvincialRail() {
+  const rail = document.getElementById('prov-rail');
+  if (!rail || !state.data?.tables?.provinces) return;
+  rail.innerHTML = '';
+
+  for (const p of state.data.tables.provinces) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'rail-card reveal';
+    const cpiNum = parseFloat(p.cpiYoy);
+    const tone = Number.isFinite(cpiNum) && cpiNum > 3.0 ? 'warn' : 'pos';
+
+    card.innerHTML = `
+      <div class="rail-head">
+        <span class="rail-title">${escapeHtml(p.region)}</span>
+        <span class="pill tone-${tone}">${escapeHtml(p.cpiYoy)} CPI</span>
+      </div>
+      <div class="rail-stats">
+        <div>
+          <span class="rail-stat-lbl">Unemp.</span>
+          <span class="rail-stat-val">${escapeHtml(p.unemployment)}</span>
+        </div>
+        <div>
+          <span class="rail-stat-lbl">CPI YoY</span>
+          <span class="rail-stat-val">${escapeHtml(p.cpiYoy)}</span>
+        </div>
+        <div>
+          <span class="rail-stat-lbl">Starts</span>
+          <span class="rail-stat-val">${escapeHtml(p.startsSaar)}</span>
+        </div>
+      </div>
+      <p class="rail-note">${escapeHtml(p.trend)}</p>
+    `;
+    card.addEventListener('click', () => navigateToSection('housing', 'table-provinces'));
+    rail.append(card);
+  }
+}
+
+function wireRailControls() {
+  const rail = document.getElementById('prov-rail');
+  if (!rail) return;
+  document.getElementById('rail-prev')?.addEventListener('click', () => {
+    rail.scrollBy({ left: -300, behavior: 'smooth' });
+  });
+  document.getElementById('rail-next')?.addEventListener('click', () => {
+    rail.scrollBy({ left: 300, behavior: 'smooth' });
+  });
 }
 
 /* ---------- Data Loading & Live BoC Sync ---------- */
@@ -306,10 +418,10 @@ async function loadSnapshot() {
 
 async function syncLiveBoC() {
   const btn = document.getElementById('btn-live-sync');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Syncing...';
-  }
+  const lbl = document.getElementById('sync-btn-label');
+  if (btn) btn.disabled = true;
+  if (lbl) lbl.textContent = 'Syncing...';
+
   try {
     const seriesCodes = ['V39079', 'FXUSDCAD', 'BD.CDN.10YR.DQ.YLD', 'BD.CDN.2YR.DQ.YLD'];
     const res = await fetch(`${BOC_VALET}/${seriesCodes.join(',')}/json?recent=12`);
@@ -365,14 +477,12 @@ async function syncLiveBoC() {
   } catch (err) {
     showToast('Could not reach Bank of Canada Valet API (showing cached snapshot).');
   } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = 'Sync BoC';
-    }
+    if (btn) btn.disabled = false;
+    if (lbl) lbl.textContent = 'Sync BoC';
   }
 }
 
-/* ---------- 12-KPI Shared-Border Matrix ---------- */
+/* ---------- Roomy 4-Column KPI Grid ---------- */
 function renderKPIs() {
   const grid = document.getElementById('kpi-grid');
   if (!grid || !state.data) return;
@@ -382,13 +492,15 @@ function renderKPIs() {
     const btn = document.createElement('button');
     btn.type = 'button';
     const tone = sanitizeTone(kpi.tone);
-    btn.className = 'kpi-cell';
+    btn.className = 'kpi-card reveal';
     btn.dataset.tone = tone;
     btn.setAttribute('aria-label', `${kpi.label}: ${kpi.value} ${kpi.unit}, as of ${kpi.asOf}`);
 
+    const icoName = kpi.seriesKey === 'usdcad' ? 'fx' : kpi.section;
+
     btn.innerHTML = `
       <div class="kpi-top">
-        <span class="kpi-label">${escapeHtml(kpi.label)}</span>
+        <span class="kpi-label">${icon(icoName)} ${escapeHtml(kpi.label)}</span>
         <span class="kpi-date">${escapeHtml(kpi.asOf)}</span>
       </div>
       <div class="kpi-value-row">
@@ -411,7 +523,7 @@ function renderKPIs() {
   }
 }
 
-/* ---------- Four Macro Briefs Strip ---------- */
+/* ---------- Four Macro Briefs (2x2 Grid) ---------- */
 function renderFourQuestions() {
   const grid = document.getElementById('questions-grid');
   if (!grid || !state.data) return;
@@ -419,7 +531,7 @@ function renderFourQuestions() {
 
   for (const q of state.data.fourQuestions) {
     const col = document.createElement('article');
-    col.className = 'brief-col';
+    col.className = 'brief-col reveal';
     const tone = sanitizeTone(q.tone);
 
     const metricsHtml = q.metrics
@@ -433,11 +545,16 @@ function renderFourQuestions() {
       .join('');
 
     col.innerHTML = `
-      <span class="pill tone-${tone}">${escapeHtml(q.badge)}</span>
-      <h3 class="brief-q">${escapeHtml(q.question)}</h3>
+      <div class="brief-top">
+        <h3 class="brief-q">${escapeHtml(q.question)}</h3>
+        <span class="pill tone-${tone}">${escapeHtml(q.badge)}</span>
+      </div>
       <div class="brief-metrics">${metricsHtml}</div>
       <p class="brief-text">${escapeHtml(q.summary)}</p>
-      <button class="brief-link" type="button">OPEN ${escapeHtml(q.section.toUpperCase())} →</button>
+      <button class="brief-link" type="button">
+        Explore ${escapeHtml(q.section.charAt(0).toUpperCase() + q.section.slice(1))}
+        ${icon('arrow')}
+      </button>
     `;
 
     col.querySelector('.brief-link').addEventListener('click', () => navigateToSection(q.section));
@@ -456,11 +573,11 @@ function renderSingleChartCard(containerId, seriesKey, options = {}) {
     <div class="panel-head">
       <div>
         <h3 class="panel-title">${escapeHtml(series.name)}</h3>
-        <div class="panel-sub">LATEST: <strong>${escapeHtml(latest.value)} ${escapeHtml(series.unit)}</strong> (${escapeHtml(latest.date)}) · ${escapeHtml(series.source)}</div>
+        <div class="panel-sub">Latest: <strong>${escapeHtml(latest.value)} ${escapeHtml(series.unit)}</strong> (${escapeHtml(latest.date)}) · ${escapeHtml(series.source)}</div>
       </div>
       <div class="panel-tools">
-        <button class="btn btn-sm" data-action="png" type="button">PNG</button>
-        <button class="btn btn-sm" data-action="csv" type="button">CSV</button>
+        <button class="btn btn-sm" data-action="png" type="button">${icon('download')} PNG</button>
+        <button class="btn btn-sm" data-action="csv" type="button">${icon('file')} CSV</button>
       </div>
     </div>
     <div class="chart-host"></div>
@@ -511,11 +628,11 @@ function renderInflationMultiCard() {
     <div class="panel-head">
       <div>
         <h3 class="panel-title">Headline CPI vs. Bank of Canada Core</h3>
-        <div class="panel-sub">12-MONTH % CHANGE · STATCAN &amp; BANK OF CANADA</div>
+        <div class="panel-sub">12-month % change · StatCan &amp; Bank of Canada</div>
       </div>
       <div class="panel-tools">
-        <button class="btn btn-sm" data-action="png" type="button">PNG</button>
-        <button class="btn btn-sm" data-action="csv" type="button">CSV</button>
+        <button class="btn btn-sm" data-action="png" type="button">${icon('download')} PNG</button>
+        <button class="btn btn-sm" data-action="csv" type="button">${icon('file')} CSV</button>
       </div>
     </div>
     <div class="chart-legend">${legendHtml}</div>
@@ -563,11 +680,11 @@ function renderYieldCurveCard() {
     <div class="panel-head">
       <div>
         <h3 class="panel-title">Government of Canada Yield Curve</h3>
-        <div class="panel-sub">BENCHMARK BOND YIELDS (3M–30Y) · LATEST VS. PRIOR</div>
+        <div class="panel-sub">Benchmark bond yields (3M–30Y) · Latest vs. prior</div>
       </div>
       <div class="panel-tools">
-        <button class="btn btn-sm" data-action="png" type="button">PNG</button>
-        <button class="btn btn-sm" data-action="csv" type="button">CSV</button>
+        <button class="btn btn-sm" data-action="png" type="button">${icon('download')} PNG</button>
+        <button class="btn btn-sm" data-action="csv" type="button">${icon('file')} CSV</button>
       </div>
     </div>
     <div class="chart-legend">
@@ -709,7 +826,7 @@ function renderComparePane(paneId, slot) {
     )
     .join('');
 
-  const paneLabel = slot === 'compareA' ? 'GRAPH A' : 'GRAPH B';
+  const paneLabel = slot === 'compareA' ? 'Graph A' : 'Graph B';
 
   pane.innerHTML = `
     <div class="panel-head">
@@ -721,14 +838,14 @@ function renderComparePane(paneId, slot) {
         <select class="select-input" data-role="series-select" aria-label="Select indicator for ${paneLabel}">
           ${optionsHtml}
         </select>
-        <button class="btn btn-sm" data-action="png" type="button">PNG</button>
-        <button class="btn btn-sm" data-action="csv" type="button">CSV</button>
+        <button class="btn btn-sm" data-action="png" type="button">${icon('download')} PNG</button>
+        <button class="btn btn-sm" data-action="csv" type="button">${icon('file')} CSV</button>
       </div>
     </div>
     <div class="scale-bar">
-      <label>Y MIN <input class="scale-input" data-role="ymin" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yMin)}" /></label>
-      <label>Y MAX <input class="scale-input" data-role="ymax" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yMax)}" /></label>
-      <label>STEP <input class="scale-input" data-role="ystep" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yStep)}" /></label>
+      <label>Y Min <input class="scale-input" data-role="ymin" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yMin)}" /></label>
+      <label>Y Max <input class="scale-input" data-role="ymax" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yMax)}" /></label>
+      <label>Step <input class="scale-input" data-role="ystep" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yStep)}" /></label>
       <button class="btn btn-sm" data-action="reset-scale" type="button">Reset</button>
     </div>
     <div class="chart-host"></div>
@@ -839,7 +956,7 @@ function initTaylorRule() {
   update();
 }
 
-/* ---------- Navigation ---------- */
+/* ---------- Navigation + Context Banner ---------- */
 function navigateToSection(section, focusId = null) {
   state.activeSection = section;
 
@@ -850,8 +967,19 @@ function navigateToSection(section, focusId = null) {
     dd.querySelector(':scope > .nav-tab')?.classList.toggle('active', dd.dataset.dropdown === section);
   });
 
-  // On 'all' (Desk), keep the homepage focused on the Command Desk + KPI Matrix + Briefs;
-  // when a specific section is picked from the header dropdowns, focus directly on that deep dive.
+  const banner = document.getElementById('section-banner');
+  if (banner) {
+    if (section === 'all') {
+      banner.classList.add('hidden-section');
+    } else {
+      const meta = SECTION_META[section] || { title: section.toUpperCase(), sub: '', icon: 'gdp' };
+      document.getElementById('banner-title').textContent = meta.title;
+      document.getElementById('banner-sub').textContent = meta.sub;
+      document.getElementById('banner-icon').innerHTML = icon(meta.icon);
+      banner.classList.remove('hidden-section');
+    }
+  }
+
   document.querySelectorAll('[data-group]').forEach((el) => {
     if (section === 'all') {
       el.classList.toggle('hidden-section', el.dataset.group !== 'overview');
@@ -859,6 +987,8 @@ function navigateToSection(section, focusId = null) {
       el.classList.toggle('hidden-section', el.dataset.group !== section);
     }
   });
+
+  initScrollReveal();
 
   if (focusId) {
     document.getElementById(focusId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1093,6 +1223,7 @@ function renderAll() {
   updateDropdownStats();
   renderPulseAndLedger();
   renderSpotlight(state.spotlightKey);
+  renderProvincialRail();
   renderKPIs();
   renderFourQuestions();
   renderSingleChartCard('card-real_gdp', 'real_gdp', { type: 'bar' });
@@ -1108,6 +1239,7 @@ function renderAll() {
   renderTables();
   renderComparePane('compare-pane-a', 'compareA');
   renderComparePane('compare-pane-b', 'compareB');
+  initScrollReveal();
 }
 
 async function boot() {
@@ -1123,6 +1255,7 @@ async function boot() {
     initTaylorRule();
     wireSpotlightExports();
     wireTableExports();
+    wireRailControls();
     navigateToSection('all');
   } catch (err) {
     showToast('Error loading Canadian macro data.');
@@ -1137,6 +1270,10 @@ async function boot() {
   document.getElementById('brand-home')?.addEventListener('click', (e) => {
     e.preventDefault();
     closeAllDropdowns();
+    navigateToSection('all');
+  });
+
+  document.getElementById('btn-back-desk')?.addEventListener('click', () => {
     navigateToSection('all');
   });
 

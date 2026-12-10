@@ -1,7 +1,7 @@
 /**
- * CanVitals zero-dependency SVG charting engine.
- * Supports sparklines, multi-series line charts, bar charts, GoC yield curve,
- * interactive hover crosshairs, custom Y-axis scaling, and 2x PNG export.
+ * MacroPulse North zero-dependency SVG charting engine.
+ * Includes animated line draw-in, animated bar growth, sparklines,
+ * GoC yield curve, hover crosshairs, custom Y-axis scaling, and 2x PNG export.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -23,7 +23,7 @@ function niceBounds(values, override = {}) {
     min -= 1;
     max += 1;
   }
-  const pad = (max - min) * 0.12;
+  const pad = (max - min) * 0.14;
   let yMin = Number.isFinite(override.yMin) ? override.yMin : min - pad;
   let yMax = Number.isFinite(override.yMax) ? override.yMax : max + pad;
   if (yMin >= yMax) {
@@ -53,7 +53,7 @@ function niceBounds(values, override = {}) {
 export function renderSparkline(container, points, color = '#dc2626') {
   container.innerHTML = '';
   if (!points || points.length < 2) return;
-  const w = 120;
+  const w = 130;
   const h = 34;
   const vals = points.map((p) => p.value);
   const min = Math.min(...vals);
@@ -92,19 +92,17 @@ export function renderSparkline(container, points, color = '#dc2626') {
       d: pathD,
       fill: 'none',
       stroke: color,
-      'stroke-width': '1.8',
+      'stroke-width': '2',
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
+      class: 'chart-line-anim',
     })
   );
   const last = coords[coords.length - 1];
-  svg.append(el('circle', { cx: last[0].toFixed(1), cy: last[1].toFixed(1), r: '2.6', fill: color }));
+  svg.append(el('circle', { cx: last[0].toFixed(1), cy: last[1].toFixed(1), r: '2.8', fill: color }));
   container.append(svg);
 }
 
-/**
- * Renders a single or multi-series time-series chart (line or bar) with hover tooltip.
- */
 export function renderTimeSeriesChart(container, config) {
   container.innerHTML = '';
   const {
@@ -113,7 +111,7 @@ export function renderTimeSeriesChart(container, config) {
     unit = '',
     targetLine = null,
     scale = {},
-    height = 250,
+    height = 260,
   } = config;
 
   const validSeries = seriesList.filter((s) => s && Array.isArray(s.points) && s.points.length > 0);
@@ -124,11 +122,10 @@ export function renderTimeSeriesChart(container, config) {
 
   const W = 640;
   const H = height;
-  const pad = { top: 18, right: 20, bottom: 34, left: 50 };
+  const pad = { top: 20, right: 20, bottom: 36, left: 52 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
-  // Align x labels to the longest series
   const basePoints = validSeries.reduce((a, b) => (b.points.length > a.length ? b.points : a), []);
   const dates = basePoints.map((p) => p.date);
   const allVals = validSeries.flatMap((s) => s.points.map((p) => p.value));
@@ -168,7 +165,7 @@ export function renderTimeSeriesChart(container, config) {
         y1: y.toFixed(1),
         y2: y.toFixed(1),
         stroke: 'var(--chart-grid)',
-        'stroke-width': t === 0 ? '1.2' : '1',
+        'stroke-width': t === 0 ? '1.3' : '1',
         'stroke-dasharray': t === 0 ? null : '3 3',
         'data-export-grid': '1',
       })
@@ -178,7 +175,7 @@ export function renderTimeSeriesChart(container, config) {
       el(
         'text',
         {
-          x: pad.left - 8,
+          x: pad.left - 9,
           y: (y + 4).toFixed(1),
           'text-anchor': 'end',
           class: 'chart-axis-text',
@@ -189,7 +186,7 @@ export function renderTimeSeriesChart(container, config) {
     );
   }
 
-  // Optional target reference line (e.g., BoC 2.0% inflation midpoint)
+  // Optional target reference line
   if (targetLine && Number.isFinite(targetLine.value) && targetLine.value >= yMin && targetLine.value <= yMax) {
     const ty = yOf(targetLine.value);
     svg.append(
@@ -198,8 +195,8 @@ export function renderTimeSeriesChart(container, config) {
         x2: W - pad.right,
         y1: ty.toFixed(1),
         y2: ty.toFixed(1),
-        stroke: '#10b981',
-        'stroke-width': '1.3',
+        stroke: '#22c55e',
+        'stroke-width': '1.4',
         'stroke-dasharray': '5 4',
       })
     );
@@ -208,7 +205,7 @@ export function renderTimeSeriesChart(container, config) {
         'text',
         {
           x: W - pad.right - 4,
-          y: (ty - 5).toFixed(1),
+          y: (ty - 6).toFixed(1),
           'text-anchor': 'end',
           class: 'chart-target-label',
         },
@@ -217,7 +214,7 @@ export function renderTimeSeriesChart(container, config) {
     );
   }
 
-  // X-axis labels (up to 6 evenly spaced)
+  // X-axis labels
   const maxXLabels = Math.min(6, dates.length);
   const stepX = Math.max(1, Math.floor((dates.length - 1) / Math.max(1, maxXLabels - 1)));
   for (let i = 0; i < dates.length; i += stepX) {
@@ -236,20 +233,19 @@ export function renderTimeSeriesChart(container, config) {
     );
   }
 
-  // Data shapes
   const defs = el('defs');
   svg.append(defs);
 
   if (type === 'bar') {
     const s = validSeries[0];
     const zeroY = yOf(0);
-    const barW = Math.max(6, Math.min(26, (plotW / dates.length) * 0.64));
+    const barW = Math.max(7, Math.min(26, (plotW / dates.length) * 0.64));
     s.points.forEach((p, idx) => {
       const cx = xOf(idx);
       const py = yOf(p.value);
       const topY = Math.min(py, zeroY);
-      const barH = Math.max(1.5, Math.abs(py - zeroY));
-      const fill = p.value >= 0 ? '#10b981' : '#dc2626';
+      const barH = Math.max(2, Math.abs(py - zeroY));
+      const fill = p.value >= 0 ? '#22c55e' : '#ef4444';
       svg.append(
         el('rect', {
           x: (cx - barW / 2).toFixed(1),
@@ -258,7 +254,9 @@ export function renderTimeSeriesChart(container, config) {
           height: barH.toFixed(1),
           rx: '3',
           fill,
-          'fill-opacity': '0.88',
+          'fill-opacity': '0.9',
+          class: 'chart-bar-anim',
+          style: `animation-delay: ${Math.min(idx * 22, 340)}ms; transform-origin: ${cx.toFixed(1)}px ${zeroY.toFixed(1)}px;`,
         })
       );
     });
@@ -277,38 +275,38 @@ export function renderTimeSeriesChart(container, config) {
         const gId = `area-${++uidCounter}`;
         const grad = el('linearGradient', { id: gId, x1: '0', y1: '0', x2: '0', y2: '1' });
         grad.append(
-          el('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': '0.22' }),
+          el('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': '0.24' }),
           el('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': '0.0' })
         );
         defs.append(grad);
         const areaD = `${dStr} L ${pts[pts.length - 1][0].toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${pts[0][0].toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
-        svg.append(el('path', { d: areaD, fill: `url(#${gId})` }));
+        svg.append(el('path', { d: areaD, fill: `url(#${gId})`, class: 'chart-area-anim' }));
       }
 
-      svg.append(
-        el('path', {
-          d: dStr,
-          fill: 'none',
-          stroke: s.color,
-          'stroke-width': sIdx === 0 ? '2.4' : '2',
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-        })
-      );
+      const linePath = el('path', {
+        d: dStr,
+        fill: 'none',
+        stroke: s.color,
+        'stroke-width': sIdx === 0 ? '2.6' : '2.1',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        class: 'chart-line-anim',
+      });
+      svg.append(linePath);
 
       const last = pts[pts.length - 1];
-      svg.append(el('circle', { cx: last[0].toFixed(1), cy: last[1].toFixed(1), r: '3.6', fill: s.color }));
+      svg.append(el('circle', { cx: last[0].toFixed(1), cy: last[1].toFixed(1), r: '4', fill: s.color }));
     });
   }
 
-  // Interactive hover crosshair & tooltip
+  // Hover crosshair & tooltip
   const hoverLine = el('line', {
     x1: 0,
     x2: 0,
     y1: pad.top,
     y2: pad.top + plotH,
-    stroke: 'var(--text-muted)',
-    'stroke-width': '1',
+    stroke: 'var(--ink-faint)',
+    'stroke-width': '1.2',
     'stroke-dasharray': '3 3',
     opacity: '0',
   });
@@ -337,7 +335,7 @@ export function renderTimeSeriesChart(container, config) {
 
     hoverLine.setAttribute('x1', cx.toFixed(1));
     hoverLine.setAttribute('x2', cx.toFixed(1));
-    hoverLine.setAttribute('opacity', '0.85');
+    hoverLine.setAttribute('opacity', '0.9');
 
     tooltip.hidden = false;
     tooltip.innerHTML = '';
@@ -363,7 +361,7 @@ export function renderTimeSeriesChart(container, config) {
     });
 
     const pctX = (cx / W) * 100;
-    tooltip.style.left = pctX > 62 ? `calc(${pctX}% - 175px)` : `calc(${pctX}% + 12px)`;
+    tooltip.style.left = pctX > 62 ? `calc(${pctX}% - 180px)` : `calc(${pctX}% + 12px)`;
     tooltip.style.top = '12px';
   });
 
@@ -378,21 +376,18 @@ export function renderTimeSeriesChart(container, config) {
   return svg;
 }
 
-/**
- * Renders the Government of Canada (GoC) Benchmark Yield Curve overlay.
- */
 export function renderYieldCurveChart(container, yc) {
   container.innerHTML = '';
   if (!yc || !yc.tenors) return null;
   const seriesList = [
     {
       name: 'Latest (Dec 2026)',
-      color: '#dc2626',
+      color: '#ef4444',
       points: yc.tenors.map((t, i) => ({ date: t, value: yc.latest[i] })),
     },
     {
       name: '1 Month Ago',
-      color: '#0ea5e9',
+      color: '#38bdf8',
       points: yc.tenors.map((t, i) => ({ date: t, value: yc.monthAgo[i] })),
     },
     {
@@ -405,7 +400,7 @@ export function renderYieldCurveChart(container, yc) {
     seriesList,
     type: 'line',
     unit: '%',
-    height: 240,
+    height: 260,
     ariaLabel: 'Government of Canada Benchmark Yield Curve',
   });
 }

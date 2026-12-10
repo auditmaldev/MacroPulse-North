@@ -1,20 +1,21 @@
 /**
- * MacroPulse North — 20x20px disappearing grid-square pointer trail.
- * - Layered behind content (z-index: 0) on the open background grid
- * - Ignores cards, dropdown menus, searchbars, buttons, inputs, tables, and text
- * - Resets interpolation anchor across excluded elements so no bridge is drawn
+ * MacroPulse North — Kinetic Aurora Ripple Pointer Trail.
+ * Replaces the old grid-square trail with soft expanding crimson-and-white
+ * luminous rings/orbs on the open background canvas.
+ * - Layered behind content (z-index: 0)
+ * - Ignores cards, boxes, dropdowns, searchbars, buttons, inputs, tables, and text
  * - Respects prefers-reduced-motion and auto-pauses when idle
  */
 
-const CELL_SIZE = 20;
-const FADE_MS = 650;
+const FADE_MS = 720;
 const EXCLUDE_SELECTOR = [
   '.box',
-  '.kpi-matrix',
-  '.kpi-cell',
+  '.kpi-grid',
+  '.kpi-card',
   '.briefs-grid',
   '.panel-card',
   '.ticker-bar',
+  '.scroll-rail',
   '.search-trigger',
   '.topbar',
   '.nav-dropdown',
@@ -44,8 +45,8 @@ export function initGridTrail(canvasId = 'bg-grid-trail') {
   let height = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let rafId = null;
-  let lastPt = null;
-  const activeCells = new Map();
+  let lastEmit = 0;
+  const ripples = [];
 
   function resize() {
     width = window.innerWidth;
@@ -58,12 +59,6 @@ export function initGridTrail(canvasId = 'bg-grid-trail') {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function addCell(clientX, clientY, now) {
-    const col = Math.floor(clientX / CELL_SIZE);
-    const row = Math.floor((clientY + window.scrollY) / CELL_SIZE);
-    activeCells.set(`${col},${row}`, { col, row, born: now });
-  }
-
   function startLoop() {
     if (rafId !== null) return;
     rafId = requestAnimationFrame(render);
@@ -72,42 +67,47 @@ export function initGridTrail(canvasId = 'bg-grid-trail') {
   function render(now) {
     ctx.clearRect(0, 0, width, height);
     const isDark = document.documentElement.dataset.theme === 'dark';
-    const scrollY = window.scrollY;
 
-    for (const [key, cell] of activeCells.entries()) {
-      const age = now - cell.born;
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      const age = now - rp.born;
       if (age >= FADE_MS) {
-        activeCells.delete(key);
+        ripples.splice(i, 1);
         continue;
       }
-      const alpha = (1 - age / FADE_MS) ** 1.5;
-      const x = cell.col * CELL_SIZE;
-      const y = cell.row * CELL_SIZE - scrollY;
-      if (y < -CELL_SIZE || y > height + CELL_SIZE) continue;
+      const p = age / FADE_MS;
+      const ease = 1 - (1 - p) ** 3;
+      const alpha = (1 - p) ** 1.6;
+      const radius = 8 + ease * 36;
 
-      const ratio = Math.min(1, Math.max(0, x / Math.max(width, 1)));
+      // Soft luminous orb
+      const grad = ctx.createRadialGradient(rp.x, rp.y, 0, rp.x, rp.y, radius);
       if (isDark) {
-        // Crimson red to crisp silver-white glow on obsidian black
-        const r = Math.round(225 * (1 - ratio) + 255 * ratio);
-        const g = Math.round(29 * (1 - ratio) + 255 * ratio);
-        const b = Math.round(72 * (1 - ratio) + 255 * ratio);
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.22).toFixed(3)})`;
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.42).toFixed(3)})`;
+        grad.addColorStop(0, `rgba(239, 68, 68, ${(alpha * 0.24).toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(255, 255, 255, ${(alpha * 0.08).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
       } else {
-        // Crimson red to slate-black glow on crisp white
-        const r = Math.round(220 * (1 - ratio) + 15 * ratio);
-        const g = Math.round(38 * (1 - ratio) + 23 * ratio);
-        const b = Math.round(38 * (1 - ratio) + 42 * ratio);
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.14).toFixed(3)})`;
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.28).toFixed(3)})`;
+        grad.addColorStop(0, `rgba(220, 38, 38, ${(alpha * 0.16).toFixed(3)})`);
+        grad.addColorStop(0.6, `rgba(10, 10, 12, ${(alpha * 0.04).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
       }
 
-      ctx.fillRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Thin expanding ring
+      ctx.strokeStyle = isDark
+        ? `rgba(255, 255, 255, ${(alpha * 0.16).toFixed(3)})`
+        : `rgba(220, 38, 38, ${(alpha * 0.18).toFixed(3)})`;
       ctx.lineWidth = 1;
-      ctx.strokeRect(x + 1.5, y + 1.5, CELL_SIZE - 3, CELL_SIZE - 3);
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, radius * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
-    if (activeCells.size > 0) {
+    if (ripples.length > 0) {
       rafId = requestAnimationFrame(render);
     } else {
       rafId = null;
@@ -118,36 +118,18 @@ export function initGridTrail(canvasId = 'bg-grid-trail') {
     if (reducedMotion.matches) return;
     const target = e.target;
     if (target && typeof target.closest === 'function' && target.closest(EXCLUDE_SELECTOR)) {
-      lastPt = null;
       return;
     }
-
     const now = performance.now();
-    const pt = { x: e.clientX, y: e.clientY };
+    if (now - lastEmit < 28) return;
+    lastEmit = now;
 
-    if (lastPt) {
-      const dx = pt.x - lastPt.x;
-      const dy = pt.y - lastPt.y;
-      const dist = Math.hypot(dx, dy);
-      const steps = Math.min(20, Math.max(1, Math.ceil(dist / (CELL_SIZE * 0.6))));
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps;
-        addCell(lastPt.x + dx * t, lastPt.y + dy * t, now);
-      }
-    } else {
-      addCell(pt.x, pt.y, now);
-    }
-
-    lastPt = pt;
+    ripples.push({ x: e.clientX, y: e.clientY, born: now });
+    if (ripples.length > 28) ripples.shift();
     startLoop();
-  }
-
-  function onPointerLeave() {
-    lastPt = null;
   }
 
   resize();
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('pointerleave', onPointerLeave, { passive: true });
 }

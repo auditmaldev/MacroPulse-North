@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MacroPulse North — Canadian Macroeconomic Terminal</title>
-  <meta name="description" content="MacroPulse North: brutalist Canadian macroeconomic dashboard tracking Statistics Canada, Bank of Canada, and CMHC releases." />
+  <meta name="description" content="MacroPulse North: Canadian macroeconomic dashboard tracking Statistics Canada, Bank of Canada, and CMHC releases." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="shortcut icon" href="favicon.svg" />
   <link rel="stylesheet" href="styles.css" />
@@ -14,19 +14,24 @@
   <canvas id="bg-grid-trail" aria-hidden="true"></canvas>
 
   <div class="app-shell">
-    <!-- 1. Live Macro Ticker Tape -->
+    <!-- 1. Smooth Scrolling Live Macro Marquee -->
     <div class="ticker-bar" aria-label="Live Canadian macro ticker">
-      <div class="ticker-inner" id="ticker-inner">
-        <span class="ticker-badge">CA LIVE</span>
-        <span class="ticker-item"><span class="ticker-lbl">LOADING...</span></span>
+      <span class="ticker-badge">
+        <span class="live-pulse" aria-hidden="true"></span>
+        CA LIVE
+      </span>
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="ticker-track">
+          <span class="ticker-item"><span class="ticker-lbl">LOADING CANADIAN MACRO DATA...</span></span>
+        </div>
       </div>
     </div>
 
-    <!-- 2. Sticky Brutalist Header + Frosted Dropdown Tabs -->
+    <!-- 2. Sticky Header with Rounded Pill Tabs & Frosted Dropdowns -->
     <header class="topbar" role="banner">
       <div class="topbar-inner">
         <a class="brand" href="#desk" id="brand-home">
-          <img class="brand-mark" src="favicon.svg" alt="" width="30" height="30" />
+          <img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />
           <span>
             <span class="brand-title">MacroPulse <span class="brand-accent">North</span></span>
             <span class="brand-sub" id="topbar-asof">CANADA MACRO · DEC 10, 2026</span>
@@ -34,10 +39,14 @@
         </a>
 
         <nav class="nav-bar" aria-label="Dashboard sections">
-          <button class="nav-tab active" data-section="all" type="button">Desk</button>
+          <button class="nav-tab active" data-section="all" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            Desk
+          </button>
 
           <div class="nav-dropdown" data-dropdown="gdp">
             <button class="nav-tab" type="button" aria-expanded="false" aria-haspopup="true">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
               GDP <span class="caret-icon" aria-hidden="true">▾</span>
             </button>
             <div class="dropdown-menu" role="menu">
@@ -62,6 +71,7 @@
 
           <div class="nav-dropdown" data-dropdown="labour">
             <button class="nav-tab" type="button" aria-expanded="false" aria-haspopup="true">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               Labour <span class="caret-icon" aria-hidden="true">▾</span>
             </button>
             <div class="dropdown-menu" role="menu">
@@ -86,6 +96,7 @@
 
           <div class="nav-dropdown" data-dropdown="inflation">
             <button class="nav-tab" type="button" aria-expanded="false" aria-haspopup="true">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-3-7-1 2-2 2-2 2s1-3-2-5z"/></svg>
               Inflation <span class="caret-icon" aria-hidden="true">▾</span>
             </button>
             <div class="dropdown-menu" role="menu">
@@ -106,6 +117,7 @@
 
           <div class="nav-dropdown" data-dropdown="markets">
             <button class="nav-tab" type="button" aria-expanded="false" aria-haspopup="true">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18"/><path d="M5 10v8"/><path d="M10 10v8"/><path d="M14 10v8"/><path d="M19 10v8"/><path d="M2 18h20"/><path d="M12 2l10 5H2l10-5z"/></svg>
               Markets <span class="caret-icon" aria-hidden="true">▾</span>
             </button>
             <div class="dropdown-menu" role="menu">
@@ -134,6 +146,7 @@
 
           <div class="nav-dropdown" data-dropdown="housing">
             <button class="nav-tab" type="button" aria-expanded="false" aria-haspopup="true">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
               Housing <span class="caret-icon" aria-hidden="true">▾</span>
             </button>
             <div class="dropdown-menu" role="menu">
@@ -154,6 +167,7 @@
 
           <div class="nav-dropdown" data-dropdown="tools">
             <button class="nav-tab" type="button" aria-expanded="false" aria-haspopup="true">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
               Tools <span class="caret-icon" aria-hidden="true">▾</span>
             </button>
             <div class="dropdown-menu" role="menu">
@@ -179,33 +193,74 @@
 
         <div class="topbar-actions">
           <button class="search-trigger" id="btn-open-cmd" type="button" aria-label="Search indicators, provinces, and tools">
-            <span>SEARCH...</span>
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              Search...
+            </span>
             <span class="kbd">⌘K</span>
           </button>
           <button class="btn" id="btn-live-sync" type="button" title="Fetch live Bank of Canada Valet rates">
-            Sync BoC
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span id="sync-btn-label">Sync BoC</span>
           </button>
           <button class="btn" id="btn-theme" type="button" aria-label="Toggle light and dark theme">
-            Light
+            <svg class="ico" id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <span id="theme-label">Light</span>
           </button>
         </div>
       </div>
     </header>
 
     <main id="main-content" class="container" tabindex="-1">
+      <!-- Context Banner for Deep-Dive Sections -->
+      <div class="section-banner hidden-section" id="section-banner" role="region" aria-label="Active section context">
+        <div class="banner-left">
+          <span id="banner-icon" aria-hidden="true"></span>
+          <div>
+            <h1 class="banner-title" id="banner-title">Section</h1>
+            <p class="banner-sub" id="banner-sub">Detailed Canadian macroeconomic analysis</p>
+          </div>
+        </div>
+        <button class="btn" id="btn-back-desk" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          Back to Desk
+        </button>
+      </div>
+
       <!-- 3. Focused Above-the-Fold Command Desk (Overview) -->
       <section id="desk" data-group="overview" aria-label="Canadian Macro Command Desk">
         <div class="desk-grid">
           <!-- Left (65%): Dominant Interactive Spotlight Chart -->
           <div class="box spotlight-box">
             <div class="spotlight-tabs" id="spotlight-tabs" role="tablist" aria-label="Spotlight chart selector">
-              <button class="spot-tab active" data-spot="cpi_multi" type="button" role="tab">Inflation Core</button>
-              <button class="spot-tab" data-spot="real_gdp" type="button" role="tab">Real GDP</button>
-              <button class="spot-tab" data-spot="unemployment_rate" type="button" role="tab">Unemployment</button>
-              <button class="spot-tab" data-spot="policy_rate" type="button" role="tab">BoC Rate</button>
-              <button class="spot-tab" data-spot="yield_curve" type="button" role="tab">GoC Curve</button>
-              <button class="spot-tab" data-spot="usdcad" type="button" role="tab">USD/CAD</button>
-              <button class="spot-tab" data-spot="housing_starts" type="button" role="tab">Housing</button>
+              <button class="spot-tab active" data-spot="cpi_multi" type="button" role="tab">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-3-7-1 2-2 2-2 2s1-3-2-5z"/></svg>
+                Inflation Core
+              </button>
+              <button class="spot-tab" data-spot="real_gdp" type="button" role="tab">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+                Real GDP
+              </button>
+              <button class="spot-tab" data-spot="unemployment_rate" type="button" role="tab">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Unemployment
+              </button>
+              <button class="spot-tab" data-spot="policy_rate" type="button" role="tab">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v8M12 10v8M19 10v8M2 18h20M12 2l10 5H2l10-5z"/></svg>
+                BoC Rate
+              </button>
+              <button class="spot-tab" data-spot="yield_curve" type="button" role="tab">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15c3-5 6-7 12-8"/></svg>
+                GoC Curve
+              </button>
+              <button class="spot-tab" data-spot="usdcad" type="button" role="tab">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                USD/CAD
+              </button>
+              <button class="spot-tab" data-spot="housing_starts" type="button" role="tab">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+                Housing
+              </button>
             </div>
             <div class="spotlight-body">
               <div class="spotlight-head">
@@ -219,9 +274,18 @@
                   </div>
                 </div>
                 <div class="panel-tools">
-                  <button class="btn btn-sm" id="spot-png" type="button">PNG</button>
-                  <button class="btn btn-sm" id="spot-csv" type="button">CSV</button>
-                  <button class="btn btn-sm btn-primary" id="btn-jump-compare" type="button">Compare</button>
+                  <button class="btn btn-sm" id="spot-png" type="button">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    PNG
+                  </button>
+                  <button class="btn btn-sm" id="spot-csv" type="button">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    CSV
+                  </button>
+                  <button class="btn btn-sm btn-primary" id="btn-jump-compare" type="button">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg>
+                    Compare
+                  </button>
                 </div>
               </div>
               <div class="chart-legend" id="spot-legend"></div>
@@ -232,39 +296,72 @@
           <!-- Right (35%): Pulse Z-Score Gauges + Interactive Watchlist Ledger -->
           <aside class="box ledger-box" aria-label="Canadian Vitals Ledger">
             <div class="box-bar">
-              <span>Macro Pulse vs. 2013 Norm</span>
+              <span class="box-bar-title">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Macro Pulse vs. Norm
+              </span>
               <span id="sync-status-label">LIVE SNAPSHOT</span>
             </div>
             <div class="pulse-meters" id="pulse-meters"></div>
             <div class="box-bar">
-              <span>Flagship Watchlist</span>
+              <span class="box-bar-title">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                Flagship Watchlist
+              </span>
               <span>CLICK TO CHART</span>
             </div>
             <div class="ledger-list" id="ledger-list"></div>
           </aside>
         </div>
 
-        <!-- 4. Tight Shared-Border 12-KPI Matrix -->
+        <!-- 4. Horizontal Scrollable Provincial Snapshot Rail -->
         <div class="section-strip">
-          <h2>All 12 Canadian Vitals</h2>
-          <span class="section-meta">GREEN = GROWTH / TARGET · AMBER = WATCH · CRIMSON = RISK · COBALT = NEUTRAL</span>
+          <h2>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Provincial Macro Strip
+          </h2>
+          <div class="rail-controls">
+            <span class="section-meta">Swipe or scroll across regions</span>
+            <button class="btn btn-sm" id="rail-prev" type="button" aria-label="Scroll provinces left">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="btn btn-sm" id="rail-next" type="button" aria-label="Scroll provinces right">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="kpi-matrix" id="kpi-grid"></div>
+        <div class="scroll-rail" id="prov-rail" aria-label="Horizontal provincial macro cards"></div>
 
-        <!-- 5. Four Macro Briefs Strip -->
+        <!-- 5. Roomy, High-Readability 4-Column KPI Grid -->
         <div class="section-strip">
-          <h2>Four Core Macro Questions</h2>
-          <span class="section-meta">CLICK ANY BRIEF TO OPEN ITS DEEP-DIVE SECTION</span>
+          <h2>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            All 12 Canadian Vitals
+          </h2>
+          <span class="section-meta">Green = on-target/growth · Amber = watch · Crimson = elevated · Cobalt = neutral</span>
+        </div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <!-- 6. Four Macro Briefs (2x2 Grid) -->
+        <div class="section-strip">
+          <h2>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Four Core Macro Questions
+          </h2>
+          <span class="section-meta">Click any brief to open its full analysis</span>
         </div>
         <div class="briefs-grid" id="questions-grid"></div>
       </section>
 
-      <!-- 6. Detailed Deep-Dive Sections (Accessed via Header Dropdowns or KPI clicks) -->
+      <!-- 7. Detailed Deep-Dive Sections (Accessed via Header Dropdowns, Rail, or KPI clicks) -->
       <div id="detailed-sections">
         <section id="sec-gdp" data-group="gdp" aria-labelledby="gdp-heading">
           <div class="section-strip">
-            <h2 id="gdp-heading">GDP &amp; Domestic Output</h2>
-            <span class="section-meta">STATISTICS CANADA · QUARTERLY NATIONAL ACCOUNTS</span>
+            <h2 id="gdp-heading">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+              GDP &amp; Domestic Output
+            </h2>
+            <span class="section-meta">Statistics Canada · Quarterly National Accounts</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-real_gdp"></article>
@@ -283,8 +380,11 @@
 
         <section id="sec-labour" data-group="labour" aria-labelledby="labour-heading">
           <div class="section-strip">
-            <h2 id="labour-heading">Labour Market &amp; Wages</h2>
-            <span class="section-meta">STATISTICS CANADA · LABOUR FORCE SURVEY</span>
+            <h2 id="labour-heading">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              Labour Market &amp; Wages
+            </h2>
+            <span class="section-meta">Statistics Canada · Labour Force Survey</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-unemployment_rate"></article>
@@ -295,8 +395,11 @@
 
         <section id="sec-inflation" data-group="inflation" aria-labelledby="inflation-heading">
           <div class="section-strip">
-            <h2 id="inflation-heading">Inflation &amp; Bank of Canada Core</h2>
-            <span class="section-meta">2.0% INFLATION-CONTROL MIDPOINT</span>
+            <h2 id="inflation-heading">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-3-7-1 2-2 2-2 2s1-3-2-5z"/></svg>
+              Inflation &amp; Bank of Canada Core
+            </h2>
+            <span class="section-meta">2.0% inflation-control midpoint</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-cpi_multi"></article>
@@ -315,8 +418,11 @@
 
         <section id="sec-markets" data-group="markets" aria-labelledby="markets-heading">
           <div class="section-strip">
-            <h2 id="markets-heading">Bank of Canada, Yields &amp; FX</h2>
-            <span class="section-meta">BANK OF CANADA VALET API · LIVE SYNC</span>
+            <h2 id="markets-heading">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v8M12 10v8M19 10v8M2 18h20M12 2l10 5H2l10-5z"/></svg>
+              Bank of Canada, Yields &amp; FX
+            </h2>
+            <span class="section-meta">Bank of Canada Valet API · Live sync</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-policy_rate"></article>
@@ -328,8 +434,11 @@
 
         <section id="sec-housing" data-group="housing" aria-labelledby="housing-heading">
           <div class="section-strip">
-            <h2 id="housing-heading">Housing Starts &amp; Provincial Snapshot</h2>
-            <span class="section-meta">CMHC STARTS SURVEY · STATCAN TABLE 34-10-0158-01</span>
+            <h2 id="housing-heading">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+              Housing Starts &amp; Provincial Snapshot
+            </h2>
+            <span class="section-meta">CMHC Starts Survey · StatCan Table 34-10-0158-01</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-housing_starts"></article>
@@ -348,8 +457,11 @@
 
         <section id="sec-tools" data-group="tools" aria-labelledby="tools-heading">
           <div class="section-strip">
-            <h2 id="tools-heading">Side-by-Side Compare, Taylor Rule &amp; Calendar</h2>
-            <span class="section-meta">DIRECT AXIS SCALING · 2X PNG &amp; CSV EXPORTS</span>
+            <h2 id="tools-heading">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+              Side-by-Side Compare, Taylor Rule &amp; Calendar
+            </h2>
+            <span class="section-meta">Direct axis scaling · 2× PNG &amp; CSV exports</span>
           </div>
 
           <div class="compare-grid" id="compare-grid">
@@ -357,7 +469,7 @@
             <article class="panel-card" id="compare-pane-b"></article>
           </div>
 
-          <article class="panel-card" style="margin-top: 16px;" aria-labelledby="taylor-heading">
+          <article class="panel-card" style="margin-top: 18px;" aria-labelledby="taylor-heading">
             <div class="panel-head">
               <div>
                 <h3 class="panel-title" id="taylor-heading">Bank of Canada Taylor Rule Simulator</h3>
@@ -394,7 +506,7 @@
             </div>
           </article>
 
-          <div class="panels-grid" style="margin-top: 16px;">
+          <div class="panels-grid" style="margin-top: 18px;">
             <article class="panel-card">
               <div class="panel-head">
                 <div>
@@ -418,8 +530,8 @@
       </div>
 
       <footer class="footer" role="contentinfo">
-        <span>MACROPULSE NORTH · STATCAN WDS · BANK OF CANADA VALET · CMHC</span>
-        <span>PRESS <span class="kbd">⌘K</span> OR <span class="kbd">/</span> TO SEARCH</span>
+        <span>MacroPulse North · Statistics Canada WDS · Bank of Canada Valet · CMHC</span>
+        <span>Press <span class="kbd">⌘K</span> or <span class="kbd">/</span> to search</span>
       </footer>
     </main>
   </div>
@@ -428,12 +540,12 @@
   <div class="modal-backdrop" id="cmd-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cmd-label">
     <div class="modal-card">
       <div class="cmd-input-wrap">
-        <span aria-hidden="true">⌕</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input
           class="cmd-input"
           id="cmd-input"
           type="search"
-          placeholder="SEARCH INDICATORS, PROVINCES, BOC, RELEASES..."
+          placeholder="Search indicators, provinces, BoC rates, or releases..."
           autocomplete="off"
           aria-labelledby="cmd-label"
         />
