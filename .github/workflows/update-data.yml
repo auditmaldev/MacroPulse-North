@@ -1,0 +1,37 @@
+name: Update Canadian Macro Data
+
+on:
+  schedule:
+    # Runs Monday-Friday at 14:00 UTC (9:00 AM ET / 10:00 AM EDT, right after 8:30 AM StatCan releases)
+    - cron: "0 14 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch latest StatCan WDS & Bank of Canada Valet data
+        run: python3 scripts/fetch_canada_data.py
+
+      - name: Commit updated snapshot if changed
+        run: |
+          git config user.name "CanVitals Data Bot"
+          git config user.email "actions@users.noreply.github.com"
+          if ! git diff --quiet public/data/canadian_macro.json; then
+            git add public/data/canadian_macro.json
+            git commit -m "chore(data): refresh Canadian macro snapshot"
+            git push
+          else
+            echo "No new Canadian macro updates detected."
+          fi

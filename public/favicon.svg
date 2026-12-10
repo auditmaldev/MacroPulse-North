@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MacroPulse North Logo">
+  <defs>
+    <linearGradient id="mpn-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="48%" stop-color="#991b1b"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </linearGradient>
+    <linearGradient id="mpn-pulse" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="mpn-glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#mpn-bg)"/>
+  <rect x="2" y="2" width="60" height="28" rx="14" fill="url(#mpn-glass)"/>
+  <!-- Stylized Maple Leaf -->
+  <path d="M32 10 L35.2 19.2 L41.5 16.8 L39.2 24.4 L47.6 22.8 L44.4 28.8 L50 31.2 L41.5 37.8 L43 42.2 L34.2 40.6 L34.2 50 L29.8 50 L29.8 40.6 L21 42.2 L22.5 37.8 L14 31.2 L19.6 28.8 L16.4 22.8 L24.8 24.4 L22.5 16.8 L28.8 19.2 Z" fill="#ffffff" fill-opacity="0.95"/>
+  <!-- Rising MacroPulse line -->
+  <path d="M10 47 L21 47 L26.5 37.5 L32.5 49 L39 32.5 L45 40.5 L54 29.5" fill="none" stroke="url(#mpn-pulse)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="54" cy="29.5" r="3.2" fill="#22c55e"/>
+</svg>

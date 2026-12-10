@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacroPulse North — Canadian Macroeconomic Hub</title>
+  <meta name="description" content="MacroPulse North: data-driven, accessible, and searchable Canadian macroeconomic dashboard tracking Statistics Canada, Bank of Canada, and CMHC releases." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="shortcut icon" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <canvas id="bg-grid-trail" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <a class="brand" href="#overview" id="brand-home">
+          <img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />
+          <span>
+            <span class="brand-title">MacroPulse North</span>
+            <span class="brand-sub" id="topbar-asof">Canadian Macro · Loading...</span>
+          </span>
+        </a>
+
+        <!-- Header Dropdown Tabs for In-Depth Views -->
+        <nav class="nav-bar" aria-label="Dashboard sections">
+          <button class="nav-pill active" data-section="all" type="button">Dashboard</button>
+
+          <div class="nav-dropdown" data-dropdown="gdp">
+            <button class="nav-pill" type="button" aria-expanded="false" aria-haspopup="true">
+              GDP <span class="caret-icon" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <div class="dropdown-stat-banner">
+                <span>Real GDP (q/q ann.)</span>
+                <span class="dropdown-stat-val val-pos" id="dd-stat-gdp">2.2%</span>
+              </div>
+              <button class="dropdown-item" data-jump-section="gdp" data-jump-target="card-real_gdp" type="button" role="menuitem">
+                <span>Real GDP Growth<span class="dropdown-item-sub">Quarterly StatCan expenditure series</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="gdp" data-jump-target="table-gdp" type="button" role="menuitem">
+                <span>Expenditure Components<span class="dropdown-item-sub">Consumption, capex, housing &amp; trade</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="tools" data-jump-target="table-g7" type="button" role="menuitem">
+                <span>Canada vs. G7 Output<span class="dropdown-item-sub">Cross-country growth comparison</span></span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="nav-dropdown" data-dropdown="labour">
+            <button class="nav-pill" type="button" aria-expanded="false" aria-haspopup="true">
+              Labour <span class="caret-icon" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <div class="dropdown-stat-banner">
+                <span>Unemployment (LFS)</span>
+                <span class="dropdown-stat-val" id="dd-stat-unemp">6.4%</span>
+              </div>
+              <button class="dropdown-item" data-jump-section="labour" data-jump-target="card-unemployment_rate" type="button" role="menuitem">
+                <span>Unemployment Rate<span class="dropdown-item-sub">Seasonally adjusted monthly LFS</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="labour" data-jump-target="card-employment_change" type="button" role="menuitem">
+                <span>Monthly Job Creation<span class="dropdown-item-sub">Net monthly employment gains/losses</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="labour" data-jump-target="card-wage_growth" type="button" role="menuitem">
+                <span>Hourly Wage Growth<span class="dropdown-item-sub">Permanent employees YoY pace</span></span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="nav-dropdown" data-dropdown="inflation">
+            <button class="nav-pill" type="button" aria-expanded="false" aria-haspopup="true">
+              Inflation <span class="caret-icon" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <div class="dropdown-stat-banner">
+                <span>CPI / BoC CPI-trim</span>
+                <span class="dropdown-stat-val" id="dd-stat-cpi">3.1% / 1.8%</span>
+              </div>
+              <button class="dropdown-item" data-jump-section="inflation" data-jump-target="card-cpi_multi" type="button" role="menuitem">
+                <span>Headline vs. BoC Core<span class="dropdown-item-sub">CPI-trim &amp; CPI-median vs 2.0% target</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="inflation" data-jump-target="table-cpi" type="button" role="menuitem">
+                <span>CPI Basket Breakdown<span class="dropdown-item-sub">Shelter, food, energy &amp; 3-mo annualized</span></span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="nav-dropdown" data-dropdown="markets">
+            <button class="nav-pill" type="button" aria-expanded="false" aria-haspopup="true">
+              Markets <span class="caret-icon" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <div class="dropdown-stat-banner">
+                <span>BoC Rate / GoC 10Y</span>
+                <span class="dropdown-stat-val" id="dd-stat-rates">2.75% / 3.72%</span>
+              </div>
+              <button class="dropdown-item" data-jump-section="markets" data-jump-target="card-policy_rate" type="button" role="menuitem">
+                <span>BoC Overnight Target<span class="dropdown-item-sub">Bank of Canada policy rate path</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="markets" data-jump-target="card-yield_curve" type="button" role="menuitem">
+                <span>GoC Yield Curve (3M–30Y)<span class="dropdown-item-sub">Latest vs 1-month ago &amp; end of 2025</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="markets" data-jump-target="card-goc_10y" type="button" role="menuitem">
+                <span>10-Year Benchmark Yield<span class="dropdown-item-sub">Long-term Government of Canada rate</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="markets" data-jump-target="card-usdcad" type="button" role="menuitem">
+                <span>USD / CAD Exchange Rate<span class="dropdown-item-sub">Daily average loonie rate (Valet)</span></span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="nav-dropdown" data-dropdown="housing">
+            <button class="nav-pill" type="button" aria-expanded="false" aria-haspopup="true">
+              Housing <span class="caret-icon" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <div class="dropdown-stat-banner">
+                <span>CMHC Starts (SAAR)</span>
+                <span class="dropdown-stat-val" id="dd-stat-housing">244.6k</span>
+              </div>
+              <button class="dropdown-item" data-jump-section="housing" data-jump-target="card-housing_starts" type="button" role="menuitem">
+                <span>National Housing Starts<span class="dropdown-item-sub">CMHC monthly SAAR trend</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="housing" data-jump-target="table-provinces" type="button" role="menuitem">
+                <span>Provincial Breakdown<span class="dropdown-item-sub">ON, QC, BC, Prairies &amp; Atlantic</span></span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="nav-dropdown" data-dropdown="tools">
+            <button class="nav-pill" type="button" aria-expanded="false" aria-haspopup="true">
+              Tools <span class="caret-icon" aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <div class="dropdown-stat-banner">
+                <span>Interactive Models</span>
+                <span class="dropdown-stat-val val-pos">Live</span>
+              </div>
+              <button class="dropdown-item" data-jump-section="tools" data-jump-target="compare-grid" type="button" role="menuitem">
+                <span>Side-by-Side Compare<span class="dropdown-item-sub">Dual charts with custom Y-axis scaling</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="tools" data-jump-target="taylor-heading" type="button" role="menuitem">
+                <span>BoC Taylor Rule Simulator<span class="dropdown-item-sub">Interactive policy rate calculator</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="tools" data-jump-target="table-calendar" type="button" role="menuitem">
+                <span>Release Calendar &amp; G7<span class="dropdown-item-sub">Upcoming StatCan &amp; BoC dates</span></span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="search-trigger" id="btn-open-cmd" type="button" aria-label="Search indicators, provinces, and tools">
+            <span>Search MacroPulse...</span>
+            <span class="kbd">⌘K</span>
+          </button>
+          <button class="btn" id="btn-live-sync" type="button" title="Fetch latest Bank of Canada Valet rates">
+            Sync BoC
+          </button>
+          <button class="btn" id="btn-theme" type="button" aria-label="Toggle light and dark theme">
+            Light
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container" tabindex="-1">
+      <!-- Dashboard Hero -->
+      <section class="hero" id="overview" aria-labelledby="hero-heading">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="sync-status-label">StatCan WDS · Bank of Canada Valet · CMHC</span>
+          </div>
+          <h1 id="hero-heading">MacroPulse North</h1>
+          <p class="hero-desc">
+            Real-time Canadian macroeconomic dashboard. Scan vital indicators at a glance on the home screen, or open any header dropdown for deep-dive charts, provincial data, and policy tools.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <div class="view-mode-toggle" role="group" aria-label="Analysis depth">
+            <button class="view-mode-btn active" id="mode-full" type="button">Full Dashboard</button>
+            <button class="view-mode-btn" id="mode-glance" type="button">At-a-Glance</button>
+          </div>
+          <button class="btn btn-primary" id="btn-jump-compare" type="button">Side-by-Side Compare</button>
+        </div>
+      </section>
+
+      <!-- Key Indicators Bento -->
+      <section data-group="overview" aria-labelledby="kpi-heading">
+        <div class="section-header">
+          <h2 id="kpi-heading">Canadian Vitals at a Glance</h2>
+          <span class="section-meta">Green = growth / on-target · Amber = watch · Crimson = elevated · Cyan = neutral</span>
+        </div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+      </section>
+
+      <!-- Four Questions -->
+      <section data-group="overview" aria-labelledby="questions-heading">
+        <div class="section-header">
+          <h2 id="questions-heading">The Canadian Economy in Four Questions</h2>
+          <span class="section-meta" id="vitals-z-meta">Activity &amp; Inflation vs. post-2013 norm</span>
+        </div>
+        <div class="questions-grid" id="questions-grid"></div>
+      </section>
+
+      <!-- Detailed Analysis Sections -->
+      <div id="detailed-sections">
+        <section id="sec-gdp" data-group="gdp" aria-labelledby="gdp-heading">
+          <div class="section-header">
+            <h2 id="gdp-heading">GDP &amp; Domestic Output</h2>
+            <span class="section-meta">Statistics Canada · Quarterly National Accounts</span>
+          </div>
+          <div class="panels-grid">
+            <article class="panel-card liquid-glass" id="card-real_gdp"></article>
+            <article class="panel-card liquid-glass">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">GDP Expenditure Components</h3>
+                  <div class="panel-sub">Real annualized growth · Q3 2026</div>
+                </div>
+                <button class="btn btn-sm" id="btn-csv-gdp" type="button">CSV</button>
+              </div>
+              <div class="table-wrap" id="table-gdp"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="sec-labour" data-group="labour" aria-labelledby="labour-heading">
+          <div class="section-header">
+            <h2 id="labour-heading">Labour Market &amp; Wages</h2>
+            <span class="section-meta">Statistics Canada · Labour Force Survey (LFS)</span>
+          </div>
+          <div class="panels-grid">
+            <article class="panel-card liquid-glass" id="card-unemployment_rate"></article>
+            <article class="panel-card liquid-glass" id="card-employment_change"></article>
+            <article class="panel-card liquid-glass span-2" id="card-wage_growth"></article>
+          </div>
+        </section>
+
+        <section id="sec-inflation" data-group="inflation" aria-labelledby="inflation-heading">
+          <div class="section-header">
+            <h2 id="inflation-heading">Inflation &amp; Bank of Canada Core Measures</h2>
+            <span class="section-meta">2.0% Bank of Canada inflation-control midpoint</span>
+          </div>
+          <div class="panels-grid">
+            <article class="panel-card liquid-glass" id="card-cpi_multi"></article>
+            <article class="panel-card liquid-glass">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">CPI Basket Breakdown</h3>
+                  <div class="panel-sub">Year-over-year &amp; 3-month annualized pace</div>
+                </div>
+                <button class="btn btn-sm" id="btn-csv-cpi" type="button">CSV</button>
+              </div>
+              <div class="table-wrap" id="table-cpi"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="sec-markets" data-group="markets" aria-labelledby="markets-heading">
+          <div class="section-header">
+            <h2 id="markets-heading">Bank of Canada, Yields &amp; FX</h2>
+            <span class="section-meta">Bank of Canada Valet API · Live sync supported</span>
+          </div>
+          <div class="panels-grid">
+            <article class="panel-card liquid-glass" id="card-policy_rate"></article>
+            <article class="panel-card liquid-glass" id="card-yield_curve"></article>
+            <article class="panel-card liquid-glass" id="card-goc_10y"></article>
+            <article class="panel-card liquid-glass" id="card-usdcad"></article>
+          </div>
+        </section>
+
+        <section id="sec-housing" data-group="housing" aria-labelledby="housing-heading">
+          <div class="section-header">
+            <h2 id="housing-heading">Housing Starts &amp; Provincial Snapshot</h2>
+            <span class="section-meta">CMHC Starts Survey · StatCan Table 34-10-0158-01</span>
+          </div>
+          <div class="panels-grid">
+            <article class="panel-card liquid-glass" id="card-housing_starts"></article>
+            <article class="panel-card liquid-glass">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Provincial Macro Comparison</h3>
+                  <div class="panel-sub">Unemployment, CPI YoY, and CMHC Housing Starts (SAAR)</div>
+                </div>
+                <button class="btn btn-sm" id="btn-csv-prov" type="button">CSV</button>
+              </div>
+              <div class="table-wrap" id="table-provinces"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="sec-tools" data-group="tools" aria-labelledby="tools-heading">
+          <div class="section-header">
+            <h2 id="tools-heading">Side-by-Side Compare &amp; Policy Tools</h2>
+            <span class="section-meta">Independent axis scaling, PNG/CSV export, and BoC Taylor Rule</span>
+          </div>
+
+          <div class="compare-grid" id="compare-grid">
+            <article class="panel-card liquid-glass" id="compare-pane-a"></article>
+            <article class="panel-card liquid-glass" id="compare-pane-b"></article>
+          </div>
+
+          <article class="panel-card liquid-glass" style="margin-top: 16px;" aria-labelledby="taylor-heading">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title" id="taylor-heading">Bank of Canada Taylor Rule Simulator</h3>
+                <div class="panel-sub">Adjust sliders or type values directly to model the implied overnight rate</div>
+              </div>
+              <button class="btn btn-sm" id="btn-reset-taylor" type="button">Reset Defaults</button>
+            </div>
+            <div class="sim-grid">
+              <div>
+                <div class="slider-row">
+                  <label for="tr-neutral">Neutral Real Rate (r*, %)</label>
+                  <input class="scale-input" id="tr-neutral-num" type="number" step="0.1" min="0" max="4" value="1.0" aria-label="Neutral real rate numeric input" />
+                  <input id="tr-neutral" type="range" min="0" max="4" step="0.1" value="1.0" />
+                </div>
+                <div class="slider-row">
+                  <label for="tr-inflation">Core Inflation (CPI-trim/median, %)</label>
+                  <input class="scale-input" id="tr-inflation-num" type="number" step="0.1" min="0" max="8" value="1.9" aria-label="Core inflation numeric input" />
+                  <input id="tr-inflation" type="range" min="0" max="8" step="0.1" value="1.9" />
+                </div>
+                <div class="slider-row">
+                  <label for="tr-gap">BoC Output Gap (%)</label>
+                  <input class="scale-input" id="tr-gap-num" type="number" step="0.1" min="-5" max="5" value="-0.9" aria-label="Output gap numeric input" />
+                  <input id="tr-gap" type="range" min="-5" max="5" step="0.1" value="-0.9" />
+                </div>
+              </div>
+              <div class="sim-readout" aria-live="polite">
+                <div class="panel-sub">Implied Overnight Policy Rate</div>
+                <div class="sim-rate" id="tr-output">2.40%</div>
+                <div class="panel-sub" id="tr-diff" style="margin-top: 6px;">vs. current BoC target (2.75%): -35 bp</div>
+                <p class="panel-sub" style="margin: 10px 0 0;">
+                  Formula: r* + π + 0.5(π − 2.0%) + 0.5(Output Gap)
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <div class="panels-grid" style="margin-top: 16px;">
+            <article class="panel-card liquid-glass">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Canada vs. G7 Peers</h3>
+                  <div class="panel-sub">Latest official headline readings</div>
+                </div>
+              </div>
+              <div class="table-wrap" id="table-g7"></div>
+            </article>
+            <article class="panel-card liquid-glass">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Upcoming Canadian Release Calendar</h3>
+                  <div class="panel-sub">Statistics Canada, CMHC &amp; Bank of Canada schedule</div>
+                </div>
+              </div>
+              <div class="table-wrap" id="table-calendar"></div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer" role="contentinfo">
+        <span>MacroPulse North · Canadian Macroeconomic Hub (Statistics Canada WDS, Bank of Canada Valet API, CMHC)</span>
+        <span>Press <span class="kbd">⌘K</span> or <span class="kbd">/</span> to search · Ready for GitHub + Render</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Command Palette Search Modal -->
+  <div class="modal-backdrop" id="cmd-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cmd-label">
+    <div class="modal-card">
+      <div class="cmd-input-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input
+          class="cmd-input"
+          id="cmd-input"
+          type="search"
+          placeholder="Search indicators, provinces, Bank of Canada, releases..."
+          autocomplete="off"
+          aria-labelledby="cmd-label"
+        />
+        <span id="cmd-label" class="skip-link">Search MacroPulse North dashboard</span>
+        <button class="btn btn-sm" id="btn-close-cmd" type="button">Esc</button>
+      </div>
+      <div class="cmd-results" id="cmd-results" role="listbox" aria-label="Search results"></div>
+    </div>
+  </div>
+
+  <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
