@@ -1,12 +1,11 @@
 {
   "meta": {
-    "title": "MacroPulse North — Canadian Macroeconomic Hub",
+    "title": "MacroPulse North \u2014 Canadian Macroeconomic Hub",
     "asOfLabel": "Dec 10, 2026",
-    "lastUpdated": "2026-12-10T16:00:00Z",
+    "lastUpdated": "2026-12-10T23:08:19Z",
     "liveSyncSources": [
-      "Statistics Canada Web Data Service (WDS)",
       "Bank of Canada Valet API",
-      "CMHC Starts & Completions Survey"
+      "Statistics Canada WDS"
     ]
   },
   "kpis": {
@@ -41,7 +40,7 @@
       "unit": "SA",
       "delta": "-0.1 pp m/m",
       "tone": "neutral",
-      "asOf": "Nov 2026",
+      "asOf": "2026-11",
       "section": "labour",
       "source": "Statistics Canada LFS (Vector 2062815)",
       "seriesKey": "unemployment_rate"
@@ -53,7 +52,7 @@
       "unit": "YoY",
       "delta": "+0.1 pp m/m",
       "tone": "warn",
-      "asOf": "Oct 2026",
+      "asOf": "2026-10",
       "section": "inflation",
       "source": "Statistics Canada CPI (Vector 41690973)",
       "seriesKey": "cpi_headline"
@@ -65,7 +64,7 @@
       "unit": "YoY",
       "delta": "-0.1 pp m/m",
       "tone": "pos",
-      "asOf": "Oct 2026",
+      "asOf": "2026-10-01",
       "section": "inflation",
       "source": "Bank of Canada / StatCan (CPI_TRIM)",
       "seriesKey": "cpi_trim"
@@ -73,11 +72,11 @@
     "cpi_median": {
       "id": "cpi_median",
       "label": "BoC CPI-median",
-      "value": "1.9%",
+      "value": "2.0%",
       "unit": "YoY",
       "delta": "-0.1 pp m/m",
       "tone": "pos",
-      "asOf": "Oct 2026",
+      "asOf": "2026-10-01",
       "section": "inflation",
       "source": "Bank of Canada / StatCan (CPI_MEDIAN)",
       "seriesKey": "cpi_median"
@@ -85,11 +84,11 @@
     "policy_rate": {
       "id": "policy_rate",
       "label": "BoC Policy Rate",
-      "value": "2.75%",
+      "value": "2.50%",
       "unit": "Overnight",
       "delta": "+25 bp Dec 9",
       "tone": "warn",
-      "asOf": "Dec 10, 2026",
+      "asOf": "2026-12-09",
       "section": "markets",
       "source": "Bank of Canada Valet (V39079)",
       "seriesKey": "policy_rate"
@@ -97,23 +96,23 @@
     "goc_10y": {
       "id": "goc_10y",
       "label": "GoC 10-Year",
-      "value": "3.72%",
+      "value": "3.62%",
       "unit": "EOD Yield",
       "delta": "+48 bp YTD",
       "tone": "neutral",
-      "asOf": "Dec 9, 2026",
+      "asOf": "2026-12-09",
       "section": "markets",
       "source": "Bank of Canada Valet (BD.CDN.10YR.DQ.YLD)",
       "seriesKey": "goc_10y"
     },
     "spread_10y2y": {
       "id": "spread_10y2y",
-      "label": "10Y–2Y Spread",
-      "value": "+34 bp",
+      "label": "10Y\u20132Y Spread",
+      "value": "+39 bp",
       "unit": "GoC Slope",
       "delta": "+12 bp YTD",
       "tone": "pos",
-      "asOf": "Dec 9, 2026",
+      "asOf": "2026-12-09",
       "section": "markets",
       "source": "Bank of Canada Valet (10Y minus 2Y)",
       "seriesKey": "spread_10y2y"
@@ -121,11 +120,11 @@
     "usdcad": {
       "id": "usdcad",
       "label": "USD / CAD",
-      "value": "1.4400",
+      "value": "1.4378",
       "unit": "CAD per USD",
       "delta": "+4.9% YTD",
       "tone": "warn",
-      "asOf": "Dec 10, 2026",
+      "asOf": "2026-12-10",
       "section": "markets",
       "source": "Bank of Canada Valet (FXUSDCAD)",
       "seriesKey": "usdcad"
@@ -137,7 +136,7 @@
       "unit": "SAAR",
       "delta": "-2.2% m/m",
       "tone": "neutral",
-      "asOf": "Oct 2026",
+      "asOf": "2026-10",
       "section": "housing",
       "source": "CMHC / StatCan (Table 34-10-0158-01)",
       "seriesKey": "housing_starts"
@@ -163,9 +162,18 @@
       "badge": "Core near target",
       "tone": "pos",
       "metrics": [
-        { "label": "Headline CPI (YoY)", "value": "3.1%" },
-        { "label": "BoC CPI-trim (YoY)", "value": "1.8%" },
-        { "label": "BoC CPI-median (YoY)", "value": "1.9%" }
+        {
+          "label": "Headline CPI (YoY)",
+          "value": "3.1%"
+        },
+        {
+          "label": "BoC CPI-trim (YoY)",
+          "value": "1.8%"
+        },
+        {
+          "label": "BoC CPI-median (YoY)",
+          "value": "1.9%"
+        }
       ],
       "summary": "Headline CPI sits at 3.1% due to energy and shelter effects, while the Bank of Canada's preferred core gauges (CPI-trim and CPI-median) remain anchored just below the 2.0% midpoint."
     },
@@ -176,9 +184,18 @@
       "badge": "Gradual firming",
       "tone": "neutral",
       "metrics": [
-        { "label": "Unemployment rate", "value": "6.4%" },
-        { "label": "Nov employment change", "value": "+31.4k" },
-        { "label": "Wage growth (YoY)", "value": "3.8%" }
+        {
+          "label": "Unemployment rate",
+          "value": "6.4%"
+        },
+        {
+          "label": "Nov employment change",
+          "value": "+31.4k"
+        },
+        {
+          "label": "Wage growth (YoY)",
+          "value": "3.8%"
+        }
       ],
       "summary": "Job creation has averaged +24k over the past three months, trimming the unemployment rate to 6.4% while wage growth moderates toward levels consistent with 2% inflation."
     },
@@ -189,9 +206,18 @@
       "badge": "Modest expansion",
       "tone": "pos",
       "metrics": [
-        { "label": "Real GDP (q/q ann.)", "value": "2.2%" },
-        { "label": "4-quarter Real GDP", "value": "1.6%" },
-        { "label": "BoC MPR Output Gap", "value": "-0.9%" }
+        {
+          "label": "Real GDP (q/q ann.)",
+          "value": "2.2%"
+        },
+        {
+          "label": "4-quarter Real GDP",
+          "value": "1.6%"
+        },
+        {
+          "label": "BoC MPR Output Gap",
+          "value": "-0.9%"
+        }
       ],
       "summary": "Household consumption and business investment lifted Q3 GDP to 2.2% annualized, gradually narrowing excess supply from -1.3% earlier in 2026 to -0.9%."
     },
@@ -202,11 +228,20 @@
       "badge": "Policy recalibration",
       "tone": "warn",
       "metrics": [
-        { "label": "Target overnight rate", "value": "2.75%" },
-        { "label": "GoC 10-year yield", "value": "3.72%" },
-        { "label": "USD / CAD", "value": "1.4400" }
+        {
+          "label": "Target overnight rate",
+          "value": "2.75%"
+        },
+        {
+          "label": "GoC 10-year yield",
+          "value": "3.72%"
+        },
+        {
+          "label": "USD / CAD",
+          "value": "1.4400"
+        }
       ],
-      "summary": "The Bank raised the overnight rate 25 bp on Dec 9 to guard against headline inflation spillovers and a weaker loonie as U.S.–Canada rate differentials widened."
+      "summary": "The Bank raised the overnight rate 25 bp on Dec 9 to guard against headline inflation spillovers and a weaker loonie as U.S.\u2013Canada rate differentials widened."
     }
   ],
   "vitalsComposite": {
@@ -215,7 +250,7 @@
     "activityLabel": "Near historical trend",
     "inflationZ": 0.4,
     "inflationLabel": "Slightly above norm",
-    "note": "Composite Z-scores compare latest Canadian readings against their post-2013 distribution (0.0 σ = historical average)."
+    "note": "Composite Z-scores compare latest Canadian readings against their post-2013 distribution (0.0 \u03c3 = historical average)."
   },
   "series": {
     "real_gdp": {
@@ -226,21 +261,66 @@
       "source": "Statistics Canada (Table 36-10-0104-01)",
       "color": "#dc2626",
       "points": [
-        { "date": "2023-Q1", "value": 2.4 },
-        { "date": "2023-Q2", "value": 0.6 },
-        { "date": "2023-Q3", "value": -0.5 },
-        { "date": "2023-Q4", "value": 0.9 },
-        { "date": "2024-Q1", "value": 1.8 },
-        { "date": "2024-Q2", "value": 2.1 },
-        { "date": "2024-Q3", "value": 1.0 },
-        { "date": "2024-Q4", "value": 1.4 },
-        { "date": "2025-Q1", "value": 1.1 },
-        { "date": "2025-Q2", "value": 0.8 },
-        { "date": "2025-Q3", "value": 1.3 },
-        { "date": "2025-Q4", "value": 1.5 },
-        { "date": "2026-Q1", "value": 1.4 },
-        { "date": "2026-Q2", "value": 1.8 },
-        { "date": "2026-Q3", "value": 2.2 }
+        {
+          "date": "2023-Q1",
+          "value": 2.4
+        },
+        {
+          "date": "2023-Q2",
+          "value": 0.6
+        },
+        {
+          "date": "2023-Q3",
+          "value": -0.5
+        },
+        {
+          "date": "2023-Q4",
+          "value": 0.9
+        },
+        {
+          "date": "2024-Q1",
+          "value": 1.8
+        },
+        {
+          "date": "2024-Q2",
+          "value": 2.1
+        },
+        {
+          "date": "2024-Q3",
+          "value": 1.0
+        },
+        {
+          "date": "2024-Q4",
+          "value": 1.4
+        },
+        {
+          "date": "2025-Q1",
+          "value": 1.1
+        },
+        {
+          "date": "2025-Q2",
+          "value": 0.8
+        },
+        {
+          "date": "2025-Q3",
+          "value": 1.3
+        },
+        {
+          "date": "2025-Q4",
+          "value": 1.5
+        },
+        {
+          "date": "2026-Q1",
+          "value": 1.4
+        },
+        {
+          "date": "2026-Q2",
+          "value": 1.8
+        },
+        {
+          "date": "2026-Q3",
+          "value": 2.2
+        }
       ]
     },
     "unemployment_rate": {
@@ -251,29 +331,102 @@
       "source": "Statistics Canada LFS (Vector 2062815)",
       "color": "#2563eb",
       "points": [
-        { "date": "2025-01", "value": 6.6 },
-        { "date": "2025-02", "value": 6.6 },
-        { "date": "2025-03", "value": 6.7 },
-        { "date": "2025-04", "value": 6.8 },
-        { "date": "2025-05", "value": 6.9 },
-        { "date": "2025-06", "value": 6.8 },
-        { "date": "2025-07", "value": 6.7 },
-        { "date": "2025-08", "value": 6.8 },
-        { "date": "2025-09", "value": 6.7 },
-        { "date": "2025-10", "value": 6.6 },
-        { "date": "2025-11", "value": 6.7 },
-        { "date": "2025-12", "value": 6.6 },
-        { "date": "2026-01", "value": 6.6 },
-        { "date": "2026-02", "value": 6.5 },
-        { "date": "2026-03", "value": 6.6 },
-        { "date": "2026-04", "value": 6.5 },
-        { "date": "2026-05", "value": 6.5 },
-        { "date": "2026-06", "value": 6.6 },
-        { "date": "2026-07", "value": 6.5 },
-        { "date": "2026-08", "value": 6.5 },
-        { "date": "2026-09", "value": 6.5 },
-        { "date": "2026-10", "value": 6.5 },
-        { "date": "2026-11", "value": 6.4 }
+        {
+          "date": "2024-12",
+          "value": 6.7
+        },
+        {
+          "date": "2025-01",
+          "value": 6.7
+        },
+        {
+          "date": "2025-02",
+          "value": 6.6
+        },
+        {
+          "date": "2025-03",
+          "value": 6.8
+        },
+        {
+          "date": "2025-04",
+          "value": 6.9
+        },
+        {
+          "date": "2025-05",
+          "value": 7.0
+        },
+        {
+          "date": "2025-06",
+          "value": 6.9
+        },
+        {
+          "date": "2025-07",
+          "value": 6.9
+        },
+        {
+          "date": "2025-08",
+          "value": 7.1
+        },
+        {
+          "date": "2025-09",
+          "value": 7.1
+        },
+        {
+          "date": "2025-10",
+          "value": 6.9
+        },
+        {
+          "date": "2025-11",
+          "value": 6.6
+        },
+        {
+          "date": "2025-12",
+          "value": 6.8
+        },
+        {
+          "date": "2026-01",
+          "value": 6.5
+        },
+        {
+          "date": "2026-02",
+          "value": 6.7
+        },
+        {
+          "date": "2026-03",
+          "value": 6.7
+        },
+        {
+          "date": "2026-04",
+          "value": 6.9
+        },
+        {
+          "date": "2026-05",
+          "value": 6.6
+        },
+        {
+          "date": "2026-06",
+          "value": 6.5
+        },
+        {
+          "date": "2026-07",
+          "value": 6.4
+        },
+        {
+          "date": "2026-08",
+          "value": 6.4
+        },
+        {
+          "date": "2026-09",
+          "value": 6.5
+        },
+        {
+          "date": "2026-10",
+          "value": 6.7
+        },
+        {
+          "date": "2026-11",
+          "value": 6.4
+        }
       ]
     },
     "employment_change": {
@@ -284,26 +437,86 @@
       "source": "Statistics Canada LFS (Table 14-10-0287-01)",
       "color": "#10b981",
       "points": [
-        { "date": "2025-04", "value": 12.4 },
-        { "date": "2025-05", "value": -8.2 },
-        { "date": "2025-06", "value": 18.5 },
-        { "date": "2025-07", "value": 24.1 },
-        { "date": "2025-08", "value": -4.6 },
-        { "date": "2025-09", "value": 29.0 },
-        { "date": "2025-10", "value": 15.3 },
-        { "date": "2025-11", "value": 21.8 },
-        { "date": "2025-12", "value": 19.2 },
-        { "date": "2026-01", "value": 11.5 },
-        { "date": "2026-02", "value": 27.4 },
-        { "date": "2026-03", "value": 6.8 },
-        { "date": "2026-04", "value": 22.1 },
-        { "date": "2026-05", "value": 16.9 },
-        { "date": "2026-06", "value": -5.4 },
-        { "date": "2026-07", "value": 28.3 },
-        { "date": "2026-08", "value": 14.7 },
-        { "date": "2026-09", "value": 21.2 },
-        { "date": "2026-10", "value": 19.4 },
-        { "date": "2026-11", "value": 31.4 }
+        {
+          "date": "2025-04",
+          "value": 12.4
+        },
+        {
+          "date": "2025-05",
+          "value": -8.2
+        },
+        {
+          "date": "2025-06",
+          "value": 18.5
+        },
+        {
+          "date": "2025-07",
+          "value": 24.1
+        },
+        {
+          "date": "2025-08",
+          "value": -4.6
+        },
+        {
+          "date": "2025-09",
+          "value": 29.0
+        },
+        {
+          "date": "2025-10",
+          "value": 15.3
+        },
+        {
+          "date": "2025-11",
+          "value": 21.8
+        },
+        {
+          "date": "2025-12",
+          "value": 19.2
+        },
+        {
+          "date": "2026-01",
+          "value": 11.5
+        },
+        {
+          "date": "2026-02",
+          "value": 27.4
+        },
+        {
+          "date": "2026-03",
+          "value": 6.8
+        },
+        {
+          "date": "2026-04",
+          "value": 22.1
+        },
+        {
+          "date": "2026-05",
+          "value": 16.9
+        },
+        {
+          "date": "2026-06",
+          "value": -5.4
+        },
+        {
+          "date": "2026-07",
+          "value": 28.3
+        },
+        {
+          "date": "2026-08",
+          "value": 14.7
+        },
+        {
+          "date": "2026-09",
+          "value": 21.2
+        },
+        {
+          "date": "2026-10",
+          "value": 19.4
+        },
+        {
+          "date": "2026-11",
+          "value": 31.4
+        }
       ]
     },
     "wage_growth": {
@@ -314,26 +527,86 @@
       "source": "Statistics Canada LFS",
       "color": "#8b5cf6",
       "points": [
-        { "date": "2025-04", "value": 4.6 },
-        { "date": "2025-05", "value": 4.5 },
-        { "date": "2025-06", "value": 4.4 },
-        { "date": "2025-07", "value": 4.5 },
-        { "date": "2025-08", "value": 4.3 },
-        { "date": "2025-09", "value": 4.2 },
-        { "date": "2025-10", "value": 4.2 },
-        { "date": "2025-11", "value": 4.1 },
-        { "date": "2025-12", "value": 4.0 },
-        { "date": "2026-01", "value": 4.1 },
-        { "date": "2026-02", "value": 4.0 },
-        { "date": "2026-03", "value": 3.9 },
-        { "date": "2026-04", "value": 4.0 },
-        { "date": "2026-05", "value": 3.9 },
-        { "date": "2026-06", "value": 4.1 },
-        { "date": "2026-07", "value": 4.0 },
-        { "date": "2026-08", "value": 4.2 },
-        { "date": "2026-09", "value": 4.1 },
-        { "date": "2026-10", "value": 4.1 },
-        { "date": "2026-11", "value": 3.8 }
+        {
+          "date": "2025-04",
+          "value": 4.6
+        },
+        {
+          "date": "2025-05",
+          "value": 4.5
+        },
+        {
+          "date": "2025-06",
+          "value": 4.4
+        },
+        {
+          "date": "2025-07",
+          "value": 4.5
+        },
+        {
+          "date": "2025-08",
+          "value": 4.3
+        },
+        {
+          "date": "2025-09",
+          "value": 4.2
+        },
+        {
+          "date": "2025-10",
+          "value": 4.2
+        },
+        {
+          "date": "2025-11",
+          "value": 4.1
+        },
+        {
+          "date": "2025-12",
+          "value": 4.0
+        },
+        {
+          "date": "2026-01",
+          "value": 4.1
+        },
+        {
+          "date": "2026-02",
+          "value": 4.0
+        },
+        {
+          "date": "2026-03",
+          "value": 3.9
+        },
+        {
+          "date": "2026-04",
+          "value": 4.0
+        },
+        {
+          "date": "2026-05",
+          "value": 3.9
+        },
+        {
+          "date": "2026-06",
+          "value": 4.1
+        },
+        {
+          "date": "2026-07",
+          "value": 4.0
+        },
+        {
+          "date": "2026-08",
+          "value": 4.2
+        },
+        {
+          "date": "2026-09",
+          "value": 4.1
+        },
+        {
+          "date": "2026-10",
+          "value": 4.1
+        },
+        {
+          "date": "2026-11",
+          "value": 3.8
+        }
       ]
     },
     "cpi_headline": {
@@ -344,28 +617,102 @@
       "source": "Statistics Canada (Vector 41690973)",
       "color": "#dc2626",
       "points": [
-        { "date": "2025-01", "value": 2.3 },
-        { "date": "2025-02", "value": 2.2 },
-        { "date": "2025-03", "value": 2.1 },
-        { "date": "2025-04", "value": 1.8 },
-        { "date": "2025-05", "value": 1.7 },
-        { "date": "2025-06", "value": 1.9 },
-        { "date": "2025-07", "value": 2.0 },
-        { "date": "2025-08", "value": 2.1 },
-        { "date": "2025-09", "value": 2.0 },
-        { "date": "2025-10", "value": 2.2 },
-        { "date": "2025-11", "value": 2.2 },
-        { "date": "2025-12", "value": 2.1 },
-        { "date": "2026-01", "value": 2.2 },
-        { "date": "2026-02", "value": 2.4 },
-        { "date": "2026-03", "value": 2.6 },
-        { "date": "2026-04", "value": 2.8 },
-        { "date": "2026-05", "value": 2.9 },
-        { "date": "2026-06", "value": 3.0 },
-        { "date": "2026-07", "value": 3.0 },
-        { "date": "2026-08", "value": 2.9 },
-        { "date": "2026-09", "value": 3.0 },
-        { "date": "2026-10", "value": 3.1 }
+        {
+          "date": "2024-11",
+          "value": 1.89
+        },
+        {
+          "date": "2024-12",
+          "value": 1.83
+        },
+        {
+          "date": "2025-01",
+          "value": 1.9
+        },
+        {
+          "date": "2025-02",
+          "value": 2.64
+        },
+        {
+          "date": "2025-03",
+          "value": 2.32
+        },
+        {
+          "date": "2025-04",
+          "value": 1.74
+        },
+        {
+          "date": "2025-05",
+          "value": 1.73
+        },
+        {
+          "date": "2025-06",
+          "value": 1.86
+        },
+        {
+          "date": "2025-07",
+          "value": 1.73
+        },
+        {
+          "date": "2025-08",
+          "value": 1.85
+        },
+        {
+          "date": "2025-09",
+          "value": 2.36
+        },
+        {
+          "date": "2025-10",
+          "value": 2.16
+        },
+        {
+          "date": "2025-11",
+          "value": 2.22
+        },
+        {
+          "date": "2025-12",
+          "value": 2.36
+        },
+        {
+          "date": "2026-01",
+          "value": 2.29
+        },
+        {
+          "date": "2026-02",
+          "value": 1.78
+        },
+        {
+          "date": "2026-03",
+          "value": 2.39
+        },
+        {
+          "date": "2026-04",
+          "value": 2.82
+        },
+        {
+          "date": "2026-05",
+          "value": 3.23
+        },
+        {
+          "date": "2026-06",
+          "value": 2.8
+        },
+        {
+          "date": "2026-07",
+          "value": 3.03
+        },
+        {
+          "date": "2026-08",
+          "value": 3.03
+        },
+        {
+          "date": "2026-09",
+          "value": 3.09
+        },
+        {
+          "date": "2026-10",
+          "value": 3.09
+        }
       ]
     },
     "cpi_trim": {
@@ -376,28 +723,102 @@
       "source": "Bank of Canada / StatCan (CPI_TRIM)",
       "color": "#10b981",
       "points": [
-        { "date": "2025-01", "value": 2.9 },
-        { "date": "2025-02", "value": 2.9 },
-        { "date": "2025-03", "value": 3.0 },
-        { "date": "2025-04", "value": 3.1 },
-        { "date": "2025-05", "value": 3.1 },
-        { "date": "2025-06", "value": 3.1 },
-        { "date": "2025-07", "value": 3.1 },
-        { "date": "2025-08", "value": 3.0 },
-        { "date": "2025-09", "value": 3.1 },
-        { "date": "2025-10", "value": 2.9 },
-        { "date": "2025-11", "value": 2.8 },
-        { "date": "2025-12", "value": 2.6 },
-        { "date": "2026-01", "value": 2.4 },
-        { "date": "2026-02", "value": 2.3 },
-        { "date": "2026-03", "value": 2.2 },
-        { "date": "2026-04", "value": 2.1 },
-        { "date": "2026-05", "value": 2.0 },
-        { "date": "2026-06", "value": 2.0 },
-        { "date": "2026-07", "value": 1.9 },
-        { "date": "2026-08", "value": 1.9 },
-        { "date": "2026-09", "value": 1.9 },
-        { "date": "2026-10", "value": 1.8 }
+        {
+          "date": "2024-11-01",
+          "value": 2.7
+        },
+        {
+          "date": "2024-12-01",
+          "value": 2.5
+        },
+        {
+          "date": "2025-01-01",
+          "value": 2.8
+        },
+        {
+          "date": "2025-02-01",
+          "value": 2.9
+        },
+        {
+          "date": "2025-03-01",
+          "value": 2.9
+        },
+        {
+          "date": "2025-04-01",
+          "value": 3.1
+        },
+        {
+          "date": "2025-05-01",
+          "value": 3.0
+        },
+        {
+          "date": "2025-06-01",
+          "value": 3.1
+        },
+        {
+          "date": "2025-07-01",
+          "value": 3.1
+        },
+        {
+          "date": "2025-08-01",
+          "value": 3.0
+        },
+        {
+          "date": "2025-09-01",
+          "value": 3.1
+        },
+        {
+          "date": "2025-10-01",
+          "value": 3.0
+        },
+        {
+          "date": "2025-11-01",
+          "value": 2.9
+        },
+        {
+          "date": "2025-12-01",
+          "value": 2.7
+        },
+        {
+          "date": "2026-01-01",
+          "value": 2.4
+        },
+        {
+          "date": "2026-02-01",
+          "value": 2.3
+        },
+        {
+          "date": "2026-03-01",
+          "value": 2.2
+        },
+        {
+          "date": "2026-04-01",
+          "value": 2.0
+        },
+        {
+          "date": "2026-05-01",
+          "value": 2.0
+        },
+        {
+          "date": "2026-06-01",
+          "value": 1.9
+        },
+        {
+          "date": "2026-07-01",
+          "value": 1.9
+        },
+        {
+          "date": "2026-08-01",
+          "value": 1.9
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.9
+        },
+        {
+          "date": "2026-10-01",
+          "value": 1.8
+        }
       ]
     },
     "cpi_median": {
@@ -408,28 +829,102 @@
       "source": "Bank of Canada / StatCan (CPI_MEDIAN)",
       "color": "#f59e0b",
       "points": [
-        { "date": "2025-01", "value": 2.6 },
-        { "date": "2025-02", "value": 2.7 },
-        { "date": "2025-03", "value": 2.8 },
-        { "date": "2025-04", "value": 3.0 },
-        { "date": "2025-05", "value": 3.0 },
-        { "date": "2025-06", "value": 3.0 },
-        { "date": "2025-07", "value": 3.0 },
-        { "date": "2025-08", "value": 3.1 },
-        { "date": "2025-09", "value": 3.0 },
-        { "date": "2025-10", "value": 2.8 },
-        { "date": "2025-11", "value": 2.7 },
-        { "date": "2025-12", "value": 2.5 },
-        { "date": "2026-01", "value": 2.4 },
-        { "date": "2026-02", "value": 2.3 },
-        { "date": "2026-03", "value": 2.2 },
-        { "date": "2026-04", "value": 2.1 },
-        { "date": "2026-05", "value": 2.1 },
-        { "date": "2026-06", "value": 2.1 },
-        { "date": "2026-07", "value": 2.0 },
-        { "date": "2026-08", "value": 2.0 },
-        { "date": "2026-09", "value": 2.0 },
-        { "date": "2026-10", "value": 1.9 }
+        {
+          "date": "2024-11-01",
+          "value": 2.6
+        },
+        {
+          "date": "2024-12-01",
+          "value": 2.4
+        },
+        {
+          "date": "2025-01-01",
+          "value": 2.5
+        },
+        {
+          "date": "2025-02-01",
+          "value": 2.7
+        },
+        {
+          "date": "2025-03-01",
+          "value": 2.7
+        },
+        {
+          "date": "2025-04-01",
+          "value": 3.1
+        },
+        {
+          "date": "2025-05-01",
+          "value": 2.9
+        },
+        {
+          "date": "2025-06-01",
+          "value": 2.9
+        },
+        {
+          "date": "2025-07-01",
+          "value": 3.0
+        },
+        {
+          "date": "2025-08-01",
+          "value": 3.0
+        },
+        {
+          "date": "2025-09-01",
+          "value": 3.1
+        },
+        {
+          "date": "2025-10-01",
+          "value": 2.9
+        },
+        {
+          "date": "2025-11-01",
+          "value": 2.8
+        },
+        {
+          "date": "2025-12-01",
+          "value": 2.6
+        },
+        {
+          "date": "2026-01-01",
+          "value": 2.5
+        },
+        {
+          "date": "2026-02-01",
+          "value": 2.3
+        },
+        {
+          "date": "2026-03-01",
+          "value": 2.3
+        },
+        {
+          "date": "2026-04-01",
+          "value": 2.1
+        },
+        {
+          "date": "2026-05-01",
+          "value": 2.1
+        },
+        {
+          "date": "2026-06-01",
+          "value": 1.9
+        },
+        {
+          "date": "2026-07-01",
+          "value": 2.0
+        },
+        {
+          "date": "2026-08-01",
+          "value": 2.0
+        },
+        {
+          "date": "2026-09-01",
+          "value": 2.0
+        },
+        {
+          "date": "2026-10-01",
+          "value": 2.0
+        }
       ]
     },
     "policy_rate": {
@@ -440,19 +935,150 @@
       "source": "Bank of Canada Valet (V39079)",
       "color": "#dc2626",
       "points": [
-        { "date": "2025-01", "value": 3.00 },
-        { "date": "2025-03", "value": 2.75 },
-        { "date": "2025-05", "value": 2.50 },
-        { "date": "2025-07", "value": 2.50 },
-        { "date": "2025-09", "value": 2.25 },
-        { "date": "2025-11", "value": 2.25 },
-        { "date": "2026-01", "value": 2.25 },
-        { "date": "2026-03", "value": 2.25 },
-        { "date": "2026-05", "value": 2.25 },
-        { "date": "2026-07", "value": 2.25 },
-        { "date": "2026-09", "value": 2.25 },
-        { "date": "2026-10", "value": 2.50 },
-        { "date": "2026-12", "value": 2.75 }
+        {
+          "date": "2026-10-21",
+          "value": 2.25
+        },
+        {
+          "date": "2026-10-22",
+          "value": 2.25
+        },
+        {
+          "date": "2026-10-23",
+          "value": 2.25
+        },
+        {
+          "date": "2026-10-26",
+          "value": 2.25
+        },
+        {
+          "date": "2026-10-27",
+          "value": 2.25
+        },
+        {
+          "date": "2026-10-28",
+          "value": 2.25
+        },
+        {
+          "date": "2026-10-29",
+          "value": 2.5
+        },
+        {
+          "date": "2026-10-30",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-02",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-03",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-04",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-05",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-06",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-09",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-10",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-11",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-12",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-13",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-16",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-17",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-18",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-19",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-23",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-24",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-25",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-26",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-27",
+          "value": 2.5
+        },
+        {
+          "date": "2026-11-30",
+          "value": 2.5
+        },
+        {
+          "date": "2026-12-01",
+          "value": 2.5
+        },
+        {
+          "date": "2026-12-02",
+          "value": 2.5
+        },
+        {
+          "date": "2026-12-03",
+          "value": 2.5
+        },
+        {
+          "date": "2026-12-04",
+          "value": 2.5
+        },
+        {
+          "date": "2026-12-07",
+          "value": 2.5
+        },
+        {
+          "date": "2026-12-08",
+          "value": 2.5
+        },
+        {
+          "date": "2026-12-09",
+          "value": 2.5
+        }
       ]
     },
     "goc_10y": {
@@ -463,40 +1089,208 @@
       "source": "Bank of Canada Valet (BD.CDN.10YR.DQ.YLD)",
       "color": "#0ea5e9",
       "points": [
-        { "date": "2025-04", "value": 3.22 },
-        { "date": "2025-06", "value": 3.31 },
-        { "date": "2025-08", "value": 3.18 },
-        { "date": "2025-10", "value": 3.25 },
-        { "date": "2025-12", "value": 3.24 },
-        { "date": "2026-02", "value": 3.36 },
-        { "date": "2026-04", "value": 3.44 },
-        { "date": "2026-06", "value": 3.51 },
-        { "date": "2026-08", "value": 3.58 },
-        { "date": "2026-10", "value": 3.64 },
-        { "date": "2026-11", "value": 3.68 },
-        { "date": "2026-12", "value": 3.72 }
+        {
+          "date": "2026-10-20",
+          "value": 3.9
+        },
+        {
+          "date": "2026-10-21",
+          "value": 3.9
+        },
+        {
+          "date": "2026-10-22",
+          "value": 3.78
+        },
+        {
+          "date": "2026-10-23",
+          "value": 3.83
+        },
+        {
+          "date": "2026-10-26",
+          "value": 3.84
+        },
+        {
+          "date": "2026-10-27",
+          "value": 3.83
+        },
+        {
+          "date": "2026-10-28",
+          "value": 3.87
+        },
+        {
+          "date": "2026-10-29",
+          "value": 3.84
+        },
+        {
+          "date": "2026-10-30",
+          "value": 3.78
+        },
+        {
+          "date": "2026-11-02",
+          "value": 3.74
+        },
+        {
+          "date": "2026-11-03",
+          "value": 3.77
+        },
+        {
+          "date": "2026-11-04",
+          "value": 3.7
+        },
+        {
+          "date": "2026-11-05",
+          "value": 3.67
+        },
+        {
+          "date": "2026-11-06",
+          "value": 3.65
+        },
+        {
+          "date": "2026-11-09",
+          "value": 3.63
+        },
+        {
+          "date": "2026-11-10",
+          "value": 3.72
+        },
+        {
+          "date": "2026-11-12",
+          "value": 3.78
+        },
+        {
+          "date": "2026-11-13",
+          "value": 3.85
+        },
+        {
+          "date": "2026-11-16",
+          "value": 3.81
+        },
+        {
+          "date": "2026-11-17",
+          "value": 3.81
+        },
+        {
+          "date": "2026-11-18",
+          "value": 3.8
+        },
+        {
+          "date": "2026-11-19",
+          "value": 3.81
+        },
+        {
+          "date": "2026-11-20",
+          "value": 3.69
+        },
+        {
+          "date": "2026-11-23",
+          "value": 3.68
+        },
+        {
+          "date": "2026-11-24",
+          "value": 3.67
+        },
+        {
+          "date": "2026-11-25",
+          "value": 3.65
+        },
+        {
+          "date": "2026-11-26",
+          "value": 3.64
+        },
+        {
+          "date": "2026-11-27",
+          "value": 3.69
+        },
+        {
+          "date": "2026-11-30",
+          "value": 3.7
+        },
+        {
+          "date": "2026-12-01",
+          "value": 3.79
+        },
+        {
+          "date": "2026-12-02",
+          "value": 3.84
+        },
+        {
+          "date": "2026-12-03",
+          "value": 3.84
+        },
+        {
+          "date": "2026-12-04",
+          "value": 3.77
+        },
+        {
+          "date": "2026-12-07",
+          "value": 3.75
+        },
+        {
+          "date": "2026-12-08",
+          "value": 3.71
+        },
+        {
+          "date": "2026-12-09",
+          "value": 3.62
+        }
       ]
     },
     "spread_10y2y": {
-      "name": "GoC 10Y–2Y Yield Spread",
+      "name": "GoC 10Y\u20132Y Yield Spread",
       "unit": "bp",
       "category": "markets",
       "frequency": "Monthly",
       "source": "Bank of Canada Valet (Calculated)",
       "color": "#14b8a6",
       "points": [
-        { "date": "2025-04", "value": 18 },
-        { "date": "2025-06", "value": 24 },
-        { "date": "2025-08", "value": 28 },
-        { "date": "2025-10", "value": 22 },
-        { "date": "2025-12", "value": 22 },
-        { "date": "2026-02", "value": 26 },
-        { "date": "2026-04", "value": 31 },
-        { "date": "2026-06", "value": 38 },
-        { "date": "2026-08", "value": 41 },
-        { "date": "2026-10", "value": 36 },
-        { "date": "2026-11", "value": 35 },
-        { "date": "2026-12", "value": 34 }
+        {
+          "date": "2025-04",
+          "value": 18
+        },
+        {
+          "date": "2025-06",
+          "value": 24
+        },
+        {
+          "date": "2025-08",
+          "value": 28
+        },
+        {
+          "date": "2025-10",
+          "value": 22
+        },
+        {
+          "date": "2025-12",
+          "value": 22
+        },
+        {
+          "date": "2026-02",
+          "value": 26
+        },
+        {
+          "date": "2026-04",
+          "value": 31
+        },
+        {
+          "date": "2026-06",
+          "value": 38
+        },
+        {
+          "date": "2026-08",
+          "value": 41
+        },
+        {
+          "date": "2026-10",
+          "value": 36
+        },
+        {
+          "date": "2026-11",
+          "value": 35
+        },
+        {
+          "date": "2026-12",
+          "value": 34
+        }
       ]
     },
     "usdcad": {
@@ -507,18 +1301,150 @@
       "source": "Bank of Canada Valet (FXUSDCAD)",
       "color": "#eab308",
       "points": [
-        { "date": "2025-04", "value": 1.384 },
-        { "date": "2025-06", "value": 1.372 },
-        { "date": "2025-08", "value": 1.381 },
-        { "date": "2025-10", "value": 1.392 },
-        { "date": "2025-12", "value": 1.373 },
-        { "date": "2026-02", "value": 1.386 },
-        { "date": "2026-04", "value": 1.368 },
-        { "date": "2026-06", "value": 1.395 },
-        { "date": "2026-08", "value": 1.404 },
-        { "date": "2026-10", "value": 1.415 },
-        { "date": "2026-11", "value": 1.428 },
-        { "date": "2026-12", "value": 1.440 }
+        {
+          "date": "2026-10-21",
+          "value": 1.4057
+        },
+        {
+          "date": "2026-10-22",
+          "value": 1.4021
+        },
+        {
+          "date": "2026-10-23",
+          "value": 1.3993
+        },
+        {
+          "date": "2026-10-26",
+          "value": 1.4025
+        },
+        {
+          "date": "2026-10-27",
+          "value": 1.4038
+        },
+        {
+          "date": "2026-10-28",
+          "value": 1.4036
+        },
+        {
+          "date": "2026-10-29",
+          "value": 1.3985
+        },
+        {
+          "date": "2026-10-30",
+          "value": 1.396
+        },
+        {
+          "date": "2026-11-02",
+          "value": 1.3978
+        },
+        {
+          "date": "2026-11-03",
+          "value": 1.3994
+        },
+        {
+          "date": "2026-11-04",
+          "value": 1.3961
+        },
+        {
+          "date": "2026-11-05",
+          "value": 1.3989
+        },
+        {
+          "date": "2026-11-06",
+          "value": 1.4113
+        },
+        {
+          "date": "2026-11-09",
+          "value": 1.4123
+        },
+        {
+          "date": "2026-11-10",
+          "value": 1.4181
+        },
+        {
+          "date": "2026-11-12",
+          "value": 1.4255
+        },
+        {
+          "date": "2026-11-13",
+          "value": 1.4257
+        },
+        {
+          "date": "2026-11-16",
+          "value": 1.4298
+        },
+        {
+          "date": "2026-11-17",
+          "value": 1.4291
+        },
+        {
+          "date": "2026-11-18",
+          "value": 1.4326
+        },
+        {
+          "date": "2026-11-19",
+          "value": 1.4317
+        },
+        {
+          "date": "2026-11-20",
+          "value": 1.4325
+        },
+        {
+          "date": "2026-11-23",
+          "value": 1.4369
+        },
+        {
+          "date": "2026-11-24",
+          "value": 1.4296
+        },
+        {
+          "date": "2026-11-25",
+          "value": 1.4219
+        },
+        {
+          "date": "2026-11-26",
+          "value": 1.4243
+        },
+        {
+          "date": "2026-11-27",
+          "value": 1.4247
+        },
+        {
+          "date": "2026-11-30",
+          "value": 1.4275
+        },
+        {
+          "date": "2026-12-01",
+          "value": 1.4265
+        },
+        {
+          "date": "2026-12-02",
+          "value": 1.4235
+        },
+        {
+          "date": "2026-12-03",
+          "value": 1.4266
+        },
+        {
+          "date": "2026-12-04",
+          "value": 1.4213
+        },
+        {
+          "date": "2026-12-07",
+          "value": 1.4239
+        },
+        {
+          "date": "2026-12-08",
+          "value": 1.4256
+        },
+        {
+          "date": "2026-12-09",
+          "value": 1.4288
+        },
+        {
+          "date": "2026-12-10",
+          "value": 1.4378
+        }
       ]
     },
     "housing_starts": {
@@ -529,75 +1455,382 @@
       "source": "CMHC / StatCan (Table 34-10-0158-01)",
       "color": "#f97316",
       "points": [
-        { "date": "2025-04", "value": 241.2 },
-        { "date": "2025-05", "value": 248.6 },
-        { "date": "2025-06", "value": 244.1 },
-        { "date": "2025-07", "value": 252.4 },
-        { "date": "2025-08", "value": 238.9 },
-        { "date": "2025-09", "value": 246.3 },
-        { "date": "2025-10", "value": 241.8 },
-        { "date": "2025-11", "value": 249.5 },
-        { "date": "2025-12", "value": 244.0 },
-        { "date": "2026-01", "value": 247.2 },
-        { "date": "2026-02", "value": 251.0 },
-        { "date": "2026-03", "value": 246.8 },
-        { "date": "2026-04", "value": 243.5 },
-        { "date": "2026-05", "value": 248.9 },
-        { "date": "2026-06", "value": 245.1 },
-        { "date": "2026-07", "value": 247.6 },
-        { "date": "2026-08", "value": 242.0 },
-        { "date": "2026-09", "value": 250.1 },
-        { "date": "2026-10", "value": 244.6 }
+        {
+          "date": "2024-11",
+          "value": 262.93
+        },
+        {
+          "date": "2024-12",
+          "value": 232.639
+        },
+        {
+          "date": "2025-01",
+          "value": 233.83
+        },
+        {
+          "date": "2025-02",
+          "value": 222.448
+        },
+        {
+          "date": "2025-03",
+          "value": 214.494
+        },
+        {
+          "date": "2025-04",
+          "value": 281.826
+        },
+        {
+          "date": "2025-05",
+          "value": 278.701
+        },
+        {
+          "date": "2025-06",
+          "value": 284.165
+        },
+        {
+          "date": "2025-07",
+          "value": 293.877
+        },
+        {
+          "date": "2025-08",
+          "value": 244.294
+        },
+        {
+          "date": "2025-09",
+          "value": 280.669
+        },
+        {
+          "date": "2025-10",
+          "value": 231.239
+        },
+        {
+          "date": "2025-11",
+          "value": 253.191
+        },
+        {
+          "date": "2025-12",
+          "value": 282.023
+        },
+        {
+          "date": "2026-01",
+          "value": 236.778
+        },
+        {
+          "date": "2026-02",
+          "value": 248.831
+        },
+        {
+          "date": "2026-03",
+          "value": 239.571
+        },
+        {
+          "date": "2026-04",
+          "value": 270.692
+        },
+        {
+          "date": "2026-05",
+          "value": 254.477
+        },
+        {
+          "date": "2026-06",
+          "value": 239.838
+        },
+        {
+          "date": "2026-07",
+          "value": 246.452
+        },
+        {
+          "date": "2026-08",
+          "value": 241.991
+        },
+        {
+          "date": "2026-09",
+          "value": 250.072
+        },
+        {
+          "date": "2026-10",
+          "value": 244.558
+        }
       ]
     }
   },
   "yieldCurve": {
-    "tenors": ["3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "30Y"],
-    "latest": [2.78, 2.91, 3.12, 3.38, 3.44, 3.52, 3.63, 3.72, 3.91],
-    "monthAgo": [2.56, 2.71, 2.94, 3.33, 3.39, 3.47, 3.58, 3.68, 3.86],
-    "yearEnd2025": [2.29, 2.41, 2.65, 3.02, 3.08, 3.12, 3.18, 3.24, 3.46]
+    "tenors": [
+      "3M",
+      "6M",
+      "1Y",
+      "2Y",
+      "3Y",
+      "5Y",
+      "7Y",
+      "10Y",
+      "30Y"
+    ],
+    "latest": [
+      2.78,
+      2.91,
+      3.12,
+      3.38,
+      3.44,
+      3.52,
+      3.63,
+      3.72,
+      3.91
+    ],
+    "monthAgo": [
+      2.56,
+      2.71,
+      2.94,
+      3.33,
+      3.39,
+      3.47,
+      3.58,
+      3.68,
+      3.86
+    ],
+    "yearEnd2025": [
+      2.29,
+      2.41,
+      2.65,
+      3.02,
+      3.08,
+      3.12,
+      3.18,
+      3.24,
+      3.46
+    ]
   },
   "tables": {
     "gdpComponents": [
-      { "component": "Real Expenditure GDP", "latestQ": "2.2%", "fourQ": "1.6%", "note": "Headline output" },
-      { "component": "Household Consumption", "latestQ": "2.6%", "fourQ": "1.9%", "note": "Services & durables" },
-      { "component": "Business Fixed Investment", "latestQ": "3.1%", "fourQ": "1.4%", "note": "Machinery & IP" },
-      { "component": "Residential Structures", "latestQ": "-1.2%", "fourQ": "-0.8%", "note": "Rate-sensitive" },
-      { "component": "Government Spending", "latestQ": "2.4%", "fourQ": "2.2%", "note": "Federal & provincial" },
-      { "component": "Exports (Goods & Services)", "latestQ": "1.8%", "fourQ": "1.5%", "note": "Energy & autos" },
-      { "component": "Imports (Goods & Services)", "latestQ": "2.1%", "fourQ": "1.7%", "note": "Capital goods" }
+      {
+        "component": "Real Expenditure GDP",
+        "latestQ": "2.2%",
+        "fourQ": "1.6%",
+        "note": "Headline output"
+      },
+      {
+        "component": "Household Consumption",
+        "latestQ": "2.6%",
+        "fourQ": "1.9%",
+        "note": "Services & durables"
+      },
+      {
+        "component": "Business Fixed Investment",
+        "latestQ": "3.1%",
+        "fourQ": "1.4%",
+        "note": "Machinery & IP"
+      },
+      {
+        "component": "Residential Structures",
+        "latestQ": "-1.2%",
+        "fourQ": "-0.8%",
+        "note": "Rate-sensitive"
+      },
+      {
+        "component": "Government Spending",
+        "latestQ": "2.4%",
+        "fourQ": "2.2%",
+        "note": "Federal & provincial"
+      },
+      {
+        "component": "Exports (Goods & Services)",
+        "latestQ": "1.8%",
+        "fourQ": "1.5%",
+        "note": "Energy & autos"
+      },
+      {
+        "component": "Imports (Goods & Services)",
+        "latestQ": "2.1%",
+        "fourQ": "1.7%",
+        "note": "Capital goods"
+      }
     ],
     "cpiBreakdown": [
-      { "category": "All-items CPI", "yoy": "3.1%", "mom": "+0.2%", "threeMoAnn": "3.0%" },
-      { "category": "BoC CPI-trim (Core)", "yoy": "1.8%", "mom": "+0.1%", "threeMoAnn": "1.7%" },
-      { "category": "BoC CPI-median (Core)", "yoy": "1.9%", "mom": "+0.1%", "threeMoAnn": "1.8%" },
-      { "category": "CPI-XFET (Ex food & energy)", "yoy": "1.8%", "mom": "+0.1%", "threeMoAnn": "1.9%" },
-      { "category": "Shelter (Rent + Mortgage)", "yoy": "4.2%", "mom": "+0.3%", "threeMoAnn": "3.9%" },
-      { "category": "Food (Store & Restaurant)", "yoy": "2.8%", "mom": "+0.2%", "threeMoAnn": "2.6%" },
-      { "category": "Energy (Gasoline & Utilities)", "yoy": "6.4%", "mom": "+1.1%", "threeMoAnn": "7.2%" }
+      {
+        "category": "All-items CPI",
+        "yoy": "3.1%",
+        "mom": "+0.2%",
+        "threeMoAnn": "3.0%"
+      },
+      {
+        "category": "BoC CPI-trim (Core)",
+        "yoy": "1.8%",
+        "mom": "+0.1%",
+        "threeMoAnn": "1.7%"
+      },
+      {
+        "category": "BoC CPI-median (Core)",
+        "yoy": "1.9%",
+        "mom": "+0.1%",
+        "threeMoAnn": "1.8%"
+      },
+      {
+        "category": "CPI-XFET (Ex food & energy)",
+        "yoy": "1.8%",
+        "mom": "+0.1%",
+        "threeMoAnn": "1.9%"
+      },
+      {
+        "category": "Shelter (Rent + Mortgage)",
+        "yoy": "4.2%",
+        "mom": "+0.3%",
+        "threeMoAnn": "3.9%"
+      },
+      {
+        "category": "Food (Store & Restaurant)",
+        "yoy": "2.8%",
+        "mom": "+0.2%",
+        "threeMoAnn": "2.6%"
+      },
+      {
+        "category": "Energy (Gasoline & Utilities)",
+        "yoy": "6.4%",
+        "mom": "+1.1%",
+        "threeMoAnn": "7.2%"
+      }
     ],
     "provinces": [
-      { "region": "Ontario", "unemployment": "6.9%", "cpiYoy": "3.0%", "startsSaar": "74.2k", "trend": "Cooling starts, steady services" },
-      { "region": "Quebec", "unemployment": "5.6%", "cpiYoy": "2.9%", "startsSaar": "55.7k", "trend": "Multi-unit rebound (+6% m/m)" },
-      { "region": "British Columbia", "unemployment": "5.9%", "cpiYoy": "3.2%", "startsSaar": "35.4k", "trend": "Resilient Vancouver multi-units" },
-      { "region": "Alberta & Prairies", "unemployment": "6.3%", "cpiYoy": "3.4%", "startsSaar": "47.2k", "trend": "Strong population & energy capex" },
-      { "region": "Atlantic Canada", "unemployment": "7.2%", "cpiYoy": "2.8%", "startsSaar": "13.8k", "trend": "Moderating after 2024–25 boom" }
+      {
+        "region": "Ontario",
+        "unemployment": "6.9%",
+        "cpiYoy": "3.0%",
+        "startsSaar": "74.2k",
+        "trend": "Cooling starts, steady services"
+      },
+      {
+        "region": "Quebec",
+        "unemployment": "5.6%",
+        "cpiYoy": "2.9%",
+        "startsSaar": "55.7k",
+        "trend": "Multi-unit rebound (+6% m/m)"
+      },
+      {
+        "region": "British Columbia",
+        "unemployment": "5.9%",
+        "cpiYoy": "3.2%",
+        "startsSaar": "35.4k",
+        "trend": "Resilient Vancouver multi-units"
+      },
+      {
+        "region": "Alberta & Prairies",
+        "unemployment": "6.3%",
+        "cpiYoy": "3.4%",
+        "startsSaar": "47.2k",
+        "trend": "Strong population & energy capex"
+      },
+      {
+        "region": "Atlantic Canada",
+        "unemployment": "7.2%",
+        "cpiYoy": "2.8%",
+        "startsSaar": "13.8k",
+        "trend": "Moderating after 2024\u201325 boom"
+      }
     ],
     "g7Comparison": [
-      { "economy": "Canada", "gdpQ": "2.2%", "gdp4Q": "1.6%", "cpi": "3.1%", "core": "1.8%", "unemp": "6.4%", "policy": "2.75%", "tenYr": "3.72%" },
-      { "economy": "United States", "gdpQ": "4.3%", "gdp4Q": "2.3%", "cpi": "3.7%", "core": "2.9%", "unemp": "4.0%", "policy": "4.00–4.25%", "tenYr": "4.92%" },
-      { "economy": "United Kingdom", "gdpQ": "3.0%", "gdp4Q": "1.9%", "cpi": "3.6%", "core": "2.8%", "unemp": "4.6%", "policy": "4.00%", "tenYr": "5.20%" },
-      { "economy": "Euro Area", "gdpQ": "1.7%", "gdp4Q": "1.3%", "cpi": "3.7%", "core": "2.4%", "unemp": "6.6%", "policy": "2.50%", "tenYr": "3.96%" },
-      { "economy": "Germany", "gdpQ": "0.5%", "gdp4Q": "1.1%", "cpi": "2.7%", "core": "2.3%", "unemp": "4.1%", "policy": "2.50%", "tenYr": "3.30%" },
-      { "economy": "Japan", "gdpQ": "-0.8%", "gdp4Q": "1.1%", "cpi": "2.3%", "core": "2.2%", "unemp": "2.4%", "policy": "1.25%", "tenYr": "2.81%" }
+      {
+        "economy": "Canada",
+        "gdpQ": "2.2%",
+        "gdp4Q": "1.6%",
+        "cpi": "3.1%",
+        "core": "1.8%",
+        "unemp": "6.4%",
+        "policy": "2.75%",
+        "tenYr": "3.72%"
+      },
+      {
+        "economy": "United States",
+        "gdpQ": "4.3%",
+        "gdp4Q": "2.3%",
+        "cpi": "3.7%",
+        "core": "2.9%",
+        "unemp": "4.0%",
+        "policy": "4.00\u20134.25%",
+        "tenYr": "4.92%"
+      },
+      {
+        "economy": "United Kingdom",
+        "gdpQ": "3.0%",
+        "gdp4Q": "1.9%",
+        "cpi": "3.6%",
+        "core": "2.8%",
+        "unemp": "4.6%",
+        "policy": "4.00%",
+        "tenYr": "5.20%"
+      },
+      {
+        "economy": "Euro Area",
+        "gdpQ": "1.7%",
+        "gdp4Q": "1.3%",
+        "cpi": "3.7%",
+        "core": "2.4%",
+        "unemp": "6.6%",
+        "policy": "2.50%",
+        "tenYr": "3.96%"
+      },
+      {
+        "economy": "Germany",
+        "gdpQ": "0.5%",
+        "gdp4Q": "1.1%",
+        "cpi": "2.7%",
+        "core": "2.3%",
+        "unemp": "4.1%",
+        "policy": "2.50%",
+        "tenYr": "3.30%"
+      },
+      {
+        "economy": "Japan",
+        "gdpQ": "-0.8%",
+        "gdp4Q": "1.1%",
+        "cpi": "2.3%",
+        "core": "2.2%",
+        "unemp": "2.4%",
+        "policy": "1.25%",
+        "tenYr": "2.81%"
+      }
     ]
   },
   "releaseCalendar": [
-    { "date": "Dec 15, 2026", "time": "8:30 AM ET", "agency": "StatCan", "release": "Consumer Price Index (Nov 2026)", "impact": "High" },
-    { "date": "Dec 16, 2026", "time": "8:15 AM ET", "agency": "CMHC", "release": "Monthly Housing Starts (Nov 2026)", "impact": "Medium" },
-    { "date": "Dec 18, 2026", "time": "8:30 AM ET", "agency": "StatCan", "release": "Retail Trade (Oct 2026)", "impact": "Medium" },
-    { "date": "Dec 23, 2026", "time": "8:30 AM ET", "agency": "StatCan", "release": "GDP by Industry (Oct 2026 & Nov Flash)", "impact": "High" },
-    { "date": "Jan 08, 2027", "time": "8:30 AM ET", "agency": "StatCan", "release": "Labour Force Survey (Dec 2026)", "impact": "High" },
-    { "date": "Jan 27, 2027", "time": "9:45 AM ET", "agency": "Bank of Canada", "release": "Policy Rate Decision & Monetary Policy Report", "impact": "High" }
+    {
+      "date": "Dec 15, 2026",
+      "time": "8:30 AM ET",
+      "agency": "StatCan",
+      "release": "Consumer Price Index (Nov 2026)",
+      "impact": "High"
+    },
+    {
+      "date": "Dec 16, 2026",
+      "time": "8:15 AM ET",
+      "agency": "CMHC",
+      "release": "Monthly Housing Starts (Nov 2026)",
+      "impact": "Medium"
+    },
+    {
+      "date": "Dec 18, 2026",
+      "time": "8:30 AM ET",
+      "agency": "StatCan",
+      "release": "Retail Trade (Oct 2026)",
+      "impact": "Medium"
+    },
+    {
+      "date": "Dec 23, 2026",
+      "time": "8:30 AM ET",
+      "agency": "StatCan",
+      "release": "GDP by Industry (Oct 2026 & Nov Flash)",
+      "impact": "High"
+    },
+    {
+      "date": "Jan 08, 2027",
+      "time": "8:30 AM ET",
+      "agency": "StatCan",
+      "release": "Labour Force Survey (Dec 2026)",
+      "impact": "High"
+    },
+    {
+      "date": "Jan 27, 2027",
+      "time": "9:45 AM ET",
+      "agency": "Bank of Canada",
+      "release": "Policy Rate Decision & Monetary Policy Report",
+      "impact": "High"
+    }
   ]
 }
