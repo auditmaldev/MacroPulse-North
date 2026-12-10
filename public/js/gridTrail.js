@@ -9,11 +9,13 @@
 const CELL_SIZE = 20;
 const FADE_MS = 650;
 const EXCLUDE_SELECTOR = [
-  '.kpi-card',
-  '.question-card',
+  '.box',
+  '.kpi-matrix',
+  '.kpi-cell',
+  '.briefs-grid',
   '.panel-card',
+  '.ticker-bar',
   '.search-trigger',
-  '.hero-actions',
   '.topbar',
   '.nav-dropdown',
   '.dropdown-menu',
