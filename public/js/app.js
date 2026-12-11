@@ -363,52 +363,144 @@ function renderPulseAndLedger() {
   }
 }
 
-/* ---------- Horizontal Scrollable Provincial Rail ---------- */
+/* ---------- Horizontal Auto-Scrolling Provincial Rail & Spotlight Tabs ---------- */
 function renderProvincialRail() {
   const rail = document.getElementById('prov-rail');
   if (!rail || !state.data?.tables?.provinces) return;
   rail.innerHTML = '';
 
-  for (const p of state.data.tables.provinces) {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'rail-card reveal';
-    const cpiNum = parseFloat(p.cpiYoy);
-    const tone = Number.isFinite(cpiNum) && cpiNum > 3.0 ? 'warn' : 'pos';
+  const provinces = state.data.tables.provinces;
+  const appendCards = (isClone) => {
+    for (const p of provinces) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'rail-card reveal';
+      if (isClone) {
+        card.setAttribute('aria-hidden', 'true');
+        card.tabIndex = -1;
+      }
+      const cpiNum = parseFloat(p.cpiYoy);
+      const tone = Number.isFinite(cpiNum) && cpiNum > 3.0 ? 'warn' : 'pos';
 
-    card.innerHTML = `
-      <div class="rail-head">
-        <span class="rail-title">${escapeHtml(p.region)}</span>
-        <span class="pill tone-${tone}">${escapeHtml(p.cpiYoy)} CPI</span>
-      </div>
-      <div class="rail-stats">
-        <div>
-          <span class="rail-stat-lbl">Unemp.</span>
-          <span class="rail-stat-val">${escapeHtml(p.unemployment)}</span>
+      card.innerHTML = `
+        <div class="rail-head">
+          <span class="rail-title">${escapeHtml(p.region)}</span>
+          <span class="pill tone-${tone}">${escapeHtml(p.cpiYoy)} CPI</span>
         </div>
-        <div>
-          <span class="rail-stat-lbl">CPI YoY</span>
-          <span class="rail-stat-val">${escapeHtml(p.cpiYoy)}</span>
+        <div class="rail-stats">
+          <div>
+            <span class="rail-stat-lbl">Unemp.</span>
+            <span class="rail-stat-val">${escapeHtml(p.unemployment)}</span>
+          </div>
+          <div>
+            <span class="rail-stat-lbl">CPI YoY</span>
+            <span class="rail-stat-val">${escapeHtml(p.cpiYoy)}</span>
+          </div>
+          <div>
+            <span class="rail-stat-lbl">Starts</span>
+            <span class="rail-stat-val">${escapeHtml(p.startsSaar)}</span>
+          </div>
         </div>
-        <div>
-          <span class="rail-stat-lbl">Starts</span>
-          <span class="rail-stat-val">${escapeHtml(p.startsSaar)}</span>
-        </div>
-      </div>
-      <p class="rail-note">${escapeHtml(p.trend)}</p>
-    `;
-    card.addEventListener('click', () => navigateToSection('housing', 'table-provinces'));
-    rail.append(card);
-  }
+        <p class="rail-note">${escapeHtml(p.trend)}</p>
+      `;
+      card.addEventListener('click', () => navigateToSection('housing', 'table-provinces'));
+      rail.append(card);
+    }
+  };
+
+  // Duplicate cards so continuous horizontal auto-scroll wraps seamlessly
+  appendCards(false);
+  appendCards(true);
+}
+
+function attachAutoScroll(el, { speed = 28, mode = 'loop' } = {}) {
+  if (!el || el.dataset.autoScrollBound === 'true') return null;
+  el.dataset.autoScrollBound = 'true';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let hovered = false;
+  let focused = false;
+  let pointerDown = false;
+  let pauseUntil = 0;
+  let dir = 1;
+  let acc = 0;
+  let lastTs = 0;
+
+  const pauseFor = (ms) => {
+    pauseUntil = Math.max(pauseUntil, performance.now() + ms);
+  };
+
+  el.addEventListener('mouseenter', () => { hovered = true; });
+  el.addEventListener('mouseleave', () => { hovered = false; });
+  el.addEventListener('focusin', () => { focused = true; });
+  el.addEventListener('focusout', () => { focused = false; });
+  el.addEventListener('pointerdown', () => { pointerDown = true; });
+  el.addEventListener('pointerup', () => { pointerDown = false; pauseFor(1400); });
+  el.addEventListener('pointercancel', () => { pointerDown = false; });
+  el.addEventListener('touchstart', () => { pointerDown = true; }, { passive: true });
+  el.addEventListener('touchend', () => { pointerDown = false; pauseFor(1800); }, { passive: true });
+  el.addEventListener('wheel', () => pauseFor(2400), { passive: true });
+
+  const step = (ts) => {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    const active =
+      !reduced.matches &&
+      !document.hidden &&
+      !hovered &&
+      !focused &&
+      !pointerDown &&
+      ts >= pauseUntil &&
+      el.offsetParent !== null;
+
+    if (active) {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll > 2) {
+        acc += speed * dt * dir;
+        if (Math.abs(acc) >= 1) {
+          const delta = Math.trunc(acc);
+          acc -= delta;
+          el.scrollLeft += delta;
+
+          if (mode === 'loop') {
+            const half = el.scrollWidth / 2;
+            if (half > 0 && el.scrollLeft >= half) {
+              el.scrollLeft -= half;
+            }
+          } else if (mode === 'pingpong') {
+            if (dir > 0 && el.scrollLeft >= maxScroll - 1) {
+              dir = -1;
+              pauseFor(1100);
+            } else if (dir < 0 && el.scrollLeft <= 1) {
+              dir = 1;
+              pauseFor(1100);
+            }
+          }
+        }
+      }
+    }
+
+    requestAnimationFrame(step);
+  };
+
+  requestAnimationFrame(step);
+  return { pauseFor };
 }
 
 function wireRailControls() {
   const rail = document.getElementById('prov-rail');
+  const railCtrl = attachAutoScroll(rail, { speed: 28, mode: 'loop' });
+  attachAutoScroll(document.getElementById('spotlight-tabs'), { speed: 20, mode: 'pingpong' });
+
   if (!rail) return;
   document.getElementById('rail-prev')?.addEventListener('click', () => {
+    railCtrl?.pauseFor(2200);
     rail.scrollBy({ left: -300, behavior: 'smooth' });
   });
   document.getElementById('rail-next')?.addEventListener('click', () => {
+    railCtrl?.pauseFor(2200);
     rail.scrollBy({ left: 300, behavior: 'smooth' });
   });
 }

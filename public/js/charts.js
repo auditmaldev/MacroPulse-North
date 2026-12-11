@@ -1,8 +1,9 @@
 /**
  * MacroPulse North zero-dependency SVG charting engine.
- * Includes rich area-under-curve gradients on all line/multi/yield charts,
- * optional target bands, animated draw-in & bar growth, interactive hover dots,
- * sparklines, custom Y-axis scaling, and 2x PNG export.
+ * Includes harmonious non-clashing area gradients under curves,
+ * normalized multi-series date alignment (YYYY-MM vs YYYY-MM-DD),
+ * neutral target range shading, animated draw-in & bar growth,
+ * interactive hover dots, sparklines, custom Y-axis scaling, and 2x PNG export.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -15,6 +16,15 @@ function el(tag, attrs = {}, text = null) {
   }
   if (text !== null) node.textContent = String(text);
   return node;
+}
+
+/**
+ * Align monthly date formats like "2026-10-01" and "2026-10" when combining
+ * StatCan (YYYY-MM) and Bank of Canada Valet (YYYY-MM-DD) monthly series.
+ */
+function dateKey(dateStr, monthlyMode) {
+  if (!monthlyMode || typeof dateStr !== 'string') return dateStr;
+  return dateStr.length >= 7 && dateStr[4] === '-' && dateStr[5] !== 'Q' ? dateStr.slice(0, 7) : dateStr;
 }
 
 function niceBounds(values, override = {}) {
@@ -81,8 +91,8 @@ export function renderSparkline(container, points, color = '#dc2626') {
   const defs = el('defs');
   const grad = el('linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' });
   grad.append(
-    el('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.36' }),
-    el('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.02' })
+    el('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.22' }),
+    el('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.0' })
   );
   defs.append(grad);
   svg.append(defs);
@@ -122,6 +132,12 @@ export function renderTimeSeriesChart(container, config) {
     return null;
   }
 
+  // Detect mixed YYYY-MM and YYYY-MM-DD monthly series so all multi-series align cleanly
+  const hasShortMonthly = validSeries.some((s) =>
+    s.points.some((p) => typeof p.date === 'string' && /^\d{4}-\d{2}$/.test(p.date))
+  );
+  const monthlyMode = validSeries.length > 1 && hasShortMonthly;
+
   const W = 640;
   const H = height;
   const pad = { top: 20, right: 20, bottom: 36, left: 52 };
@@ -129,7 +145,7 @@ export function renderTimeSeriesChart(container, config) {
   const plotH = H - pad.top - pad.bottom;
 
   const basePoints = validSeries.reduce((a, b) => (b.points.length > a.length ? b.points : a), []);
-  const dates = basePoints.map((p) => p.date);
+  const dates = basePoints.map((p) => dateKey(p.date, monthlyMode));
   const allVals = validSeries.flatMap((s) => s.points.map((p) => p.value));
   if (targetLine && Number.isFinite(targetLine.value)) allVals.push(targetLine.value);
   if (targetBand && Number.isFinite(targetBand.min) && Number.isFinite(targetBand.max)) {
@@ -163,7 +179,7 @@ export function renderTimeSeriesChart(container, config) {
   const defs = el('defs');
   svg.append(defs);
 
-  // Optional target band shading (e.g., Bank of Canada 1%-3% inflation control range)
+  // Neutral-slate target band shading so it never clashes with crimson/green/amber lines
   if (targetBand && Number.isFinite(targetBand.min) && Number.isFinite(targetBand.max)) {
     const topB = yOf(Math.min(yMax, targetBand.max));
     const botB = yOf(Math.max(yMin, targetBand.min));
@@ -174,8 +190,8 @@ export function renderTimeSeriesChart(container, config) {
           y: topB.toFixed(1),
           width: plotW,
           height: (botB - topB).toFixed(1),
-          fill: '#22c55e',
-          'fill-opacity': '0.07',
+          fill: 'var(--ink)',
+          'fill-opacity': '0.035',
         })
       );
     }
@@ -221,8 +237,8 @@ export function renderTimeSeriesChart(container, config) {
         x2: W - pad.right,
         y1: ty.toFixed(1),
         y2: ty.toFixed(1),
-        stroke: '#22c55e',
-        'stroke-width': '1.4',
+        stroke: 'var(--ink-faint)',
+        'stroke-width': '1.3',
         'stroke-dasharray': '5 4',
       })
     );
@@ -277,7 +293,7 @@ export function renderTimeSeriesChart(container, config) {
           y: topY.toFixed(1),
           width: barW.toFixed(1),
           height: barH.toFixed(1),
-          rx: '3',
+          rx: '2',
           fill,
           'fill-opacity': '0.88',
           class: 'chart-bar-anim',
@@ -288,9 +304,10 @@ export function renderTimeSeriesChart(container, config) {
   } else {
     const baselineY = (pad.top + plotH).toFixed(1);
 
-    // Draw area fills first (back-to-front so lines stay crisp on top)
+    // Subtle, non-clashing area gradients under curves:
+    // Single-series gets a crisp tonal wash; multi-series keeps area subtle so all lines pop cleanly
     validSeries.forEach((s, sIdx) => {
-      const byDate = new Map(s.points.map((p) => [p.date, p.value]));
+      const byDate = new Map(s.points.map((p) => [dateKey(p.date, monthlyMode), p.value]));
       const pts = [];
       dates.forEach((d, idx) => {
         if (byDate.has(d)) pts.push([xOf(idx), yOf(byDate.get(d))]);
@@ -300,14 +317,14 @@ export function renderTimeSeriesChart(container, config) {
       const dStr = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
       const gId = `area-${++uidCounter}`;
       const isPrimary = sIdx === 0;
-      const topOpacity = validSeries.length === 1 ? '0.36' : isPrimary ? '0.26' : '0.13';
-      const midOpacity = validSeries.length === 1 ? '0.12' : isPrimary ? '0.08' : '0.03';
+      const topOpacity = validSeries.length === 1 ? '0.20' : isPrimary ? '0.14' : '0.07';
+      const midOpacity = validSeries.length === 1 ? '0.06' : isPrimary ? '0.04' : '0.015';
 
       const grad = el('linearGradient', { id: gId, x1: '0', y1: '0', x2: '0', y2: '1' });
       grad.append(
         el('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': topOpacity }),
-        el('stop', { offset: '65%', 'stop-color': s.color, 'stop-opacity': midOpacity }),
-        el('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': '0.01' })
+        el('stop', { offset: '62%', 'stop-color': s.color, 'stop-opacity': midOpacity }),
+        el('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': '0.0' })
       );
       defs.append(grad);
 
@@ -315,9 +332,9 @@ export function renderTimeSeriesChart(container, config) {
       svg.append(el('path', { d: areaD, fill: `url(#${gId})`, class: 'chart-area-anim' }));
     });
 
-    // Draw lines, subtle point markers, and end-caps on top of area fills
+    // Draw crisp lines and endpoints on top of area fills
     validSeries.forEach((s, sIdx) => {
-      const byDate = new Map(s.points.map((p) => [p.date, p.value]));
+      const byDate = new Map(s.points.map((p) => [dateKey(p.date, monthlyMode), p.value]));
       const pts = [];
       dates.forEach((d, idx) => {
         if (byDate.has(d)) pts.push([xOf(idx), yOf(byDate.get(d))]);
@@ -364,7 +381,6 @@ export function renderTimeSeriesChart(container, config) {
         })
       );
 
-      // Interactive hover highlight dot for this series
       const hDot = el('circle', {
         cx: '0',
         cy: '0',
@@ -375,7 +391,7 @@ export function renderTimeSeriesChart(container, config) {
         opacity: '0',
       });
       svg.append(hDot);
-      hoverDots.push({ series: s, dot: hDot });
+      hoverDots.push({ series: s, dot: hDot, byDate });
     });
   }
 
@@ -425,15 +441,15 @@ export function renderTimeSeriesChart(container, config) {
     tooltip.append(dateEl);
 
     validSeries.forEach((s, sIdx) => {
-      const found = s.points.find((p) => p.date === date);
       const hd = hoverDots[sIdx];
-      if (!found) {
+      const val = hd ? hd.byDate.get(date) : s.points.find((p) => dateKey(p.date, monthlyMode) === date)?.value;
+      if (val === undefined) {
         if (hd) hd.dot.setAttribute('opacity', '0');
         return;
       }
       if (hd) {
         hd.dot.setAttribute('cx', cx.toFixed(1));
-        hd.dot.setAttribute('cy', yOf(found.value).toFixed(1));
+        hd.dot.setAttribute('cy', yOf(val).toFixed(1));
         hd.dot.setAttribute('opacity', '1');
       }
       const row = document.createElement('div');
@@ -443,9 +459,9 @@ export function renderTimeSeriesChart(container, config) {
       dot.style.background = s.color;
       const lbl = document.createElement('span');
       lbl.textContent = `${s.name}: `;
-      const val = document.createElement('strong');
-      val.textContent = `${found.value}${unit ? ` ${unit}` : ''}`;
-      row.append(dot, lbl, val);
+      const strong = document.createElement('strong');
+      strong.textContent = `${val}${unit ? ` ${unit}` : ''}`;
+      row.append(dot, lbl, strong);
       tooltip.append(row);
     });
 
