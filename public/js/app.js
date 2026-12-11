@@ -1,6 +1,7 @@
 import { escapeHtml, sanitizeTone, downloadCsv, exportSvgToPng, showToast } from './utils.js';
 import { renderSparkline, renderTimeSeriesChart, renderYieldCurveChart } from './charts.js';
 import { initGridTrail } from './gridTrail.js';
+import { renderCanadaMap } from './canadaMap.js';
 
 const BOC_VALET = 'https://www.bankofcanada.ca/valet/observations';
 
@@ -363,54 +364,15 @@ function renderPulseAndLedger() {
   }
 }
 
-/* ---------- Horizontal Auto-Scrolling Provincial Rail & Spotlight Tabs ---------- */
+/* ---------- Interactive Canada Provincial Map & Spotlight Tabs Auto-Scroll ---------- */
 function renderProvincialRail() {
-  const rail = document.getElementById('prov-rail');
-  if (!rail || !state.data?.tables?.provinces) return;
-  rail.innerHTML = '';
-
-  const provinces = state.data.tables.provinces;
-  const appendCards = (isClone) => {
-    for (const p of provinces) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'rail-card reveal';
-      if (isClone) {
-        card.setAttribute('aria-hidden', 'true');
-        card.tabIndex = -1;
-      }
-      const cpiNum = parseFloat(p.cpiYoy);
-      const tone = Number.isFinite(cpiNum) && cpiNum > 3.0 ? 'warn' : 'pos';
-
-      card.innerHTML = `
-        <div class="rail-head">
-          <span class="rail-title">${escapeHtml(p.region)}</span>
-          <span class="pill tone-${tone}">${escapeHtml(p.cpiYoy)} CPI</span>
-        </div>
-        <div class="rail-stats">
-          <div>
-            <span class="rail-stat-lbl">Unemp.</span>
-            <span class="rail-stat-val">${escapeHtml(p.unemployment)}</span>
-          </div>
-          <div>
-            <span class="rail-stat-lbl">CPI YoY</span>
-            <span class="rail-stat-val">${escapeHtml(p.cpiYoy)}</span>
-          </div>
-          <div>
-            <span class="rail-stat-lbl">Starts</span>
-            <span class="rail-stat-val">${escapeHtml(p.startsSaar)}</span>
-          </div>
-        </div>
-        <p class="rail-note">${escapeHtml(p.trend)}</p>
-      `;
-      card.addEventListener('click', () => navigateToSection('housing', 'table-provinces'));
-      rail.append(card);
-    }
-  };
-
-  // Duplicate cards so continuous horizontal auto-scroll wraps seamlessly
-  appendCards(false);
-  appendCards(true);
+  const mapHost = document.getElementById('canada-map-box');
+  if (!mapHost || !state.data?.tables?.provinces) return;
+  renderCanadaMap(mapHost, {
+    provinces: state.data.tables.provinces,
+    kpis: state.data.kpis,
+    onOpenTable: () => navigateToSection('housing', 'table-provinces'),
+  });
 }
 
 function attachAutoScroll(el, { speed = 28, mode = 'loop' } = {}) {
