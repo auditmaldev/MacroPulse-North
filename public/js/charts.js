@@ -1,7 +1,8 @@
 /**
  * MacroPulse North zero-dependency SVG charting engine.
- * Includes animated line draw-in, animated bar growth, sparklines,
- * GoC yield curve, hover crosshairs, custom Y-axis scaling, and 2x PNG export.
+ * Includes rich area-under-curve gradients on all line/multi/yield charts,
+ * optional target bands, animated draw-in & bar growth, interactive hover dots,
+ * sparklines, custom Y-axis scaling, and 2x PNG export.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -80,13 +81,13 @@ export function renderSparkline(container, points, color = '#dc2626') {
   const defs = el('defs');
   const grad = el('linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' });
   grad.append(
-    el('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.26' }),
-    el('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.0' })
+    el('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.36' }),
+    el('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.02' })
   );
   defs.append(grad);
   svg.append(defs);
 
-  svg.append(el('path', { d: areaD, fill: `url(#${gradId})` }));
+  svg.append(el('path', { d: areaD, fill: `url(#${gradId})`, class: 'chart-area-anim' }));
   svg.append(
     el('path', {
       d: pathD,
@@ -110,6 +111,7 @@ export function renderTimeSeriesChart(container, config) {
     type = 'line',
     unit = '',
     targetLine = null,
+    targetBand = null,
     scale = {},
     height = 260,
   } = config;
@@ -130,6 +132,9 @@ export function renderTimeSeriesChart(container, config) {
   const dates = basePoints.map((p) => p.date);
   const allVals = validSeries.flatMap((s) => s.points.map((p) => p.value));
   if (targetLine && Number.isFinite(targetLine.value)) allVals.push(targetLine.value);
+  if (targetBand && Number.isFinite(targetBand.min) && Number.isFinite(targetBand.max)) {
+    allVals.push(targetBand.min, targetBand.max);
+  }
   if (type === 'bar') allVals.push(0);
 
   const { yMin, yMax, ticks } = niceBounds(allVals, scale);
@@ -154,6 +159,27 @@ export function renderTimeSeriesChart(container, config) {
     role: 'img',
     'aria-label': config.ariaLabel || 'Canadian macroeconomic chart',
   });
+
+  const defs = el('defs');
+  svg.append(defs);
+
+  // Optional target band shading (e.g., Bank of Canada 1%-3% inflation control range)
+  if (targetBand && Number.isFinite(targetBand.min) && Number.isFinite(targetBand.max)) {
+    const topB = yOf(Math.min(yMax, targetBand.max));
+    const botB = yOf(Math.max(yMin, targetBand.min));
+    if (botB > topB) {
+      svg.append(
+        el('rect', {
+          x: pad.left,
+          y: topB.toFixed(1),
+          width: plotW,
+          height: (botB - topB).toFixed(1),
+          fill: '#22c55e',
+          'fill-opacity': '0.07',
+        })
+      );
+    }
+  }
 
   // Grid lines & Y-axis labels
   for (const t of ticks) {
@@ -233,8 +259,7 @@ export function renderTimeSeriesChart(container, config) {
     );
   }
 
-  const defs = el('defs');
-  svg.append(defs);
+  const hoverDots = [];
 
   if (type === 'bar') {
     const s = validSeries[0];
@@ -254,13 +279,43 @@ export function renderTimeSeriesChart(container, config) {
           height: barH.toFixed(1),
           rx: '3',
           fill,
-          'fill-opacity': '0.9',
+          'fill-opacity': '0.88',
           class: 'chart-bar-anim',
           style: `animation-delay: ${Math.min(idx * 22, 340)}ms; transform-origin: ${cx.toFixed(1)}px ${zeroY.toFixed(1)}px;`,
         })
       );
     });
   } else {
+    const baselineY = (pad.top + plotH).toFixed(1);
+
+    // Draw area fills first (back-to-front so lines stay crisp on top)
+    validSeries.forEach((s, sIdx) => {
+      const byDate = new Map(s.points.map((p) => [p.date, p.value]));
+      const pts = [];
+      dates.forEach((d, idx) => {
+        if (byDate.has(d)) pts.push([xOf(idx), yOf(byDate.get(d))]);
+      });
+      if (pts.length < 2) return;
+
+      const dStr = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+      const gId = `area-${++uidCounter}`;
+      const isPrimary = sIdx === 0;
+      const topOpacity = validSeries.length === 1 ? '0.36' : isPrimary ? '0.26' : '0.13';
+      const midOpacity = validSeries.length === 1 ? '0.12' : isPrimary ? '0.08' : '0.03';
+
+      const grad = el('linearGradient', { id: gId, x1: '0', y1: '0', x2: '0', y2: '1' });
+      grad.append(
+        el('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': topOpacity }),
+        el('stop', { offset: '65%', 'stop-color': s.color, 'stop-opacity': midOpacity }),
+        el('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': '0.01' })
+      );
+      defs.append(grad);
+
+      const areaD = `${dStr} L ${pts[pts.length - 1][0].toFixed(1)} ${baselineY} L ${pts[0][0].toFixed(1)} ${baselineY} Z`;
+      svg.append(el('path', { d: areaD, fill: `url(#${gId})`, class: 'chart-area-anim' }));
+    });
+
+    // Draw lines, subtle point markers, and end-caps on top of area fills
     validSeries.forEach((s, sIdx) => {
       const byDate = new Map(s.points.map((p) => [p.date, p.value]));
       const pts = [];
@@ -270,32 +325,57 @@ export function renderTimeSeriesChart(container, config) {
       if (pts.length === 0) return;
 
       const dStr = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+      svg.append(
+        el('path', {
+          d: dStr,
+          fill: 'none',
+          stroke: s.color,
+          'stroke-width': sIdx === 0 ? '2.7' : '2.1',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          class: 'chart-line-anim',
+        })
+      );
 
-      if (validSeries.length === 1) {
-        const gId = `area-${++uidCounter}`;
-        const grad = el('linearGradient', { id: gId, x1: '0', y1: '0', x2: '0', y2: '1' });
-        grad.append(
-          el('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': '0.24' }),
-          el('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': '0.0' })
-        );
-        defs.append(grad);
-        const areaD = `${dStr} L ${pts[pts.length - 1][0].toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${pts[0][0].toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
-        svg.append(el('path', { d: areaD, fill: `url(#${gId})`, class: 'chart-area-anim' }));
+      if (pts.length <= 14) {
+        pts.forEach(([x, y]) => {
+          svg.append(
+            el('circle', {
+              cx: x.toFixed(1),
+              cy: y.toFixed(1),
+              r: sIdx === 0 ? '3' : '2.3',
+              fill: 'var(--surface)',
+              stroke: s.color,
+              'stroke-width': '1.8',
+            })
+          );
+        });
       }
 
-      const linePath = el('path', {
-        d: dStr,
-        fill: 'none',
-        stroke: s.color,
-        'stroke-width': sIdx === 0 ? '2.6' : '2.1',
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round',
-        class: 'chart-line-anim',
-      });
-      svg.append(linePath);
-
       const last = pts[pts.length - 1];
-      svg.append(el('circle', { cx: last[0].toFixed(1), cy: last[1].toFixed(1), r: '4', fill: s.color }));
+      svg.append(
+        el('circle', {
+          cx: last[0].toFixed(1),
+          cy: last[1].toFixed(1),
+          r: '4.4',
+          fill: s.color,
+          stroke: 'var(--surface)',
+          'stroke-width': '1.6',
+        })
+      );
+
+      // Interactive hover highlight dot for this series
+      const hDot = el('circle', {
+        cx: '0',
+        cy: '0',
+        r: '5',
+        fill: s.color,
+        stroke: 'var(--surface)',
+        'stroke-width': '2',
+        opacity: '0',
+      });
+      svg.append(hDot);
+      hoverDots.push({ series: s, dot: hDot });
     });
   }
 
@@ -344,9 +424,18 @@ export function renderTimeSeriesChart(container, config) {
     dateEl.textContent = date;
     tooltip.append(dateEl);
 
-    validSeries.forEach((s) => {
+    validSeries.forEach((s, sIdx) => {
       const found = s.points.find((p) => p.date === date);
-      if (!found) return;
+      const hd = hoverDots[sIdx];
+      if (!found) {
+        if (hd) hd.dot.setAttribute('opacity', '0');
+        return;
+      }
+      if (hd) {
+        hd.dot.setAttribute('cx', cx.toFixed(1));
+        hd.dot.setAttribute('cy', yOf(found.value).toFixed(1));
+        hd.dot.setAttribute('opacity', '1');
+      }
       const row = document.createElement('div');
       row.className = 'tt-row';
       const dot = document.createElement('span');
@@ -361,12 +450,13 @@ export function renderTimeSeriesChart(container, config) {
     });
 
     const pctX = (cx / W) * 100;
-    tooltip.style.left = pctX > 62 ? `calc(${pctX}% - 180px)` : `calc(${pctX}% + 12px)`;
+    tooltip.style.left = pctX > 62 ? `calc(${pctX}% - 185px)` : `calc(${pctX}% + 12px)`;
     tooltip.style.top = '12px';
   });
 
   hitRect.addEventListener('pointerleave', () => {
     hoverLine.setAttribute('opacity', '0');
+    hoverDots.forEach(({ dot }) => dot.setAttribute('opacity', '0'));
     tooltip.hidden = true;
   });
 

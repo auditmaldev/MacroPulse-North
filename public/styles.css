@@ -501,6 +501,147 @@ body {
   border-radius: 8px;
 }
 
+/* Segmented Light / Dark Mode Toggle */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  height: 36px;
+  border-radius: var(--radius-tab);
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+}
+
+.theme-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-tab);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms var(--spring), color 160ms ease, transform 180ms var(--spring);
+}
+
+.theme-opt:hover { color: var(--ink); }
+
+.theme-opt.active {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="dark"] .theme-opt.active {
+  background: var(--crimson);
+  color: #ffffff;
+}
+
+/* EconVitals-Inspired Week in Review Surprise Grid */
+.surprise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 980px) { .surprise-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .surprise-grid { grid-template-columns: 1fr; } }
+
+.surprise-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-box);
+  box-shadow: var(--shadow-hard-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+  transition: transform 220ms var(--spring), box-shadow 220ms var(--spring), border-color 180ms ease;
+}
+
+.surprise-card:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: var(--shadow-crimson);
+  border-color: var(--crimson);
+}
+
+.surprise-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.surprise-title { font-size: 0.9rem; font-weight: 800; }
+.surprise-date { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); }
+
+.surprise-nums {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+}
+
+.surprise-actual { font-family: var(--mono); font-size: 1.08rem; font-weight: 800; }
+.surprise-est { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-faint); }
+
+/* GDP Nowcast Horizontal Meter Bars */
+.nowcast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.nowcast-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nowcast-row.is-composite {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--crimson-bg);
+  border: 1.5px solid var(--crimson);
+}
+
+.nowcast-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.84rem;
+}
+
+.nowcast-inst { font-weight: 700; }
+.nowcast-note { font-size: 0.74rem; color: var(--ink-faint); margin-left: 6px; font-weight: 400; }
+.nowcast-val { font-family: var(--mono); font-weight: 800; color: var(--crimson); }
+
+.nowcast-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.nowcast-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--crimson), #f97316);
+  transition: width 600ms var(--spring);
+}
+
 /* ---------- Main Container & Animations ---------- */
 .container {
   max-width: 1380px;

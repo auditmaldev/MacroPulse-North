@@ -36,15 +36,13 @@ const ICON_PATHS = {
   arrow: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
-  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
 };
 
 const SECTION_META = {
-  gdp: { title: 'GDP & Domestic Output', sub: 'Quarterly Statistics Canada expenditure accounts and growth drivers', icon: 'gdp' },
-  labour: { title: 'Labour Market & Wages', sub: 'Monthly Labour Force Survey unemployment, job creation, and hourly wages', icon: 'labour' },
-  inflation: { title: 'Inflation & Bank of Canada Core', sub: 'Headline CPI alongside BoC CPI-trim, CPI-median, and the 2.0% midpoint', icon: 'inflation' },
-  markets: { title: 'Bank of Canada, Yields & FX', sub: 'Policy overnight target, Government of Canada yield curve, and USD/CAD', icon: 'markets' },
+  gdp: { title: 'GDP, Nowcasts & Activity', sub: 'Quarterly Statistics Canada GDP, institutional Q4 nowcasts, retail sales, and Mfg. PMI', icon: 'gdp' },
+  labour: { title: 'Labour Market & Wages', sub: 'Monthly Labour Force Survey unemployment, job creation, wages, and SEPH vacancies', icon: 'labour' },
+  inflation: { title: 'Inflation & Bank of Canada Core', sub: 'Headline CPI alongside BoC CPI-trim, CPI-median, and the 1%–3% target range', icon: 'inflation' },
+  markets: { title: 'Bank of Canada, Yields & FX', sub: 'Policy overnight target, GoC yield curve, 10Y breakeven inflation, USD/CAD, and OIS path', icon: 'markets' },
   housing: { title: 'Housing Starts & Provincial Snapshot', sub: 'CMHC national SAAR housing starts and regional provincial comparison', icon: 'housing' },
   tools: { title: 'Compare, Taylor Rule & Calendar', sub: 'Side-by-side custom Y-axis charts, policy rate model, G7 table, and release dates', icon: 'tools' },
 };
@@ -80,25 +78,29 @@ function initScrollReveal() {
   });
 }
 
-/* ---------- Theme ---------- */
+/* ---------- Theme (Segmented Light / Dark Toggle) ---------- */
 function initTheme() {
   const saved = localStorage.getItem('macropulse-theme');
   const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
   applyTheme(theme);
 
-  document.getElementById('btn-theme')?.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    localStorage.setItem('macropulse-theme', next);
+  document.querySelectorAll('[data-theme-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.themeSet;
+      if (next !== 'light' && next !== 'dark') return;
+      applyTheme(next);
+      localStorage.setItem('macropulse-theme', next);
+    });
   });
 }
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  const label = document.getElementById('theme-label');
-  const ico = document.getElementById('theme-ico');
-  if (label) label.textContent = theme === 'dark' ? 'Light' : 'Dark';
-  if (ico) ico.innerHTML = theme === 'dark' ? ICON_PATHS.sun : ICON_PATHS.moon;
+  document.querySelectorAll('[data-theme-set]').forEach((btn) => {
+    const active = btn.dataset.themeSet === theme;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
 }
 
 /* ---------- Header Dropdown Tabs ---------- */
@@ -194,6 +196,7 @@ function renderTicker() {
     { lbl: 'UNEMP', val: k.unemployment_rate.value, delta: k.employment_change.value, tone: 'pos' },
     { lbl: 'GOC 10Y', val: k.goc_10y.value, delta: k.spread_10y2y.value, tone: 'neutral' },
     { lbl: 'USD/CAD', val: k.usdcad.value, delta: k.usdcad.delta, tone: k.usdcad.tone },
+    { lbl: 'PMI', val: k.canada_pmi?.value || '51.4', delta: k.canada_pmi?.delta || '+0.8', tone: 'pos' },
     { lbl: 'STARTS', val: k.housing_starts.value, delta: k.housing_starts.delta, tone: 'neutral' },
   ];
 
@@ -214,7 +217,6 @@ function renderTicker() {
     : '';
 
   const group = `${singleHtml}${nextHtml}`;
-  // Duplicate once so translateX(-50%) loops seamlessly
   track.innerHTML = group + group;
 }
 
@@ -264,6 +266,7 @@ function renderSpotlight(key = state.spotlightKey) {
       type: 'line',
       unit: '%',
       targetLine: { value: 2.0, label: 'BoC 2.0% Target' },
+      targetBand: { min: 1.0, max: 3.0 },
       height: 270,
       ariaLabel: 'Canada Headline CPI vs BoC Core Inflation',
     });
@@ -277,8 +280,8 @@ function renderSpotlight(key = state.spotlightKey) {
     setTxt('spot-unit', `10Y Benchmark · 10Y–2Y Slope ${k.spread_10y2y.value}`);
     setDelta(k.goc_10y.delta, 'neutral');
     legendEl.innerHTML = `
-      <span class="legend-item"><span class="legend-swatch" style="background:#dc2626"></span>Latest</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#0ea5e9"></span>1 Month Ago</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>Latest</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>1 Month Ago</span>
       <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span>End of 2025</span>`;
     state.spotlightSvg = renderYieldCurveChart(host, state.data.yieldCurve);
     return;
@@ -296,8 +299,9 @@ function renderSpotlight(key = state.spotlightKey) {
 
   state.spotlightSvg = renderTimeSeriesChart(host, {
     seriesList: [series],
-    type: key === 'real_gdp' || key === 'employment_change' ? 'bar' : 'line',
+    type: key === 'real_gdp' || key === 'employment_change' || key === 'retail_sales' ? 'bar' : 'line',
     unit: series.unit,
+    targetLine: key === 'canada_pmi' ? { value: 50, label: '50 Expansion Line' } : null,
     height: 270,
     ariaLabel: series.name,
   });
@@ -407,6 +411,53 @@ function wireRailControls() {
   document.getElementById('rail-next')?.addEventListener('click', () => {
     rail.scrollBy({ left: 300, behavior: 'smooth' });
   });
+}
+
+/* ---------- EconVitals-Inspired Week in Review & GDP Nowcasts ---------- */
+function renderWeekInReview() {
+  const host = document.getElementById('surprise-grid');
+  if (!host || !state.data?.weekInReview) return;
+  host.innerHTML = '';
+
+  for (const item of state.data.weekInReview) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'surprise-card reveal';
+    const tone = sanitizeTone(item.tone);
+    card.innerHTML = `
+      <div class="surprise-top">
+        <span class="surprise-title">${escapeHtml(item.release)}</span>
+        <span class="surprise-date">${escapeHtml(item.date)}</span>
+      </div>
+      <div class="surprise-nums">
+        <span><span class="surprise-actual">${escapeHtml(item.actual)}</span> <span class="surprise-est">vs ${escapeHtml(item.consensus)}</span></span>
+        <span class="pill tone-${tone}">${escapeHtml(item.surprise)}</span>
+      </div>
+    `;
+    card.addEventListener('click', () => navigateToSection(item.section));
+    host.append(card);
+  }
+}
+
+function renderNowcasts() {
+  const host = document.getElementById('nowcast-list');
+  if (!host || !state.data?.gdpNowcasts) return;
+  const maxEst = Math.max(2.5, ...state.data.gdpNowcasts.map((n) => n.estimate));
+  host.innerHTML = state.data.gdpNowcasts
+    .map((n) => {
+      const pct = Math.max(8, Math.min(100, (n.estimate / maxEst) * 100));
+      return `
+        <div class="nowcast-row${n.highlight ? ' is-composite' : ''}">
+          <div class="nowcast-top">
+            <span class="nowcast-inst">${escapeHtml(n.institution)}<span class="nowcast-note">${escapeHtml(n.note)}</span></span>
+            <span class="nowcast-val">${n.estimate.toFixed(1)}%</span>
+          </div>
+          <div class="nowcast-bar-track">
+            <div class="nowcast-bar-fill" style="width:${pct.toFixed(1)}%"></div>
+          </div>
+        </div>`;
+    })
+    .join('');
 }
 
 /* ---------- Data Loading & Live BoC Sync ---------- */
@@ -588,6 +639,7 @@ function renderSingleChartCard(containerId, seriesKey, options = {}) {
     type: options.type || 'line',
     unit: series.unit,
     targetLine: options.targetLine || null,
+    targetBand: options.targetBand || null,
     ariaLabel: `${series.name} (${series.unit})`,
   });
 
@@ -628,7 +680,7 @@ function renderInflationMultiCard() {
     <div class="panel-head">
       <div>
         <h3 class="panel-title">Headline CPI vs. Bank of Canada Core</h3>
-        <div class="panel-sub">12-month % change · StatCan &amp; Bank of Canada</div>
+        <div class="panel-sub">12-month % change · StatCan &amp; Bank of Canada (1%–3% band shaded)</div>
       </div>
       <div class="panel-tools">
         <button class="btn btn-sm" data-action="png" type="button">${icon('download')} PNG</button>
@@ -644,6 +696,7 @@ function renderInflationMultiCard() {
     type: 'line',
     unit: '%',
     targetLine: { value: 2.0, label: 'BoC 2.0% Target' },
+    targetBand: { min: 1.0, max: 3.0 },
     ariaLabel: 'Headline CPI vs Bank of Canada Core Measures',
   });
 
@@ -688,8 +741,8 @@ function renderYieldCurveCard() {
       </div>
     </div>
     <div class="chart-legend">
-      <span class="legend-item"><span class="legend-swatch" style="background:#dc2626"></span>Latest</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#0ea5e9"></span>1 Month Ago</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>Latest</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>1 Month Ago</span>
       <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span>End of 2025</span>
     </div>
     <div class="chart-host"></div>
@@ -807,6 +860,19 @@ function renderTables() {
     ],
     state.data.releaseCalendar
   );
+
+  if (t.oisPath) {
+    renderTable(
+      'table-ois',
+      [
+        { key: 'meeting', label: 'BoC Meeting' },
+        { key: 'impliedRate', label: 'Implied', num: true },
+        { key: 'changeBp', label: 'Priced', num: true, colorSign: true },
+        { key: 'odds', label: 'Market Odds' },
+      ],
+      t.oisPath
+    );
+  }
 }
 
 /* ---------- Side-by-Side Compare ---------- */
@@ -854,7 +920,7 @@ function renderComparePane(paneId, slot) {
   const parseOpt = (v) => (v === '' || v === null || v === undefined ? undefined : Number(v));
   const svg = renderTimeSeriesChart(pane.querySelector('.chart-host'), {
     seriesList: [series],
-    type: cfg.key === 'employment_change' || cfg.key === 'real_gdp' ? 'bar' : 'line',
+    type: cfg.key === 'employment_change' || cfg.key === 'real_gdp' || cfg.key === 'retail_sales' ? 'bar' : 'line',
     unit: series.unit,
     scale: {
       yMin: parseOpt(cfg.yMin),
@@ -1036,6 +1102,18 @@ function buildSearchIndex() {
       subtitle: 'Model implied overnight rate from r*, core inflation, and output gap',
       category: 'TOOL',
       action: () => navigateToSection('tools', 'taylor-heading'),
+    },
+    {
+      title: 'Q4 2026 Canadian GDP Nowcasts',
+      subtitle: 'BoC MPR, RBC, TD, BMO & Scotiabank composite real GDP tracker',
+      category: 'GDP',
+      action: () => navigateToSection('gdp', 'card-nowcast'),
+    },
+    {
+      title: 'OIS Market-Implied BoC Rate Path',
+      subtitle: 'Overnight index swap pricing for upcoming Bank of Canada meetings',
+      category: 'MARKETS',
+      action: () => navigateToSection('markets', 'table-ois'),
     }
   );
   state.searchIndex = items;
@@ -1224,17 +1302,23 @@ function renderAll() {
   renderPulseAndLedger();
   renderSpotlight(state.spotlightKey);
   renderProvincialRail();
+  renderWeekInReview();
   renderKPIs();
   renderFourQuestions();
   renderSingleChartCard('card-real_gdp', 'real_gdp', { type: 'bar' });
+  renderNowcasts();
+  renderSingleChartCard('card-retail_sales', 'retail_sales', { type: 'bar' });
+  renderSingleChartCard('card-canada_pmi', 'canada_pmi', { targetLine: { value: 50, label: '50 Expansion Line' } });
   renderSingleChartCard('card-unemployment_rate', 'unemployment_rate');
   renderSingleChartCard('card-employment_change', 'employment_change', { type: 'bar' });
   renderSingleChartCard('card-wage_growth', 'wage_growth');
+  renderSingleChartCard('card-job_vacancies', 'job_vacancies');
   renderInflationMultiCard();
   renderSingleChartCard('card-policy_rate', 'policy_rate');
   renderYieldCurveCard();
   renderSingleChartCard('card-goc_10y', 'goc_10y');
   renderSingleChartCard('card-usdcad', 'usdcad');
+  renderSingleChartCard('card-breakeven_10y', 'breakeven_10y', { targetLine: { value: 2.0, label: 'BoC 2.0% Anchor' } });
   renderSingleChartCard('card-housing_starts', 'housing_starts');
   renderTables();
   renderComparePane('compare-pane-a', 'compareA');

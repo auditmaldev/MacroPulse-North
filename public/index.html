@@ -58,6 +58,14 @@
                 <span>Real GDP Growth<span class="dropdown-item-sub">Quarterly StatCan expenditure series</span></span>
                 <span>→</span>
               </button>
+              <button class="dropdown-item" data-jump-section="gdp" data-jump-target="card-nowcast" type="button" role="menuitem">
+                <span>Q4 2026 GDP Nowcasts<span class="dropdown-item-sub">BoC, RBC, TD, BMO &amp; Scotiabank</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="gdp" data-jump-target="card-retail_sales" type="button" role="menuitem">
+                <span>Retail Sales &amp; Mfg. PMI<span class="dropdown-item-sub">Monthly consumer &amp; factory trackers</span></span>
+                <span>→</span>
+              </button>
               <button class="dropdown-item" data-jump-section="gdp" data-jump-target="table-gdp" type="button" role="menuitem">
                 <span>Expenditure Components<span class="dropdown-item-sub">Consumption, capex, housing &amp; trade</span></span>
                 <span>→</span>
@@ -89,6 +97,10 @@
               </button>
               <button class="dropdown-item" data-jump-section="labour" data-jump-target="card-wage_growth" type="button" role="menuitem">
                 <span>Hourly Wage Growth<span class="dropdown-item-sub">Permanent employees YoY pace</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="labour" data-jump-target="card-job_vacancies" type="button" role="menuitem">
+                <span>Job Vacancy Rate (SEPH)<span class="dropdown-item-sub">Quarterly labour tightness gauge</span></span>
                 <span>→</span>
               </button>
             </div>
@@ -139,6 +151,10 @@
               </button>
               <button class="dropdown-item" data-jump-section="markets" data-jump-target="card-usdcad" type="button" role="menuitem">
                 <span>USD / CAD Exchange Rate<span class="dropdown-item-sub">Daily average loonie rate (Valet)</span></span>
+                <span>→</span>
+              </button>
+              <button class="dropdown-item" data-jump-section="markets" data-jump-target="card-breakeven_10y" type="button" role="menuitem">
+                <span>10Y Breakeven &amp; OIS Path<span class="dropdown-item-sub">Market-implied inflation &amp; BoC pricing</span></span>
                 <span>→</span>
               </button>
             </div>
@@ -203,10 +219,16 @@
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
             <span id="sync-btn-label">Sync BoC</span>
           </button>
-          <button class="btn" id="btn-theme" type="button" aria-label="Toggle light and dark theme">
-            <svg class="ico" id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-            <span id="theme-label">Light</span>
-          </button>
+          <div class="theme-toggle" role="group" aria-label="Color theme">
+            <button class="theme-opt" id="theme-light" data-theme-set="light" type="button" aria-pressed="false">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+              Light
+            </button>
+            <button class="theme-opt active" id="theme-dark" data-theme-set="dark" type="button" aria-pressed="true">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              Dark
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -256,6 +278,10 @@
               <button class="spot-tab" data-spot="usdcad" type="button" role="tab">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                 USD/CAD
+              </button>
+              <button class="spot-tab" data-spot="canada_pmi" type="button" role="tab">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Mfg. PMI
               </button>
               <button class="spot-tab" data-spot="housing_starts" type="button" role="tab">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
@@ -332,11 +358,21 @@
         </div>
         <div class="scroll-rail" id="prov-rail" aria-label="Horizontal provincial macro cards"></div>
 
+        <!-- 4b. EconVitals-Inspired Week in Review: Data Surprise Tracker -->
+        <div class="section-strip">
+          <h2>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Week in Review: Data Surprises
+          </h2>
+          <span class="section-meta">Actual vs. consensus estimate · Click any release to inspect</span>
+        </div>
+        <div class="surprise-grid" id="surprise-grid"></div>
+
         <!-- 5. Roomy, High-Readability 4-Column KPI Grid -->
         <div class="section-strip">
           <h2>
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-            All 12 Canadian Vitals
+            All 16 Canadian Vitals
           </h2>
           <span class="section-meta">Green = on-target/growth · Amber = watch · Crimson = elevated · Cobalt = neutral</span>
         </div>
@@ -359,13 +395,24 @@
           <div class="section-strip">
             <h2 id="gdp-heading">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
-              GDP &amp; Domestic Output
+              GDP, Nowcasts &amp; Activity
             </h2>
-            <span class="section-meta">Statistics Canada · Quarterly National Accounts</span>
+            <span class="section-meta">Statistics Canada · Quarterly National Accounts &amp; Monthly Trackers</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-real_gdp"></article>
-            <article class="panel-card">
+            <article class="panel-card" id="card-nowcast">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Q4 2026 Canadian GDP Nowcasts</h3>
+                  <div class="panel-sub">Institutional annualized real GDP estimates (%)</div>
+                </div>
+              </div>
+              <div class="nowcast-list" id="nowcast-list"></div>
+            </article>
+            <article class="panel-card" id="card-retail_sales"></article>
+            <article class="panel-card" id="card-canada_pmi"></article>
+            <article class="panel-card span-2">
               <div class="panel-head">
                 <div>
                   <h3 class="panel-title">GDP Expenditure Components</h3>
@@ -384,12 +431,13 @@
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
               Labour Market &amp; Wages
             </h2>
-            <span class="section-meta">Statistics Canada · Labour Force Survey</span>
+            <span class="section-meta">Statistics Canada · Labour Force Survey &amp; SEPH</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-unemployment_rate"></article>
             <article class="panel-card" id="card-employment_change"></article>
-            <article class="panel-card span-2" id="card-wage_growth"></article>
+            <article class="panel-card" id="card-wage_growth"></article>
+            <article class="panel-card" id="card-job_vacancies"></article>
           </div>
         </section>
 
@@ -399,7 +447,7 @@
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-3-7-1 2-2 2-2 2s1-3-2-5z"/></svg>
               Inflation &amp; Bank of Canada Core
             </h2>
-            <span class="section-meta">2.0% inflation-control midpoint</span>
+            <span class="section-meta">2.0% inflation-control midpoint (1%–3% target band shaded)</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-cpi_multi"></article>
@@ -422,13 +470,23 @@
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v8M12 10v8M19 10v8M2 18h20M12 2l10 5H2l10-5z"/></svg>
               Bank of Canada, Yields &amp; FX
             </h2>
-            <span class="section-meta">Bank of Canada Valet API · Live sync</span>
+            <span class="section-meta">Bank of Canada Valet API · Live sync &amp; OIS pricing</span>
           </div>
           <div class="panels-grid">
             <article class="panel-card" id="card-policy_rate"></article>
             <article class="panel-card" id="card-yield_curve"></article>
             <article class="panel-card" id="card-goc_10y"></article>
             <article class="panel-card" id="card-usdcad"></article>
+            <article class="panel-card" id="card-breakeven_10y"></article>
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">OIS Market-Implied BoC Path</h3>
+                  <div class="panel-sub">Overnight index swap pricing for upcoming meetings</div>
+                </div>
+              </div>
+              <div class="table-wrap" id="table-ois"></div>
+            </article>
           </div>
         </section>
 
@@ -545,7 +603,7 @@
           class="cmd-input"
           id="cmd-input"
           type="search"
-          placeholder="Search indicators, provinces, BoC rates, or releases..."
+          placeholder="Search indicators, provinces, nowcasts, BoC rates, or releases..."
           autocomplete="off"
           aria-labelledby="cmd-label"
         />
