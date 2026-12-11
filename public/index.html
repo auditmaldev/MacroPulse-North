@@ -328,6 +328,10 @@
                     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                     Share
                   </button>
+                  <button class="btn btn-sm" id="spot-embed" type="button" title="Get iframe embed code for this widget">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    Embed
+                  </button>
                   <button class="btn btn-sm" id="spot-png" type="button">
                     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     PNG
@@ -761,6 +765,52 @@
         </div>
       </div>
       <div class="tile-expand-stage" id="tile-expand-stage"></div>
+    </div>
+  </div>
+
+  <!-- Embed Widget Code Generator Modal -->
+  <div class="modal-backdrop" id="embed-modal" hidden role="dialog" aria-modal="true" aria-labelledby="embed-modal-title">
+    <div class="modal-card embed-modal-card">
+      <div class="cmd-input-wrap" style="justify-content:space-between;">
+        <span style="display:inline-flex;align-items:center;gap:9px;">
+          <span class="tile-expand-badge">EMBED</span>
+          <strong id="embed-modal-title" style="font-family:var(--display);font-size:1.05rem;">Embed MacroPulse North Widget</strong>
+        </span>
+        <button class="btn btn-sm" id="btn-close-embed" type="button">Esc</button>
+      </div>
+      <div class="embed-modal-body">
+        <div class="embed-form-grid">
+          <label class="embed-field">
+            <span>Widget</span>
+            <select class="select-input" id="emb-opt-widget">
+              <option value="chart">Spotlight / Series Chart</option>
+              <option value="overlay">Dual-Axis Overlay</option>
+              <option value="map">Provincial Macro Map</option>
+              <option value="kpis">4-Vital KPI Strip</option>
+              <option value="newsreel">Canadian Macro Newsreel</option>
+            </select>
+          </label>
+          <label class="embed-field">
+            <span>Theme</span>
+            <select class="select-input" id="emb-opt-theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </label>
+          <label class="embed-field">
+            <span>Height (px)</span>
+            <input class="scale-input" style="width:100%;" id="emb-opt-height" type="number" min="260" max="900" step="20" value="430" />
+          </label>
+        </div>
+        <label class="embed-field" style="margin-top:12px;">
+          <span>Ready-to-paste iframe HTML</span>
+          <textarea class="embed-code-box" id="emb-code-output" rows="5" readonly aria-label="Embed iframe HTML snippet"></textarea>
+        </label>
+        <div class="embed-modal-actions">
+          <a class="btn btn-sm" id="emb-preview-link" href="embed.html" target="_blank" rel="noopener noreferrer">Open Preview ↗</a>
+          <button class="btn btn-sm btn-primary" id="btn-copy-embed" type="button">Copy Embed Code</button>
+        </div>
+      </div>
     </div>
   </div>
 

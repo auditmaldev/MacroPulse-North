@@ -653,7 +653,17 @@ function renderProvincialRail() {
     },
     onOpenTable: () => navigateToSection('housing', 'table-provinces'),
   });
-  attachTileExpandButton(mapHost, mapHost.querySelector('.canada-map-toolbar'), 'Provincial Macro Map');
+  const mapToolbar = mapHost.querySelector('.canada-map-toolbar');
+  if (mapToolbar && !mapToolbar.querySelector('[data-embed-trigger]')) {
+    const embBtn = document.createElement('button');
+    embBtn.type = 'button';
+    embBtn.className = 'btn btn-sm';
+    embBtn.dataset.embedTrigger = 'map';
+    embBtn.textContent = 'Embed';
+    embBtn.addEventListener('click', () => openEmbedModal('map'));
+    mapToolbar.appendChild(embBtn);
+  }
+  attachTileExpandButton(mapHost, mapToolbar, 'Provincial Macro Map');
 }
 
 /* ---------- Canadian Macroeconomic Newsreel Tile ---------- */
@@ -754,7 +764,17 @@ function renderNewsreel() {
     rail?.scrollBy({ left: 360, behavior: 'smooth' });
   });
 
-  attachTileExpandButton(host, host.querySelector('.newsreel-controls'), 'Canadian Macro Newsreel');
+  const newsControls = host.querySelector('.newsreel-controls');
+  if (newsControls && !newsControls.querySelector('[data-embed-trigger]')) {
+    const embBtn = document.createElement('button');
+    embBtn.type = 'button';
+    embBtn.className = 'btn btn-sm';
+    embBtn.dataset.embedTrigger = 'newsreel';
+    embBtn.textContent = 'Embed';
+    embBtn.addEventListener('click', () => openEmbedModal('newsreel'));
+    newsControls.appendChild(embBtn);
+  }
+  attachTileExpandButton(host, newsControls, 'Canadian Macro Newsreel');
 }
 
 function attachAutoScroll(el, { speed = 28, mode = 'loop', isPaused = null } = {}) {
@@ -1547,6 +1567,7 @@ function renderCompareOverlay() {
         <button class="btn btn-sm${state.showPivots ? ' btn-primary' : ''}" data-ov-pivots="1" type="button" aria-pressed="${state.showPivots ? 'true' : 'false'}">Pivots</button>
         <button class="btn btn-sm" data-ov-action="png" type="button">${icon('download')} PNG</button>
         <button class="btn btn-sm" data-ov-action="csv" type="button">${icon('file')} CSV</button>
+        <button class="btn btn-sm" data-ov-action="embed" type="button">Embed</button>
       </div>
     </div>
     <div class="chart-legend">
@@ -1631,6 +1652,8 @@ function renderCompareOverlay() {
     );
     showToast('Downloaded Dual-Axis Overlay CSV.');
   });
+
+  card.querySelector('[data-ov-action="embed"]')?.addEventListener('click', () => openEmbedModal('overlay'));
 
   attachTileExpandButton(card, card.querySelector('.panel-tools'), `Overlay: ${sA.name} vs. ${sB.name}`);
 }
@@ -2068,6 +2091,12 @@ function buildSearchIndex() {
       subtitle: 'Overnight index swap pricing for upcoming Bank of Canada meetings',
       category: 'MARKETS',
       action: () => navigateToSection('markets', 'table-ois'),
+    },
+    {
+      title: 'Embed Widget Generator',
+      subtitle: 'Copy an iframe snippet to embed MacroPulse North charts, map, or KPIs',
+      category: 'TOOL',
+      action: () => openEmbedModal('chart'),
     }
   );
   state.searchIndex = items;
@@ -2175,6 +2204,118 @@ function initCommandPalette() {
   });
 }
 
+/* ---------- Embed Widget Code Generator Modal ---------- */
+function buildEmbedUrl(widget, theme) {
+  const base = new URL('embed.html', window.location.href);
+  const p = new URLSearchParams();
+  p.set('widget', widget);
+  if (widget === 'chart') {
+    p.set('series', state.spotlightKey || 'cpi_multi');
+    if (state.spotlightKey !== 'yield_curve') {
+      if (state.spotlightRange && state.spotlightRange !== 'MAX') p.set('range', state.spotlightRange);
+      if (state.showPivots) p.set('pivots', '1');
+    }
+  } else if (widget === 'overlay') {
+    p.set('a', state.compareA.key);
+    p.set('b', state.compareB.key);
+    if (state.compareA.range && state.compareA.range !== 'MAX') p.set('range', state.compareA.range);
+    if (state.showPivots) p.set('pivots', '1');
+  } else if (widget === 'map') {
+    p.set('metric', state.mapMetric || 'cpiYoy');
+  } else if (widget === 'kpis') {
+    p.set('keys', (state.watchlistKeys || []).slice(0, 4).join(','));
+  } else if (widget === 'newsreel') {
+    if (state.newsreelFilter && state.newsreelFilter !== 'All') p.set('cat', state.newsreelFilter);
+  }
+  p.set('theme', theme === 'light' ? 'light' : 'dark');
+  base.search = p.toString();
+  return base.toString();
+}
+
+function updateEmbedSnippet() {
+  const widgetSel = document.getElementById('emb-opt-widget');
+  const themeSel = document.getElementById('emb-opt-theme');
+  const heightInp = document.getElementById('emb-opt-height');
+  const codeOut = document.getElementById('emb-code-output');
+  const previewLink = document.getElementById('emb-preview-link');
+  if (!widgetSel || !themeSel || !heightInp || !codeOut) return;
+
+  const widget = widgetSel.value;
+  const theme = themeSel.value;
+  const h = Math.min(900, Math.max(260, Number(heightInp.value) || 430));
+  const url = buildEmbedUrl(widget, theme);
+  const titleMap = {
+    chart: 'MacroPulse North — Canadian Macro Chart',
+    overlay: 'MacroPulse North — Dual-Axis Macro Overlay',
+    map: 'MacroPulse North — Provincial Macro Map',
+    kpis: 'MacroPulse North — Canadian Vitals Strip',
+    newsreel: 'MacroPulse North — Canadian Macro Newsreel',
+  };
+  const title = titleMap[widget] || 'MacroPulse North Widget';
+
+  codeOut.value = `<iframe\n  src="${url}"\n  title="${title}"\n  width="100%"\n  height="${h}"\n  loading="lazy"\n  style="border:0;border-radius:6px;overflow:hidden;"\n></iframe>`;
+  if (previewLink) previewLink.href = url;
+}
+
+function openEmbedModal(defaultWidget = 'chart') {
+  const modal = document.getElementById('embed-modal');
+  const widgetSel = document.getElementById('emb-opt-widget');
+  const themeSel = document.getElementById('emb-opt-theme');
+  const heightInp = document.getElementById('emb-opt-height');
+  if (!modal || !widgetSel || !themeSel || !heightInp) return;
+
+  const defaultHeights = { chart: 430, overlay: 490, map: 560, kpis: 260, newsreel: 480 };
+  widgetSel.value = defaultWidget;
+  themeSel.value = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  heightInp.value = String(defaultHeights[defaultWidget] || 430);
+  updateEmbedSnippet();
+  closeAllDropdowns();
+  modal.hidden = false;
+  document.getElementById('btn-copy-embed')?.focus?.();
+}
+
+function initEmbedModal() {
+  const modal = document.getElementById('embed-modal');
+  if (!modal) return;
+  const close = () => { modal.hidden = true; };
+
+  document.getElementById('btn-close-embed')?.addEventListener('click', close);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) close();
+  });
+
+  ['emb-opt-widget', 'emb-opt-theme', 'emb-opt-height'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', () => {
+      if (id === 'emb-opt-widget') {
+        const defaultHeights = { chart: 430, overlay: 490, map: 560, kpis: 260, newsreel: 480 };
+        const hEl = document.getElementById('emb-opt-height');
+        if (hEl) hEl.value = String(defaultHeights[document.getElementById(id).value] || 430);
+      }
+      updateEmbedSnippet();
+    });
+  });
+
+  document.getElementById('btn-copy-embed')?.addEventListener('click', async () => {
+    const code = document.getElementById('emb-code-output')?.value || '';
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+        showToast('Copied iframe embed code to clipboard.');
+        return;
+      }
+    } catch (_) {
+      // Fallback below
+    }
+    const ta = document.getElementById('emb-code-output');
+    ta?.select?.();
+    showToast('Embed code selected — press Ctrl/Cmd+C to copy.');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+}
+
 function wireSpotlightExports() {
   document.querySelectorAll('.spot-tab').forEach((btn) => {
     btn.addEventListener('click', () => renderSpotlight(btn.dataset.spot));
@@ -2194,6 +2335,7 @@ function wireSpotlightExports() {
   });
 
   document.getElementById('spot-share')?.addEventListener('click', copyShareableLink);
+  document.getElementById('spot-embed')?.addEventListener('click', () => openEmbedModal('chart'));
 
   document.getElementById('spot-png')?.addEventListener('click', () => {
     exportSvgToPng(state.spotlightSvg, {
@@ -2318,6 +2460,7 @@ async function boot() {
     initTaylorRule();
     initMortgageStress();
     wireSpotlightExports();
+    initEmbedModal();
     wireWatchlistCustomize();
     initCompareControls();
     wireTableExports();
