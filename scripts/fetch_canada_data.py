@@ -29,7 +29,7 @@ STATCAN_WDS_URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAn
 
 # Verified Statistics Canada WDS Vector IDs
 STATCAN_VECTORS = {
-    "cpi_all_items": 41690973,       # Table 18-10-0004-01: All-items CPI (2002=100)
+    "cpi_all_items": 41690973,       # Table 18-10-0004-01: Canada All-items CPI (2002=100)
     "unemployment_rate": 2062815,    # Table 14-10-0287-01: Canada Unemployment rate, SA (%)
     "employment_total": 2062811,     # Table 14-10-0287-01: Canada Employment, SA (thousands)
     "housing_starts_saar": 52300157, # Table 34-10-0158-01: CMHC Housing starts, Canada SAAR
@@ -38,6 +38,12 @@ STATCAN_VECTORS = {
     "unemp_qc": 2063760,             # Table 14-10-0287-01: Quebec unemployment rate, SA (%)
     "unemp_bc": 2064705,             # Table 14-10-0287-01: British Columbia unemployment rate, SA (%)
     "unemp_ab": 2064516,             # Table 14-10-0287-01: Alberta unemployment rate, SA (%)
+    "unemp_ns": 2063193,             # Table 14-10-0287-01: Nova Scotia unemployment rate, SA (%)
+    "cpi_on": 41691919,              # Table 18-10-0004-01: Ontario All-items CPI
+    "cpi_qc": 41691783,              # Table 18-10-0004-01: Quebec All-items CPI
+    "cpi_bc": 41692462,              # Table 18-10-0004-01: British Columbia All-items CPI
+    "cpi_ab": 41692327,              # Table 18-10-0004-01: Alberta All-items CPI
+    "cpi_ns": 41691513,              # Table 18-10-0004-01: Nova Scotia All-items CPI
 }
 
 # Verified Bank of Canada Valet Series
@@ -314,23 +320,38 @@ def main() -> int:
                     delta_pp = latest_gdp["value"] - gdp_ann[-2]["value"]
                     snapshot["kpis"]["real_gdp"]["delta"] = f"{delta_pp:+.1f} pp"
 
-        # Update provincial unemployment rates in the Provincial table
-        prov_map = {
+        # Update provincial unemployment & CPI YoY in the Provincial table (feeds Canada Map)
+        prov_unemp_map = {
             "Ontario": "unemp_on",
             "Quebec": "unemp_qc",
             "British Columbia": "unemp_bc",
             "Alberta & Prairies": "unemp_ab",
+            "Atlantic Canada": "unemp_ns",
+        }
+        prov_cpi_map = {
+            "Ontario": "cpi_on",
+            "Quebec": "cpi_qc",
+            "British Columbia": "cpi_bc",
+            "Alberta & Prairies": "cpi_ab",
+            "Atlantic Canada": "cpi_ns",
         }
         for row in snapshot.get("tables", {}).get("provinces", []):
-            vec_key = prov_map.get(row.get("region"))
-            if vec_key and vec_key in sc_live and sc_live[vec_key]:
-                row["unemployment"] = f"{sc_live[vec_key][-1]['value']:.1f}%"
+            region = row.get("region")
+            u_key = prov_unemp_map.get(region)
+            if u_key and u_key in sc_live and sc_live[u_key]:
+                row["unemployment"] = f"{sc_live[u_key][-1]['value']:.1f}%"
+            c_key = prov_cpi_map.get(region)
+            if c_key and c_key in sc_live and sc_live[c_key]:
+                c_yoy = compute_yoy(sc_live[c_key])
+                if c_yoy:
+                    row["cpiYoy"] = f"{c_yoy[-1]['value']:.1f}%"
 
     if updated_sources:
         now = datetime.now(timezone.utc)
         snapshot["meta"]["lastUpdated"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         snapshot["meta"]["asOfLabel"] = now.strftime("%b %d, %Y").replace(" 0", " ")
         snapshot["meta"]["liveSyncSources"] = updated_sources
+        snapshot["meta"]["sourcesVerified"] = {"boc": bool(boc_live), "statcan": bool(sc_live)}
         DATA_PATH.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
         print(f"[ok] Updated {DATA_PATH} from {', '.join(updated_sources)}")
     else:

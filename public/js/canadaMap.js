@@ -142,10 +142,10 @@ const METRICS = {
   },
 };
 
-export function renderCanadaMap(container, { provinces, kpis, onOpenTable }) {
+export function renderCanadaMap(container, { provinces, kpis, initialMetric = 'cpiYoy', onMetricChange, onOpenTable }) {
   if (!container || !Array.isArray(provinces) || provinces.length === 0) return;
 
-  let activeMetric = 'cpiYoy';
+  let activeMetric = METRICS[initialMetric] ? initialMetric : 'cpiYoy';
   let selectedId = 'on';
 
   const rowById = new Map();
@@ -154,14 +154,19 @@ export function renderCanadaMap(container, { provinces, kpis, onOpenTable }) {
     if (found) rowById.set(reg.id, found);
   }
 
+  const tabBtn = (key, label) => {
+    const act = activeMetric === key;
+    return `<button class="btn btn-sm${act ? ' active' : ''}" data-map-metric="${key}" type="button" role="tab" aria-selected="${act}">${label}</button>`;
+  };
+
   container.innerHTML = `
     <div class="canada-map-grid">
       <div class="canada-map-stage">
         <div class="canada-map-toolbar">
           <div class="map-metric-group" role="tablist" aria-label="Map indicator layer">
-            <button class="btn btn-sm active" data-map-metric="cpiYoy" type="button" role="tab" aria-selected="true">CPI YoY</button>
-            <button class="btn btn-sm" data-map-metric="unemployment" type="button" role="tab" aria-selected="false">Unemployment</button>
-            <button class="btn btn-sm" data-map-metric="startsSaar" type="button" role="tab" aria-selected="false">Housing Starts</button>
+            ${tabBtn('cpiYoy', 'CPI YoY')}
+            ${tabBtn('unemployment', 'Unemployment')}
+            ${tabBtn('startsSaar', 'Housing Starts')}
           </div>
           <div class="map-legend" id="canada-map-legend"></div>
         </div>
@@ -388,6 +393,7 @@ export function renderCanadaMap(container, { provinces, kpis, onOpenTable }) {
         b.setAttribute('aria-selected', String(isAct));
       });
       drawMap();
+      if (typeof onMetricChange === 'function') onMetricChange(activeMetric);
     });
   });
 

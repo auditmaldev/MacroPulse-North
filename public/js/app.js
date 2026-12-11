@@ -9,13 +9,78 @@ const state = {
   data: null,
   activeSection: 'all',
   spotlightKey: 'cpi_multi',
+  spotlightRange: 'MAX',
+  mapMetric: 'cpiYoy',
+  cardRanges: {},
   spotlightSvg: null,
   compareA: { key: 'cpi_headline', yMin: '', yMax: '', yStep: '' },
   compareB: { key: 'policy_rate', yMin: '', yMax: '', yStep: '' },
   searchIndex: [],
   cmdSelectedIdx: 0,
   revealObserver: null,
+  suppressHashSync: false,
 };
+
+const VALID_SECTIONS = new Set(['all', 'gdp', 'labour', 'inflation', 'markets', 'housing', 'tools']);
+const VALID_RANGES = new Set(['6M', '1Y', '2Y', 'MAX']);
+const VALID_MAP_METRICS = new Set(['cpiYoy', 'unemployment', 'startsSaar']);
+
+function syncHashFromState() {
+  if (state.suppressHashSync) return;
+  const params = new URLSearchParams();
+  if (state.activeSection && state.activeSection !== 'all') params.set('sec', state.activeSection);
+  if (state.spotlightKey && state.spotlightKey !== 'cpi_multi') params.set('spot', state.spotlightKey);
+  if (state.spotlightRange && state.spotlightRange !== 'MAX') params.set('range', state.spotlightRange);
+  if (state.mapMetric && state.mapMetric !== 'cpiYoy') params.set('map', state.mapMetric);
+  if (state.activeSection === 'tools') {
+    params.set('a', state.compareA.key);
+    params.set('b', state.compareB.key);
+  }
+  const qs = params.toString();
+  const nextHash = qs ? `#${qs}` : '';
+  if (window.location.hash !== nextHash) {
+    history.replaceState(null, '', nextHash || window.location.pathname + window.location.search);
+  }
+}
+
+function applyStateFromHash() {
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw || !raw.includes('=')) return;
+  const params = new URLSearchParams(raw);
+  const sec = params.get('sec');
+  if (sec && VALID_SECTIONS.has(sec)) state.activeSection = sec;
+
+  const spot = params.get('spot');
+  if (spot && (spot === 'cpi_multi' || spot === 'yield_curve' || state.data?.series?.[spot])) {
+    state.spotlightKey = spot;
+  }
+
+  const range = params.get('range');
+  if (range && VALID_RANGES.has(range)) state.spotlightRange = range;
+
+  const map = params.get('map');
+  if (map && VALID_MAP_METRICS.has(map)) state.mapMetric = map;
+
+  const a = params.get('a');
+  if (a && state.data?.series?.[a]) state.compareA.key = a;
+  const b = params.get('b');
+  if (b && state.data?.series?.[b]) state.compareB.key = b;
+}
+
+async function copyShareableLink() {
+  syncHashFromState();
+  const url = window.location.href;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      showToast('Copied shareable view link to clipboard.');
+      return;
+    }
+  } catch (_) {
+    // Fallback below
+  }
+  showToast(`Share URL ready: ${window.location.hash || '#desk'}`);
+}
 
 const TONE_SPARK_COLORS = {
   pos: '#22c55e',
@@ -234,6 +299,11 @@ function renderSpotlight(key = state.spotlightKey) {
   document.querySelectorAll('.ledger-row').forEach((row) => {
     row.classList.toggle('active', row.dataset.spot === key);
   });
+  const rangeGroup = document.getElementById('spot-range-group');
+  if (rangeGroup) rangeGroup.hidden = key === 'yield_curve';
+  document.querySelectorAll('[data-spot-range]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.spotRange === state.spotlightRange);
+  });
 
   const k = state.data.kpis;
   const setTxt = (id, text) => {
@@ -266,11 +336,13 @@ function renderSpotlight(key = state.spotlightKey) {
       seriesList: sList,
       type: 'line',
       unit: '%',
+      range: state.spotlightRange,
       targetLine: { value: 2.0, label: 'BoC 2.0% Target' },
       targetBand: { min: 1.0, max: 3.0 },
       height: 270,
       ariaLabel: 'Canada Headline CPI vs BoC Core Inflation',
     });
+    syncHashFromState();
     return;
   }
 
@@ -285,6 +357,7 @@ function renderSpotlight(key = state.spotlightKey) {
       <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>1 Month Ago</span>
       <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span>End of 2025</span>`;
     state.spotlightSvg = renderYieldCurveChart(host, state.data.yieldCurve);
+    syncHashFromState();
     return;
   }
 
@@ -302,10 +375,12 @@ function renderSpotlight(key = state.spotlightKey) {
     seriesList: [series],
     type: key === 'real_gdp' || key === 'employment_change' || key === 'retail_sales' ? 'bar' : 'line',
     unit: series.unit,
+    range: state.spotlightRange,
     targetLine: key === 'canada_pmi' ? { value: 50, label: '50 Expansion Line' } : null,
     height: 270,
     ariaLabel: series.name,
   });
+  syncHashFromState();
 }
 
 function renderPulseAndLedger() {
@@ -371,6 +446,11 @@ function renderProvincialRail() {
   renderCanadaMap(mapHost, {
     provinces: state.data.tables.provinces,
     kpis: state.data.kpis,
+    initialMetric: state.mapMetric,
+    onMetricChange: (metric) => {
+      state.mapMetric = metric;
+      syncHashFromState();
+    },
     onOpenTable: () => navigateToSection('housing', 'table-provinces'),
   });
 }
@@ -673,6 +753,14 @@ function renderSingleChartCard(containerId, seriesKey, options = {}) {
   const series = state.data.series[seriesKey];
   if (!card || !series) return;
 
+  const activeRange = state.cardRanges[seriesKey] || 'MAX';
+  const showRange = series.points.length > 6;
+  const rangeHtml = showRange
+    ? `<div class="range-group" role="group" aria-label="Timeframe">${['6M', '1Y', '2Y', 'MAX']
+        .map((r) => `<button class="range-btn${r === activeRange ? ' active' : ''}" data-card-range="${r}" type="button">${r}</button>`)
+        .join('')}</div>`
+    : '';
+
   const latest = series.points[series.points.length - 1];
   card.innerHTML = `
     <div class="panel-head">
@@ -681,6 +769,7 @@ function renderSingleChartCard(containerId, seriesKey, options = {}) {
         <div class="panel-sub">Latest: <strong>${escapeHtml(latest.value)} ${escapeHtml(series.unit)}</strong> (${escapeHtml(latest.date)}) · ${escapeHtml(series.source)}</div>
       </div>
       <div class="panel-tools">
+        ${rangeHtml}
         <button class="btn btn-sm" data-action="png" type="button">${icon('download')} PNG</button>
         <button class="btn btn-sm" data-action="csv" type="button">${icon('file')} CSV</button>
       </div>
@@ -692,9 +781,17 @@ function renderSingleChartCard(containerId, seriesKey, options = {}) {
     seriesList: [series],
     type: options.type || 'line',
     unit: series.unit,
+    range: activeRange,
     targetLine: options.targetLine || null,
     targetBand: options.targetBand || null,
     ariaLabel: `${series.name} (${series.unit})`,
+  });
+
+  card.querySelectorAll('[data-card-range]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cardRanges[seriesKey] = btn.dataset.cardRange;
+      renderSingleChartCard(containerId, seriesKey, options);
+    });
   });
 
   card.querySelector('[data-action="png"]').addEventListener('click', () => {
@@ -988,6 +1085,7 @@ function renderComparePane(paneId, slot) {
   pane.querySelector('[data-role="series-select"]').addEventListener('change', (e) => {
     state[slot] = { key: e.target.value, yMin: '', yMax: '', yStep: '' };
     renderComparePane(paneId, slot);
+    syncHashFromState();
   });
 
   const bindScale = (role, prop) => {
@@ -1076,6 +1174,106 @@ function initTaylorRule() {
   update();
 }
 
+/* ---------- Canadian Mortgage Renewal & Payment Stress Module ---------- */
+function canadianMonthlyPayment(principal, annualPct, amortYears, isFixed) {
+  const n = Math.max(1, Math.round(amortYears * 12));
+  const r = Math.max(0, annualPct) / 100;
+  if (r === 0) return principal / n;
+  const rm = isFixed ? Math.pow(1 + r / 2, 1 / 6) - 1 : r / 12;
+  return (principal * (rm * Math.pow(1 + rm, n))) / (Math.pow(1 + rm, n) - 1);
+}
+
+function initMortgageStress() {
+  const balRange = document.getElementById('mtg-balance');
+  const balNum = document.getElementById('mtg-balance-num');
+  const amRange = document.getElementById('mtg-amort');
+  const amNum = document.getElementById('mtg-amort-num');
+  const oldRange = document.getElementById('mtg-old-rate');
+  const oldNum = document.getElementById('mtg-old-rate-num');
+  const newRange = document.getElementById('mtg-new-rate');
+  const newNum = document.getElementById('mtg-new-rate-num');
+  if (!balRange || !newRange) return;
+
+  let mtgType = 'fixed';
+
+  const getSeededRate = (type) => {
+    const goc5y = Number(state.data?.yieldCurve?.latest?.[5] ?? 3.52);
+    const bocRate = parseFloat(state.data?.kpis?.policy_rate?.value || '2.50');
+    if (type === 'variable') {
+      return Number((bocRate + 2.2 - 0.65).toFixed(2));
+    }
+    return Number((goc5y + 1.35).toFixed(2));
+  };
+
+  const fmtCad = (n) => `$${Math.round(n).toLocaleString('en-CA')}`;
+
+  const update = () => {
+    const principal = Number(balRange.value) || 550000;
+    const amort = Number(amRange.value) || 22;
+    const oldRate = Number(oldRange.value) || 2.49;
+    const newRate = Number(newRange.value) || getSeededRate(mtgType);
+
+    const oldPmt = canadianMonthlyPayment(principal, oldRate, amort, true);
+    const newPmt = canadianMonthlyPayment(principal, newRate, amort, mtgType === 'fixed');
+    const diffMo = newPmt - oldPmt;
+    const diffPct = oldPmt > 0 ? (diffMo / oldPmt) * 100 : 0;
+    const b20 = Math.max(5.25, newRate + 2.0);
+
+    const sign = diffMo >= 0 ? '+' : '-';
+    document.getElementById('mtg-shock-mo').textContent = `${sign}${fmtCad(Math.abs(diffMo))}`;
+    document.getElementById('mtg-shock-pct').textContent = `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}% vs. prior payment`;
+    document.getElementById('mtg-old-pmt').textContent = fmtCad(oldPmt);
+    document.getElementById('mtg-new-pmt').textContent = fmtCad(newPmt);
+    document.getElementById('mtg-shock-yr').textContent = `${sign}${fmtCad(Math.abs(diffMo * 12))}`;
+    document.getElementById('mtg-b20-rate').textContent = `${b20.toFixed(2)}%`;
+  };
+
+  const setType = (type) => {
+    mtgType = type;
+    document.querySelectorAll('[data-mtg-type]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mtgType === type);
+    });
+    const seeded = getSeededRate(type);
+    newRange.value = String(seeded);
+    newNum.value = String(seeded);
+    const hint = document.getElementById('mtg-rate-hint');
+    if (hint) hint.textContent = type === 'fixed' ? 'GoC 5Y + 135 bp' : 'Prime − 65 bp';
+    update();
+  };
+
+  document.querySelectorAll('[data-mtg-type]').forEach((btn) => {
+    btn.addEventListener('click', () => setType(btn.dataset.mtgType));
+  });
+
+  const pairs = [
+    [balRange, balNum],
+    [amRange, amNum],
+    [oldRange, oldNum],
+    [newRange, newNum],
+  ];
+  for (const [rEl, nEl] of pairs) {
+    rEl.addEventListener('input', () => {
+      nEl.value = rEl.value;
+      update();
+    });
+    nEl.addEventListener('input', () => {
+      if (nEl.value !== '') {
+        rEl.value = nEl.value;
+        update();
+      }
+    });
+  }
+
+  document.getElementById('btn-reset-mortgage')?.addEventListener('click', () => {
+    balRange.value = balNum.value = '550000';
+    amRange.value = amNum.value = '22';
+    oldRange.value = oldNum.value = '2.49';
+    setType('fixed');
+  });
+
+  setType('fixed');
+}
+
 /* ---------- Navigation + Context Banner ---------- */
 function navigateToSection(section, focusId = null) {
   state.activeSection = section;
@@ -1109,6 +1307,7 @@ function navigateToSection(section, focusId = null) {
   });
 
   initScrollReveal();
+  syncHashFromState();
 
   if (focusId) {
     document.getElementById(focusId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1156,6 +1355,12 @@ function buildSearchIndex() {
       subtitle: 'Model implied overnight rate from r*, core inflation, and output gap',
       category: 'TOOL',
       action: () => navigateToSection('tools', 'taylor-heading'),
+    },
+    {
+      title: 'Canadian Mortgage Renewal & Payment Stress',
+      subtitle: '5Y fixed vs. variable renewal payment shock & OSFI B-20 stress test',
+      category: 'TOOL',
+      action: () => navigateToSection('tools', 'mortgage-heading'),
     },
     {
       title: 'Q4 2026 Canadian GDP Nowcasts',
@@ -1280,6 +1485,15 @@ function wireSpotlightExports() {
     btn.addEventListener('click', () => renderSpotlight(btn.dataset.spot));
   });
 
+  document.querySelectorAll('[data-spot-range]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.spotlightRange = btn.dataset.spotRange;
+      renderSpotlight(state.spotlightKey);
+    });
+  });
+
+  document.getElementById('spot-share')?.addEventListener('click', copyShareableLink);
+
   document.getElementById('spot-png')?.addEventListener('click', () => {
     exportSvgToPng(state.spotlightSvg, {
       filename: `macropulse-north-${state.spotlightKey}.png`,
@@ -1351,6 +1565,11 @@ function renderAll() {
   if (asOfEl && state.data?.meta?.asOfLabel) {
     asOfEl.textContent = `CANADA MACRO · ${state.data.meta.asOfLabel.toUpperCase()}`;
   }
+  const verifiedEl = document.getElementById('footer-verified');
+  if (verifiedEl && state.data?.meta?.lastUpdated) {
+    const stamp = state.data.meta.lastUpdated.replace('T', ' ').replace('Z', ' UTC');
+    verifiedEl.textContent = `VERIFIED ${stamp}`;
+  }
   renderTicker();
   updateDropdownStats();
   renderPulseAndLedger();
@@ -1387,14 +1606,29 @@ async function boot() {
 
   try {
     await loadSnapshot();
+    state.suppressHashSync = true;
+    applyStateFromHash();
     renderAll();
     buildSearchIndex();
     initCommandPalette();
     initTaylorRule();
+    initMortgageStress();
     wireSpotlightExports();
     wireTableExports();
     wireRailControls();
-    navigateToSection('all');
+    navigateToSection(state.activeSection);
+    state.suppressHashSync = false;
+    syncHashFromState();
+    window.addEventListener('hashchange', () => {
+      state.suppressHashSync = true;
+      applyStateFromHash();
+      renderSpotlight(state.spotlightKey);
+      renderProvincialRail();
+      renderComparePane('compare-pane-a', 'compareA');
+      renderComparePane('compare-pane-b', 'compareB');
+      navigateToSection(state.activeSection);
+      state.suppressHashSync = false;
+    });
   } catch (err) {
     showToast('Error loading Canadian macro data.');
     console.error(err);

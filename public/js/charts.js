@@ -114,6 +114,32 @@ export function renderSparkline(container, points, color = '#dc2626') {
   container.append(svg);
 }
 
+function parseDateMonths(dateStr) {
+  if (typeof dateStr !== 'string') return null;
+  const qm = /^(\d{4})-Q([1-4])$/.exec(dateStr);
+  if (qm) return Number(qm[1]) * 12 + (Number(qm[2]) - 1) * 3;
+  const ym = /^(\d{4})-(\d{2})/.exec(dateStr);
+  if (ym) return Number(ym[1]) * 12 + (Number(ym[2]) - 1);
+  return null;
+}
+
+const RANGE_MONTHS = { '6M': 6, '1Y': 12, '2Y': 24 };
+
+function sliceSeriesByRange(series, range) {
+  if (!range || range === 'MAX' || !RANGE_MONTHS[range] || !series.points || series.points.length <= 4) {
+    return series;
+  }
+  const latestM = parseDateMonths(series.points[series.points.length - 1].date);
+  if (latestM === null) return series;
+  const cutoff = latestM - RANGE_MONTHS[range];
+  const filtered = series.points.filter((p) => {
+    const pm = parseDateMonths(p.date);
+    return pm === null || pm >= cutoff;
+  });
+  if (filtered.length < 3) return { ...series, points: series.points.slice(-Math.min(4, series.points.length)) };
+  return { ...series, points: filtered };
+}
+
 export function renderTimeSeriesChart(container, config) {
   container.innerHTML = '';
   const {
@@ -122,11 +148,15 @@ export function renderTimeSeriesChart(container, config) {
     unit = '',
     targetLine = null,
     targetBand = null,
+    recessionBands = [{ start: '2020-02', end: '2020-05', label: '2020 Shock' }],
+    range = 'MAX',
     scale = {},
     height = 260,
   } = config;
 
-  const validSeries = seriesList.filter((s) => s && Array.isArray(s.points) && s.points.length > 0);
+  const validSeries = seriesList
+    .filter((s) => s && Array.isArray(s.points) && s.points.length > 0)
+    .map((s) => sliceSeriesByRange(s, range));
   if (validSeries.length === 0) {
     container.textContent = 'No data available.';
     return null;
@@ -178,6 +208,39 @@ export function renderTimeSeriesChart(container, config) {
 
   const defs = el('defs');
   svg.append(defs);
+
+  // Optional Canadian recession/shock shading bands when plotted span intersects
+  if (Array.isArray(recessionBands) && dates.length > 1) {
+    const dateMonths = dates.map((d) => parseDateMonths(d));
+    for (const band of recessionBands) {
+      const bStart = parseDateMonths(band.start);
+      const bEnd = parseDateMonths(band.end);
+      if (bStart === null || bEnd === null) continue;
+      let firstIdx = -1;
+      let lastIdx = -1;
+      for (let i = 0; i < dateMonths.length; i++) {
+        const m = dateMonths[i];
+        if (m !== null && m >= bStart && m <= bEnd) {
+          if (firstIdx === -1) firstIdx = i;
+          lastIdx = i;
+        }
+      }
+      if (firstIdx !== -1 && lastIdx >= firstIdx) {
+        const x1 = xOf(firstIdx);
+        const x2 = Math.max(x1 + 10, xOf(lastIdx));
+        svg.append(
+          el('rect', {
+            x: x1.toFixed(1),
+            y: pad.top,
+            width: (x2 - x1).toFixed(1),
+            height: plotH,
+            fill: 'var(--ink-faint)',
+            'fill-opacity': '0.11',
+          })
+        );
+      }
+    }
+  }
 
   // Neutral-slate target band shading so it never clashes with crimson/green/amber lines
   if (targetBand && Number.isFinite(targetBand.min) && Number.isFinite(targetBand.max)) {

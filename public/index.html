@@ -211,6 +211,10 @@
                 <span>BoC Taylor Rule Simulator<span class="dropdown-item-sub">Interactive policy rate model</span></span>
                 <span>→</span>
               </button>
+              <button class="dropdown-item" data-jump-section="tools" data-jump-target="mortgage-heading" type="button" role="menuitem">
+                <span>Mortgage Renewal Stress<span class="dropdown-item-sub">5Y fixed vs. variable payment shock</span></span>
+                <span>→</span>
+              </button>
               <button class="dropdown-item" data-jump-section="tools" data-jump-target="table-calendar" type="button" role="menuitem">
                 <span>Release Calendar &amp; G7<span class="dropdown-item-sub">Upcoming StatCan &amp; BoC dates</span></span>
                 <span>→</span>
@@ -312,6 +316,16 @@
                   </div>
                 </div>
                 <div class="panel-tools">
+                  <div class="range-group" id="spot-range-group" role="group" aria-label="Spotlight timeframe">
+                    <button class="range-btn" data-spot-range="6M" type="button">6M</button>
+                    <button class="range-btn" data-spot-range="1Y" type="button">1Y</button>
+                    <button class="range-btn" data-spot-range="2Y" type="button">2Y</button>
+                    <button class="range-btn active" data-spot-range="MAX" type="button">MAX</button>
+                  </div>
+                  <button class="btn btn-sm" id="spot-share" type="button" title="Copy shareable link to this view">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    Share
+                  </button>
                   <button class="btn btn-sm" id="spot-png" type="button">
                     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     PNG
@@ -568,6 +582,69 @@
             </div>
           </article>
 
+          <article class="panel-card" style="margin-top: 18px;" aria-labelledby="mortgage-heading">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title" id="mortgage-heading">Canadian Mortgage Renewal &amp; Payment Stress</h3>
+                <div class="panel-sub">Semi-annual fixed vs. monthly variable compounding · Seeded from live GoC 5Y &amp; BoC policy rate</div>
+              </div>
+              <div class="panel-tools">
+                <div class="range-group" role="group" aria-label="Renewal mortgage type">
+                  <button class="range-btn active" id="mtg-type-fixed" data-mtg-type="fixed" type="button">5Y Fixed</button>
+                  <button class="range-btn" id="mtg-type-var" data-mtg-type="variable" type="button">5Y Variable</button>
+                </div>
+                <button class="btn btn-sm" id="btn-reset-mortgage" type="button">Reset Defaults</button>
+              </div>
+            </div>
+            <div class="sim-grid">
+              <div>
+                <div class="slider-row">
+                  <label for="mtg-balance">Mortgage Balance at Renewal ($ CAD)</label>
+                  <input class="scale-input" style="width:96px;" id="mtg-balance-num" type="number" step="10000" min="100000" max="2000000" value="550000" aria-label="Mortgage balance numeric input" />
+                  <input id="mtg-balance" type="range" min="150000" max="1500000" step="10000" value="550000" />
+                </div>
+                <div class="slider-row">
+                  <label for="mtg-amort">Remaining Amortization (Years)</label>
+                  <input class="scale-input" id="mtg-amort-num" type="number" step="1" min="5" max="30" value="22" aria-label="Amortization years numeric input" />
+                  <input id="mtg-amort" type="range" min="5" max="30" step="1" value="22" />
+                </div>
+                <div class="slider-row">
+                  <label for="mtg-old-rate">Originating Rate (e.g. 2021 Cohort, %)</label>
+                  <input class="scale-input" id="mtg-old-rate-num" type="number" step="0.05" min="1.0" max="8.0" value="2.49" aria-label="Originating mortgage rate numeric input" />
+                  <input id="mtg-old-rate" type="range" min="1.25" max="7.5" step="0.05" value="2.49" />
+                </div>
+                <div class="slider-row">
+                  <label for="mtg-new-rate">Renewal Rate (<span id="mtg-rate-hint">GoC 5Y + 135 bp</span>, %)</label>
+                  <input class="scale-input" id="mtg-new-rate-num" type="number" step="0.05" min="1.5" max="9.0" value="4.87" aria-label="Renewal mortgage rate numeric input" />
+                  <input id="mtg-new-rate" type="range" min="2.0" max="8.5" step="0.05" value="4.87" />
+                </div>
+              </div>
+              <div class="sim-readout" aria-live="polite">
+                <div class="panel-sub">MONTHLY PAYMENT SHOCK AT RENEWAL</div>
+                <div class="sim-rate" id="mtg-shock-mo">+$685</div>
+                <div class="panel-sub" id="mtg-shock-pct" style="margin-top: 4px;">+25.2% vs. prior payment</div>
+                <div class="mortgage-readout-grid">
+                  <div class="mtg-stat">
+                    <span class="mtg-lbl">Prior / Mo</span>
+                    <span class="mtg-val" id="mtg-old-pmt">$2,712</span>
+                  </div>
+                  <div class="mtg-stat">
+                    <span class="mtg-lbl">Renewal / Mo</span>
+                    <span class="mtg-val" id="mtg-new-pmt">$3,397</span>
+                  </div>
+                  <div class="mtg-stat">
+                    <span class="mtg-lbl">Annual Impact</span>
+                    <span class="mtg-val" id="mtg-shock-yr">+$8,220</span>
+                  </div>
+                  <div class="mtg-stat">
+                    <span class="mtg-lbl">OSFI B-20 Test</span>
+                    <span class="mtg-val" id="mtg-b20-rate">6.87%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
           <div class="panels-grid" style="margin-top: 18px;">
             <article class="panel-card">
               <div class="panel-head">
@@ -592,9 +669,10 @@
       </div>
 
       <footer class="footer" role="contentinfo">
-        <span style="display:inline-flex;align-items:center;gap:9px;">
+        <span style="display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;">
           <img src="favicon.svg" alt="" width="22" height="22" style="border-radius:5px;border:1.5px solid var(--border);" />
           <strong>MacroPulse North</strong> · Statistics Canada WDS · Bank of Canada Valet · CMHC
+          <span class="freshness-pill" id="footer-verified">Verified snapshot</span>
         </span>
         <span>Press <span class="kbd">⌘K</span> or <span class="kbd">/</span> to search</span>
       </footer>
