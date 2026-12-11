@@ -1,40 +1,16 @@
 /**
- * MacroPulse North — Linear Oscilloscope Filament & Registration Tick Pointer Effect.
- * Fits the refined brutalist Canadian macro terminal aesthetic:
- * - Draws a crisp, tapering crimson-and-white vector pulse filament behind the pointer
- * - Leaves subtle architectural '+' registration ticks that fade cleanly
- * - Layered behind content (z-index: 0), ignores cards/buttons/inputs/text
- * - Respects prefers-reduced-motion and auto-pauses when idle
+ * MacroPulse North — Localized Architectural Area Field Pointer Effect (No Trail).
+ * Fits the brutalist Canadian macro terminal aesthetic:
+ * - Soft radial atmospheric aura centered smoothly on the cursor
+ * - Illuminates a stationary world-space architectural '+' calibration lattice
+ *   within a localized circular area around the pointer (quadratic falloff)
+ * - Zero trail or lingering tail; smoothly fades out when idle or off-window
+ * - Layered behind cards (z-index: 0), respects prefers-reduced-motion
  */
 
-const TRAIL_MS = 460;
-const TICK_MS = 640;
-const EXCLUDE_SELECTOR = [
-  '.box',
-  '.kpi-grid',
-  '.kpi-card',
-  '.briefs-grid',
-  '.panel-card',
-  '.ticker-bar',
-  '.scroll-rail',
-  '.rail-card',
-  '.surprise-card',
-  '.section-banner',
-  '.search-trigger',
-  '.topbar',
-  '.nav-dropdown',
-  '.dropdown-menu',
-  '.modal-card',
-  'button',
-  'a',
-  'input',
-  'select',
-  'table',
-  'h1',
-  'h2',
-  'h3',
-  'p',
-].join(', ');
+const AREA_RADIUS = 230;
+const LATTICE_STEP = 34;
+const IDLE_FADE_MS = 2200;
 
 export function initGridTrail(canvasId = 'bg-grid-trail') {
   const canvas = document.getElementById(canvasId);
@@ -49,11 +25,15 @@ export function initGridTrail(canvasId = 'bg-grid-trail') {
   let height = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let rafId = null;
-  let lastTickX = -999;
-  let lastTickY = -999;
 
-  const trail = [];
-  const ticks = [];
+  let targetX = -9999;
+  let targetY = -9999;
+  let currX = -9999;
+  let currY = -9999;
+  let targetIntensity = 0;
+  let intensity = 0;
+  let lastMoveTs = 0;
+  let insideWindow = false;
 
   function resize() {
     width = window.innerWidth;
@@ -73,84 +53,93 @@ export function initGridTrail(canvasId = 'bg-grid-trail') {
 
   function render(now) {
     ctx.clearRect(0, 0, width, height);
-    const isDark = document.documentElement.dataset.theme === 'dark';
 
-    // Prune expired points
-    while (trail.length > 0 && now - trail[0].born > TRAIL_MS) {
-      trail.shift();
-    }
-    while (ticks.length > 0 && now - ticks[0].born > TICK_MS) {
-      ticks.shift();
+    // Smoothly dim out if pointer leaves window or sits idle
+    if (!insideWindow || now - lastMoveTs > IDLE_FADE_MS) {
+      targetIntensity = 0;
     }
 
-    // 1. Draw subtle architectural '+' registration ticks
-    for (let i = 0; i < ticks.length; i++) {
-      const tk = ticks[i];
-      const t = 1 - (now - tk.born) / TICK_MS;
-      const alpha = t * t;
-      const arm = 3.5 + (1 - t) * 2.5;
+    // Smooth area tracking (no trail — single localized field)
+    if (currX < -5000) {
+      currX = targetX;
+      currY = targetY;
+    } else {
+      currX += (targetX - currX) * 0.28;
+      currY += (targetY - currY) * 0.28;
+    }
 
-      ctx.strokeStyle = isDark
-        ? `rgba(239, 68, 68, ${(alpha * 0.55).toFixed(3)})`
-        : `rgba(220, 38, 38, ${(alpha * 0.45).toFixed(3)})`;
-      ctx.lineWidth = 1.25;
+    intensity += (targetIntensity - intensity) * 0.14;
+
+    if (intensity > 0.008) {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+
+      // 1. Soft radial atmospheric area glow
+      const grad = ctx.createRadialGradient(currX, currY, 0, currX, currY, AREA_RADIUS);
+      if (isDark) {
+        grad.addColorStop(0, `rgba(239, 68, 68, ${(0.15 * intensity).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(225, 29, 72, ${(0.055 * intensity).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(225, 29, 72, 0)');
+      } else {
+        grad.addColorStop(0, `rgba(220, 38, 38, ${(0.10 * intensity).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(220, 38, 38, ${(0.035 * intensity).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      }
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(tk.x - arm, tk.y);
-      ctx.lineTo(tk.x + arm, tk.y);
-      ctx.moveTo(tk.x, tk.y - arm);
-      ctx.lineTo(tk.x, tk.y + arm);
-      ctx.stroke();
-    }
+      ctx.arc(currX, currY, AREA_RADIUS, 0, Math.PI * 2);
+      ctx.fill();
 
-    // 2. Draw sleek tapering linear pulse filament
-    if (trail.length > 1) {
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      for (let i = 1; i < trail.length; i++) {
-        const p0 = trail[i - 1];
-        const p1 = trail[i];
-        // Break stroke if pointer jumped across an excluded card
-        if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 130) continue;
+      // 2. Stationary world-space architectural '+' lattice illuminated inside area
+      const startCol = Math.max(0, Math.floor((currX - AREA_RADIUS) / LATTICE_STEP));
+      const endCol = Math.min(Math.ceil(width / LATTICE_STEP), Math.ceil((currX + AREA_RADIUS) / LATTICE_STEP));
+      const startRow = Math.max(0, Math.floor((currY - AREA_RADIUS) / LATTICE_STEP));
+      const endRow = Math.min(Math.ceil(height / LATTICE_STEP), Math.ceil((currY + AREA_RADIUS) / LATTICE_STEP));
 
-        const life = 1 - (now - p1.born) / TRAIL_MS;
-        const progress = i / trail.length;
-        const alpha = Math.max(0, life * progress);
+      ctx.lineWidth = 1.1;
+      for (let r = startRow; r <= endRow; r++) {
+        const y = r * LATTICE_STEP;
+        const dy = y - currY;
+        const dy2 = dy * dy;
+        for (let c = startCol; c <= endCol; c++) {
+          const x = c * LATTICE_STEP;
+          const dx = x - currX;
+          const dist = Math.sqrt(dx * dx + dy2);
+          if (dist >= AREA_RADIUS) continue;
 
-        // Soft crimson outer filament
-        ctx.strokeStyle = isDark
-          ? `rgba(239, 68, 68, ${(alpha * 0.42).toFixed(3)})`
-          : `rgba(220, 38, 38, ${(alpha * 0.34).toFixed(3)})`;
-        ctx.lineWidth = 1.2 + progress * 2.6;
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(p1.x, p1.y);
-        ctx.stroke();
+          const norm = 1 - dist / AREA_RADIUS;
+          const falloff = norm * norm * intensity;
+          if (falloff < 0.02) continue;
 
-        // Crisp inner core line
-        ctx.strokeStyle = isDark
-          ? `rgba(255, 255, 255, ${(alpha * 0.5).toFixed(3)})`
-          : `rgba(12, 12, 15, ${(alpha * 0.25).toFixed(3)})`;
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(p1.x, p1.y);
-        ctx.stroke();
-      }
+          const arm = 2.6 + norm * 2.2;
+          const isAccent = (r + c) % 2 === 0;
 
-      // Live pointer tip beacon dot
-      const head = trail[trail.length - 1];
-      const headLife = 1 - (now - head.born) / TRAIL_MS;
-      if (headLife > 0.05) {
-        ctx.fillStyle = isDark
-          ? `rgba(239, 68, 68, ${(headLife * 0.9).toFixed(3)})`
-          : `rgba(220, 38, 38, ${(headLife * 0.85).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, 2.6, 0, Math.PI * 2);
-        ctx.fill();
+          if (isAccent) {
+            ctx.strokeStyle = isDark
+              ? `rgba(239, 68, 68, ${(falloff * 0.58).toFixed(3)})`
+              : `rgba(220, 38, 38, ${(falloff * 0.48).toFixed(3)})`;
+          } else {
+            ctx.strokeStyle = isDark
+              ? `rgba(248, 248, 251, ${(falloff * 0.28).toFixed(3)})`
+              : `rgba(12, 12, 15, ${(falloff * 0.22).toFixed(3)})`;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(x - arm, y);
+          ctx.lineTo(x + arm, y);
+          ctx.moveTo(x, y - arm);
+          ctx.lineTo(x, y + arm);
+          ctx.stroke();
+        }
       }
     }
 
-    if (trail.length > 0 || ticks.length > 0) {
+    const settling =
+      intensity > 0.008 ||
+      targetIntensity > 0 ||
+      Math.abs(targetX - currX) > 0.5 ||
+      Math.abs(targetY - currY) > 0.5;
+
+    if (settling) {
       rafId = requestAnimationFrame(render);
     } else {
       rafId = null;
@@ -159,29 +148,23 @@ export function initGridTrail(canvasId = 'bg-grid-trail') {
 
   function onPointerMove(e) {
     if (reducedMotion.matches) return;
-    const target = e.target;
-    if (target && typeof target.closest === 'function' && target.closest(EXCLUDE_SELECTOR)) {
-      return;
-    }
+    targetX = e.clientX;
+    targetY = e.clientY;
+    insideWindow = true;
+    targetIntensity = 1;
+    lastMoveTs = performance.now();
+    startLoop();
+  }
 
-    const now = performance.now();
-    const x = e.clientX;
-    const y = e.clientY;
-
-    trail.push({ x, y, born: now });
-    if (trail.length > 34) trail.shift();
-
-    if (Math.hypot(x - lastTickX, y - lastTickY) >= 54) {
-      lastTickX = x;
-      lastTickY = y;
-      ticks.push({ x, y, born: now });
-      if (ticks.length > 18) ticks.shift();
-    }
-
+  function onPointerLeave() {
+    insideWindow = false;
+    targetIntensity = 0;
     startLoop();
   }
 
   resize();
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.addEventListener('pointerleave', onPointerLeave, { passive: true });
+  window.addEventListener('blur', onPointerLeave, { passive: true });
 }
