@@ -325,7 +325,8 @@ function renderTicker() {
     ? `<span class="ticker-item"><span class="ticker-lbl">NEXT</span><span class="ticker-val">${escapeHtml(nextRel.release)} (${escapeHtml(nextRel.date)})</span></span>`
     : '';
 
-  track.innerHTML = `${singleHtml}${nextHtml}`;
+  const group = `${singleHtml}${nextHtml}`;
+  track.innerHTML = group + group;
 }
 
 /* ---------- Command Desk: Spotlight Chart + Watchlist Ledger ---------- */

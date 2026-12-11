@@ -1,0 +1,201 @@
+/* MacroPulse North — Refined Modern-Terminal UI Pack (Zero-CDN, CSP-Safe)
+ * Softens rigid brutalist edges with curved pill tabs, layered elevation shadows,
+ * subtle dark-mode hairline highlights, and crimson-charcoal surface harmony.
+ */
+
+:root {
+  --radius-pill: 999px;
+  --radius-tab: 999px;
+  --radius-btn: 10px;
+  --radius-box: 14px;
+  --radius-modal: 18px;
+
+  --border: #d4d4d8;
+  --border-subtle: #e4e4e7;
+
+  --shadow-hard: 0 8px 24px -6px rgba(12, 12, 15, 0.08), 0 2px 6px -1px rgba(12, 12, 15, 0.05);
+  --shadow-hard-sm: 0 2px 8px -2px rgba(12, 12, 15, 0.07), 0 1px 2px rgba(12, 12, 15, 0.04);
+  --shadow-crimson: 0 10px 26px -6px rgba(220, 38, 38, 0.22), 0 2px 8px -2px rgba(12, 12, 15, 0.08);
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme="dark"] {
+  --border: #2c2c38;
+  --border-subtle: #20202a;
+
+  --shadow-hard: 0 12px 32px -8px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-hard-sm: 0 4px 12px -2px rgba(0, 0, 0, 0.36);
+  --shadow-crimson: 0 12px 30px -6px rgba(239, 68, 68, 0.28), 0 4px 12px rgba(0, 0, 0, 0.45);
+  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Crisp Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18);
+}
+
+/* Softer Structural Borders & Curved Cards */
+.box,
+.panel-card,
+.kpi-card,
+.brief-col,
+.surprise-card,
+.trans-card,
+.section-banner,
+.compare-bar,
+.embed-card {
+  border-width: 1.5px;
+  border-radius: var(--radius-box);
+  box-shadow: var(--shadow-hard), var(--card-inset);
+}
+
+.topbar {
+  border-bottom-width: 1.5px;
+}
+
+.brand-mark {
+  border-radius: 10px;
+  border-width: 1.5px;
+}
+
+/* Curved Pill Tabs, Chips & Segmented Controls */
+.nav-tab {
+  border-radius: var(--radius-tab);
+  padding: 0 14px;
+}
+
+.spot-tab {
+  border-radius: var(--radius-tab);
+  padding: 6px 14px;
+}
+
+.theme-toggle,
+.range-group {
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  border-width: 1.5px;
+}
+
+.theme-opt,
+.range-btn {
+  border-radius: var(--radius-pill);
+  padding: 4px 8px;
+}
+
+.newsreel-chip,
+.map-region-chip,
+.pill,
+.freshness-pill {
+  border-radius: var(--radius-pill);
+}
+
+.newsreel-chip {
+  padding: 0 12px;
+}
+
+.pill {
+  padding: 2px 9px;
+}
+
+/* Curved Tactile Buttons, Inputs & Dropdowns */
+.btn,
+.search-trigger {
+  border-radius: var(--radius-btn);
+  border-width: 1.5px;
+}
+
+.btn-sm {
+  border-radius: 8px;
+}
+
+.btn:hover,
+.search-trigger:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.select-input,
+.scale-input,
+.embed-code-box {
+  border-radius: 8px;
+  border-width: 1.5px;
+}
+
+.dropdown-menu {
+  border-radius: 14px;
+  border-width: 1.5px;
+  padding: 8px;
+}
+
+.dropdown-stat-banner,
+.dropdown-item,
+.cmd-item,
+.newsreel-card,
+.spot-stat-cell,
+.inspector-stat,
+.mtg-stat,
+.rank-row,
+.wl-opt,
+.scale-bar,
+.sim-readout {
+  border-radius: 10px;
+}
+
+.modal-card,
+.tile-expand-dialog {
+  border-radius: var(--radius-modal);
+  border-width: 1.5px;
+}
+
+.chart-tooltip {
+  border-radius: 10px;
+  border-width: 1.5px;
+}
+
+.toast {
+  border-radius: 12px;
+}
+
+/* Calm, Refined Card Hover Lift */
+.kpi-card:hover,
+.brief-col:hover,
+.surprise-card:hover,
+.trans-card:hover,
+.newsreel-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Subtle Top Accent Radius Alignment */
+.kpi-card::before,
+.newsreel-card::before {
+  height: 3px;
+  opacity: 0.92;
+}
+
+/* Softer Internal Dividers */
+.spotlight-tabs,
+.box-bar,
+.pulse-meters,
+.newsreel-toolbar,
+.canada-map-toolbar,
+.tile-expand-bar,
+.cmd-input-wrap,
+.watchlist-editor {
+  border-bottom-width: 1.5px;
+}
+
+.canada-map-stage {
+  border-right-width: 1.5px;
+}
+
+@media (max-width: 980px) {
+  .canada-map-stage {
+    border-bottom-width: 1.5px;
+  }
+}
+
+.footer {
+  border-top-width: 1.5px;
+}
