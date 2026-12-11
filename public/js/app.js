@@ -16,8 +16,9 @@ const state = {
   expandedTile: null,
   cardRanges: {},
   spotlightSvg: null,
-  compareA: { key: 'cpi_headline', yMin: '', yMax: '', yStep: '' },
-  compareB: { key: 'policy_rate', yMin: '', yMax: '', yStep: '' },
+  compareA: { key: 'cpi_headline', range: 'MAX', yMin: '', yMax: '', yStep: '' },
+  compareB: { key: 'policy_rate', range: 'MAX', yMin: '', yMax: '', yStep: '' },
+  compareSyncRange: true,
   searchIndex: [],
   cmdSelectedIdx: 0,
   revealObserver: null,
@@ -25,7 +26,8 @@ const state = {
 };
 
 const VALID_SECTIONS = new Set(['all', 'gdp', 'labour', 'inflation', 'markets', 'housing', 'tools']);
-const VALID_RANGES = new Set(['6M', '1Y', '2Y', 'MAX']);
+const VALID_RANGES = new Set(['6M', '1Y', '2Y', '3Y', '5Y', '10Y', 'MAX']);
+const RANGE_OPTIONS = ['1Y', '3Y', '5Y', '10Y', 'MAX'];
 const VALID_MAP_METRICS = new Set(['cpiYoy', 'unemployment', 'startsSaar']);
 
 function syncHashFromState() {
@@ -301,11 +303,28 @@ function renderTicker() {
 }
 
 /* ---------- Command Desk: Spotlight Chart + Watchlist Ledger ---------- */
+function parsePointMonths(dateStr) {
+  if (typeof dateStr !== 'string') return null;
+  const qm = /^(\d{4})-Q([1-4])$/.exec(dateStr);
+  if (qm) return Number(qm[1]) * 12 + (Number(qm[2]) - 1) * 3;
+  const ym = /^(\d{4})-(\d{2})/.exec(dateStr);
+  if (ym) return Number(ym[1]) * 12 + (Number(ym[2]) - 1);
+  return null;
+}
+
 function sliceSeriesByRange(points, range) {
   if (!Array.isArray(points) || !points.length || range === 'MAX') return points || [];
-  const months = range === '6M' ? 6 : range === '1Y' ? 12 : range === '2Y' ? 24 : 0;
+  const monthMap = { '6M': 6, '1Y': 12, '2Y': 24, '3Y': 36, '5Y': 60, '10Y': 120 };
+  const months = monthMap[range];
   if (!months) return points;
-  return points.slice(-Math.min(points.length, months));
+  const latestM = parsePointMonths(points[points.length - 1].date);
+  if (latestM === null) return points;
+  const cutoff = latestM - months;
+  const filtered = points.filter((p) => {
+    const pm = parsePointMonths(p.date);
+    return pm === null || pm >= cutoff;
+  });
+  return filtered.length >= 3 ? filtered : points.slice(-Math.min(4, points.length));
 }
 
 function renderSpotlightStats(stats) {
@@ -941,7 +960,7 @@ function renderSingleChartCard(containerId, seriesKey, options = {}) {
   const activeRange = state.cardRanges[seriesKey] || 'MAX';
   const showRange = series.points.length > 6;
   const rangeHtml = showRange
-    ? `<div class="range-group" role="group" aria-label="Timeframe">${['6M', '1Y', '2Y', 'MAX']
+    ? `<div class="range-group" role="group" aria-label="Timeframe">${RANGE_OPTIONS
         .map((r) => `<button class="range-btn${r === activeRange ? ' active' : ''}" data-card-range="${r}" type="button">${r}</button>`)
         .join('')}</div>`
     : '';
@@ -1006,6 +1025,7 @@ function renderInflationMultiCard() {
   const card = document.getElementById('card-cpi_multi');
   if (!card) return;
   const sList = [state.data.series.cpi_headline, state.data.series.cpi_trim, state.data.series.cpi_median];
+  const activeRange = state.cardRanges.cpi_multi || 'MAX';
 
   const legendHtml = sList
     .map(
@@ -1014,6 +1034,10 @@ function renderInflationMultiCard() {
     )
     .join('');
 
+  const rangeHtml = `<div class="range-group" role="group" aria-label="Timeframe">${RANGE_OPTIONS
+    .map((r) => `<button class="range-btn${r === activeRange ? ' active' : ''}" data-cpi-range="${r}" type="button">${r}</button>`)
+    .join('')}</div>`;
+
   card.innerHTML = `
     <div class="panel-head">
       <div>
@@ -1021,6 +1045,7 @@ function renderInflationMultiCard() {
         <div class="panel-sub">12-month % change · StatCan &amp; Bank of Canada (1%–3% band shaded)</div>
       </div>
       <div class="panel-tools">
+        ${rangeHtml}
         <button class="btn btn-sm" data-action="png" type="button">${icon('download')} PNG</button>
         <button class="btn btn-sm" data-action="csv" type="button">${icon('file')} CSV</button>
       </div>
@@ -1033,9 +1058,17 @@ function renderInflationMultiCard() {
     seriesList: sList,
     type: 'line',
     unit: '%',
+    range: activeRange,
     targetLine: { value: 2.0, label: 'BoC 2.0% Target' },
     targetBand: { min: 1.0, max: 3.0 },
     ariaLabel: 'Headline CPI vs Bank of Canada Core Measures',
+  });
+
+  card.querySelectorAll('[data-cpi-range]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cardRanges.cpi_multi = btn.dataset.cpiRange;
+      renderInflationMultiCard();
+    });
   });
 
   card.querySelector('[data-action="png"]').addEventListener('click', () => {
@@ -1235,6 +1268,10 @@ function renderComparePane(paneId, slot) {
     .join('');
 
   const paneLabel = slot === 'compareA' ? 'Graph A' : 'Graph B';
+  const activeRange = cfg.range || 'MAX';
+  const rangeHtml = `<div class="range-group" role="group" aria-label="${paneLabel} timeframe">${RANGE_OPTIONS
+    .map((r) => `<button class="range-btn${r === activeRange ? ' active' : ''}" data-cmp-range="${r}" type="button">${r}</button>`)
+    .join('')}</div>`;
 
   pane.innerHTML = `
     <div class="panel-head">
@@ -1251,6 +1288,8 @@ function renderComparePane(paneId, slot) {
       </div>
     </div>
     <div class="scale-bar">
+      ${rangeHtml}
+      <button class="btn btn-sm${state.compareSyncRange ? ' btn-primary' : ''}" data-action="toggle-sync-range" type="button" title="Lock both compare charts to the same timespan">${state.compareSyncRange ? 'Synced Span' : 'Independent'}</button>
       <label>Y Min <input class="scale-input" data-role="ymin" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yMin)}" /></label>
       <label>Y Max <input class="scale-input" data-role="ymax" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yMax)}" /></label>
       <label>Step <input class="scale-input" data-role="ystep" type="number" step="any" placeholder="Auto" value="${escapeHtml(cfg.yStep)}" /></label>
@@ -1264,6 +1303,7 @@ function renderComparePane(paneId, slot) {
     seriesList: [series],
     type: cfg.key === 'employment_change' || cfg.key === 'real_gdp' || cfg.key === 'retail_sales' ? 'bar' : 'line',
     unit: series.unit,
+    range: activeRange,
     scale: {
       yMin: parseOpt(cfg.yMin),
       yMax: parseOpt(cfg.yMax),
@@ -1273,8 +1313,32 @@ function renderComparePane(paneId, slot) {
     ariaLabel: `${paneLabel}: ${series.name}`,
   });
 
+  pane.querySelectorAll('[data-cmp-range]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextRange = btn.dataset.cmpRange;
+      if (state.compareSyncRange) {
+        state.compareA.range = nextRange;
+        state.compareB.range = nextRange;
+        renderComparePane('compare-pane-a', 'compareA');
+        renderComparePane('compare-pane-b', 'compareB');
+      } else {
+        state[slot].range = nextRange;
+        renderComparePane(paneId, slot);
+      }
+    });
+  });
+
+  pane.querySelector('[data-action="toggle-sync-range"]').addEventListener('click', () => {
+    state.compareSyncRange = !state.compareSyncRange;
+    if (state.compareSyncRange) {
+      state.compareB.range = state.compareA.range;
+    }
+    renderComparePane('compare-pane-a', 'compareA');
+    renderComparePane('compare-pane-b', 'compareB');
+  });
+
   pane.querySelector('[data-role="series-select"]').addEventListener('change', (e) => {
-    state[slot] = { key: e.target.value, yMin: '', yMax: '', yStep: '' };
+    state[slot] = { key: e.target.value, range: state[slot].range || 'MAX', yMin: '', yMax: '', yStep: '' };
     renderComparePane(paneId, slot);
     syncHashFromState();
   });

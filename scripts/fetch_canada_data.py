@@ -130,8 +130,11 @@ def http_post_json(url: str, payload: Any, timeout: int = 20) -> Any | None:
         return None
 
 
-def fetch_boc_series(series_name: str, recent: int = 36) -> list[dict[str, Any]]:
-    url = f"{BOC_VALET_BASE}/{series_name}/json?recent={recent}"
+def fetch_boc_series(series_name: str, recent: int | None = 36, start_date: str | None = None) -> list[dict[str, Any]]:
+    if start_date:
+        url = f"{BOC_VALET_BASE}/{series_name}/json?start_date={start_date}"
+    else:
+        url = f"{BOC_VALET_BASE}/{series_name}/json?recent={recent or 36}"
     data = http_get_json(url)
     if not data or "observations" not in data:
         return []
@@ -154,7 +157,16 @@ def fetch_boc_series(series_name: str, recent: int = 36) -> list[dict[str, Any]]
     return points
 
 
-def fetch_statcan_vectors(latest_n: int = 36) -> dict[str, list[dict[str, Any]]]:
+def resample_monthly_eom(points: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collapse daily Bank of Canada series to end-of-month observations (YYYY-MM) for 10Y spans."""
+    by_month: dict[str, float] = {}
+    for p in points:
+        ym = p["date"][:7]
+        by_month[ym] = p["value"]
+    return [{"date": ym, "value": by_month[ym]} for ym in sorted(by_month.keys())]
+
+
+def fetch_statcan_vectors(latest_n: int = 132) -> dict[str, list[dict[str, Any]]]:
     payload = [{"vectorId": vid, "latestN": latest_n} for vid in STATCAN_VECTORS.values()]
     res = http_post_json(STATCAN_WDS_URL, payload)
     if not isinstance(res, list):
@@ -232,11 +244,14 @@ def main() -> int:
     snapshot = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     updated_sources: list[str] = []
 
-    # 1. Fetch Bank of Canada Valet series
+    # 1. Fetch Bank of Canada Valet series (10-year monthly history + latest daily)
     boc_live: dict[str, list[dict[str, Any]]] = {}
+    long_history_keys = {"policy_rate", "usdcad", "goc_10y", "goc_2y", "goc_30y", "goc_rrb", "cpi_trim", "cpi_median"}
     for key, code in BOC_SERIES.items():
-        recent = 45 if key not in ("cpi_trim", "cpi_median") else 36
-        pts = fetch_boc_series(code, recent=recent)
+        if key in long_history_keys:
+            pts = fetch_boc_series(code, start_date="2017-01-01")
+        else:
+            pts = fetch_boc_series(code, recent=45)
         if pts:
             boc_live[key] = pts
 
@@ -244,17 +259,17 @@ def main() -> int:
         updated_sources.append("Bank of Canada Valet API")
         if "policy_rate" in boc_live:
             latest = boc_live["policy_rate"][-1]
-            snapshot["series"]["policy_rate"]["points"] = boc_live["policy_rate"][-36:]
+            snapshot["series"]["policy_rate"]["points"] = resample_monthly_eom(boc_live["policy_rate"])[-120:]
             snapshot["kpis"]["policy_rate"]["value"] = f"{latest['value']:.2f}%"
             snapshot["kpis"]["policy_rate"]["asOf"] = latest["date"]
         if "usdcad" in boc_live:
             latest = boc_live["usdcad"][-1]
-            snapshot["series"]["usdcad"]["points"] = boc_live["usdcad"][-36:]
+            snapshot["series"]["usdcad"]["points"] = resample_monthly_eom(boc_live["usdcad"])[-120:]
             snapshot["kpis"]["usdcad"]["value"] = f"{latest['value']:.4f}"
             snapshot["kpis"]["usdcad"]["asOf"] = latest["date"]
         if "goc_10y" in boc_live:
             latest = boc_live["goc_10y"][-1]
-            snapshot["series"]["goc_10y"]["points"] = boc_live["goc_10y"][-36:]
+            snapshot["series"]["goc_10y"]["points"] = resample_monthly_eom(boc_live["goc_10y"])[-120:]
             snapshot["kpis"]["goc_10y"]["value"] = f"{latest['value']:.2f}%"
             snapshot["kpis"]["goc_10y"]["asOf"] = latest["date"]
         if "goc_10y" in boc_live and "goc_2y" in boc_live:
@@ -264,7 +279,7 @@ def main() -> int:
                 if p["date"] in y2_by_date:
                     spread_pts.append({"date": p["date"], "value": round((p["value"] - y2_by_date[p["date"]]) * 100)})
             if spread_pts:
-                snapshot["series"]["spread_10y2y"]["points"] = spread_pts[-24:]
+                snapshot["series"]["spread_10y2y"]["points"] = resample_monthly_eom(spread_pts)[-120:]
                 latest_bp = spread_pts[-1]["value"]
                 snapshot["kpis"]["spread_10y2y"]["value"] = f"{latest_bp:+d} bp"
                 snapshot["kpis"]["spread_10y2y"]["asOf"] = spread_pts[-1]["date"]
@@ -275,17 +290,17 @@ def main() -> int:
                 if p["date"] in rrb_by_date:
                     be_pts.append({"date": p["date"], "value": round(p["value"] - rrb_by_date[p["date"]], 2)})
             if be_pts:
-                snapshot["series"]["breakeven_10y"]["points"] = be_pts[-24:]
+                snapshot["series"]["breakeven_10y"]["points"] = resample_monthly_eom(be_pts)[-120:]
                 snapshot["kpis"]["breakeven_10y"]["value"] = f"{be_pts[-1]['value']:.2f}%"
                 snapshot["kpis"]["breakeven_10y"]["asOf"] = be_pts[-1]["date"]
         if "cpi_trim" in boc_live:
             latest = boc_live["cpi_trim"][-1]
-            snapshot["series"]["cpi_trim"]["points"] = boc_live["cpi_trim"][-24:]
+            snapshot["series"]["cpi_trim"]["points"] = boc_live["cpi_trim"][-120:]
             snapshot["kpis"]["cpi_trim"]["value"] = f"{latest['value']:.1f}%"
             snapshot["kpis"]["cpi_trim"]["asOf"] = latest["date"]
         if "cpi_median" in boc_live:
             latest = boc_live["cpi_median"][-1]
-            snapshot["series"]["cpi_median"]["points"] = boc_live["cpi_median"][-24:]
+            snapshot["series"]["cpi_median"]["points"] = boc_live["cpi_median"][-120:]
             snapshot["kpis"]["cpi_median"]["value"] = f"{latest['value']:.1f}%"
             snapshot["kpis"]["cpi_median"]["asOf"] = latest["date"]
 
@@ -300,19 +315,19 @@ def main() -> int:
             snapshot["yieldCurve"]["latest"] = yc_latest
             snapshot["yieldCurve"]["monthAgo"] = yc_month_ago
 
-    # 2. Fetch Statistics Canada WDS vectors
-    sc_live = fetch_statcan_vectors(latest_n=36)
+    # 2. Fetch Statistics Canada WDS vectors (10+ years lookback)
+    sc_live = fetch_statcan_vectors(latest_n=132)
     if sc_live:
         updated_sources.append("Statistics Canada WDS")
         if "unemployment_rate" in sc_live:
             pts = sc_live["unemployment_rate"]
-            snapshot["series"]["unemployment_rate"]["points"] = pts[-24:]
+            snapshot["series"]["unemployment_rate"]["points"] = pts[-120:]
             snapshot["kpis"]["unemployment_rate"]["value"] = f"{pts[-1]['value']:.1f}%"
             snapshot["kpis"]["unemployment_rate"]["asOf"] = pts[-1]["date"]
         if "employment_total" in sc_live:
             emp_chg = compute_mom_diff(sc_live["employment_total"])
             if emp_chg:
-                snapshot["series"]["employment_change"]["points"] = emp_chg[-20:]
+                snapshot["series"]["employment_change"]["points"] = emp_chg[-120:]
                 latest_emp = emp_chg[-1]
                 snapshot["kpis"]["employment_change"]["value"] = f"{latest_emp['value']:+.1f}k"
                 snapshot["kpis"]["employment_change"]["asOf"] = latest_emp["date"]
@@ -322,18 +337,18 @@ def main() -> int:
         if "cpi_all_items" in sc_live:
             yoy = compute_yoy(sc_live["cpi_all_items"])
             if yoy:
-                snapshot["series"]["cpi_headline"]["points"] = yoy[-24:]
+                snapshot["series"]["cpi_headline"]["points"] = yoy[-120:]
                 snapshot["kpis"]["cpi_headline"]["value"] = f"{yoy[-1]['value']:.1f}%"
                 snapshot["kpis"]["cpi_headline"]["asOf"] = yoy[-1]["date"]
         if "housing_starts_saar" in sc_live:
             pts = sc_live["housing_starts_saar"]
-            snapshot["series"]["housing_starts"]["points"] = pts[-24:]
+            snapshot["series"]["housing_starts"]["points"] = pts[-120:]
             snapshot["kpis"]["housing_starts"]["value"] = f"{pts[-1]['value']:.1f}k"
             snapshot["kpis"]["housing_starts"]["asOf"] = pts[-1]["date"]
         if "real_gdp_level" in sc_live:
             gdp_ann = compute_quarterly_annualized(sc_live["real_gdp_level"])
             if gdp_ann:
-                snapshot["series"]["real_gdp"]["points"] = gdp_ann[-15:]
+                snapshot["series"]["real_gdp"]["points"] = gdp_ann[-40:]
                 latest_gdp = gdp_ann[-1]
                 snapshot["kpis"]["real_gdp"]["value"] = f"{latest_gdp['value']:.1f}%"
                 snapshot["kpis"]["real_gdp"]["asOf"] = latest_gdp["date"]

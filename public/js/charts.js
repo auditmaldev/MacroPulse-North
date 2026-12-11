@@ -64,16 +64,17 @@ function niceBounds(values, override = {}) {
 export function renderSparkline(container, points, color = '#dc2626') {
   container.innerHTML = '';
   if (!points || points.length < 2) return;
+  const tail = points.length > 24 ? points.slice(-24) : points;
   const w = 130;
   const h = 34;
-  const vals = points.map((p) => p.value);
+  const vals = tail.map((p) => p.value);
   const min = Math.min(...vals);
   const max = Math.max(...vals);
   const span = max - min || 1;
   const padY = 4;
 
-  const coords = points.map((p, i) => {
-    const x = (i / (points.length - 1)) * w;
+  const coords = tail.map((p, i) => {
+    const x = (i / (tail.length - 1)) * w;
     const y = h - padY - ((p.value - min) / span) * (h - padY * 2);
     return [x, y];
   });
@@ -123,7 +124,7 @@ function parseDateMonths(dateStr) {
   return null;
 }
 
-const RANGE_MONTHS = { '6M': 6, '1Y': 12, '2Y': 24 };
+const RANGE_MONTHS = { '6M': 6, '1Y': 12, '2Y': 24, '3Y': 36, '5Y': 60, '10Y': 120 };
 
 function sliceSeriesByRange(series, range) {
   if (!range || range === 'MAX' || !RANGE_MONTHS[range] || !series.points || series.points.length <= 4) {
@@ -238,6 +239,21 @@ export function renderTimeSeriesChart(container, config) {
             'fill-opacity': '0.11',
           })
         );
+        if (band.label) {
+          svg.append(
+            el(
+              'text',
+              {
+                x: ((x1 + x2) / 2).toFixed(1),
+                y: (pad.top + 11).toFixed(1),
+                'text-anchor': 'middle',
+                class: 'chart-axis-text',
+                style: 'font-size:9px;opacity:0.75;',
+              },
+              band.label
+            )
+          );
+        }
       }
     }
   }
@@ -343,7 +359,7 @@ export function renderTimeSeriesChart(container, config) {
   if (type === 'bar') {
     const s = validSeries[0];
     const zeroY = yOf(0);
-    const barW = Math.max(7, Math.min(26, (plotW / dates.length) * 0.64));
+    const barW = Math.max(3, Math.min(26, (plotW / dates.length) * 0.68));
     s.points.forEach((p, idx) => {
       const cx = xOf(idx);
       const py = yOf(p.value);
