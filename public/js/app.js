@@ -325,8 +325,7 @@ function renderTicker() {
     ? `<span class="ticker-item"><span class="ticker-lbl">NEXT</span><span class="ticker-val">${escapeHtml(nextRel.release)} (${escapeHtml(nextRel.date)})</span></span>`
     : '';
 
-  const group = `${singleHtml}${nextHtml}`;
-  track.innerHTML = group + group;
+  track.innerHTML = `${singleHtml}${nextHtml}`;
 }
 
 /* ---------- Command Desk: Spotlight Chart + Watchlist Ledger ---------- */
@@ -715,10 +714,6 @@ function renderNewsreel() {
         ${filterChips}
       </div>
       <div class="newsreel-controls">
-        <button class="btn btn-sm" id="btn-newsreel-toggle" type="button" aria-pressed="${state.newsreelPaused ? 'true' : 'false'}" title="Pause or resume auto-scroll">
-          ${state.newsreelPaused ? icon('play') : icon('pause')}
-          <span>${state.newsreelPaused ? 'Resume' : 'Pause'}</span>
-        </button>
         <button class="btn btn-sm" id="newsreel-prev" type="button" aria-label="Scroll newsreel left">${icon('prev')}</button>
         <button class="btn btn-sm" id="newsreel-next" type="button" aria-label="Scroll newsreel right">${icon('next')}</button>
       </div>
@@ -740,27 +735,10 @@ function renderNewsreel() {
   });
 
   const rail = host.querySelector('#newsreel-rail');
-  const railCtrl = attachAutoScroll(rail, {
-    speed: 24,
-    mode: 'pingpong',
-    isPaused: () => state.newsreelPaused || filtered.length <= 4 || host.classList.contains('tile-is-expanded'),
-  });
-
-  host.querySelector('#btn-newsreel-toggle')?.addEventListener('click', () => {
-    state.newsreelPaused = !state.newsreelPaused;
-    const toggleBtn = host.querySelector('#btn-newsreel-toggle');
-    if (toggleBtn) {
-      toggleBtn.setAttribute('aria-pressed', String(state.newsreelPaused));
-      toggleBtn.innerHTML = `${state.newsreelPaused ? icon('play') : icon('pause')}<span>${state.newsreelPaused ? 'Resume' : 'Pause'}</span>`;
-    }
-  });
-
   host.querySelector('#newsreel-prev')?.addEventListener('click', () => {
-    railCtrl?.pauseFor(2600);
     rail?.scrollBy({ left: -360, behavior: 'smooth' });
   });
   host.querySelector('#newsreel-next')?.addEventListener('click', () => {
-    railCtrl?.pauseFor(2600);
     rail?.scrollBy({ left: 360, behavior: 'smooth' });
   });
 
@@ -777,98 +755,10 @@ function renderNewsreel() {
   attachTileExpandButton(host, newsControls, 'Canadian Macro Newsreel');
 }
 
-function attachAutoScroll(el, { speed = 28, mode = 'loop', isPaused = null } = {}) {
-  if (!el || el.dataset.autoScrollBound === 'true') return null;
-  el.dataset.autoScrollBound = 'true';
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let hovered = false;
-  let focused = false;
-  let pointerDown = false;
-  let pauseUntil = 0;
-  let dir = 1;
-  let acc = 0;
-  let lastTs = 0;
-
-  const pauseFor = (ms) => {
-    pauseUntil = Math.max(pauseUntil, performance.now() + ms);
-  };
-
-  el.addEventListener('mouseenter', () => { hovered = true; });
-  el.addEventListener('mouseleave', () => { hovered = false; });
-  el.addEventListener('focusin', () => { focused = true; });
-  el.addEventListener('focusout', () => { focused = false; });
-  el.addEventListener('pointerdown', () => { pointerDown = true; });
-  el.addEventListener('pointerup', () => { pointerDown = false; pauseFor(1400); });
-  el.addEventListener('pointercancel', () => { pointerDown = false; });
-  el.addEventListener('touchstart', () => { pointerDown = true; }, { passive: true });
-  el.addEventListener('touchend', () => { pointerDown = false; pauseFor(1800); }, { passive: true });
-  el.addEventListener('wheel', () => pauseFor(2400), { passive: true });
-
-  const step = (ts) => {
-    if (!el.isConnected) return;
-    if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-    lastTs = ts;
-
-    const active =
-      !reduced.matches &&
-      !document.hidden &&
-      !hovered &&
-      !focused &&
-      !pointerDown &&
-      !(isPaused && isPaused()) &&
-      ts >= pauseUntil &&
-      el.offsetParent !== null;
-
-    if (active) {
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      if (maxScroll > 2) {
-        acc += speed * dt * dir;
-        if (Math.abs(acc) >= 1) {
-          const delta = Math.trunc(acc);
-          acc -= delta;
-          el.scrollLeft += delta;
-
-          if (mode === 'loop') {
-            const half = el.scrollWidth / 2;
-            if (half > 0 && el.scrollLeft >= half) {
-              el.scrollLeft -= half;
-            }
-          } else if (mode === 'pingpong') {
-            if (dir > 0 && el.scrollLeft >= maxScroll - 1) {
-              dir = -1;
-              pauseFor(1100);
-            } else if (dir < 0 && el.scrollLeft <= 1) {
-              dir = 1;
-              pauseFor(1100);
-            }
-          }
-        }
-      }
-    }
-
-    requestAnimationFrame(step);
-  };
-
-  requestAnimationFrame(step);
-  return { pauseFor };
-}
-
-function wireRailControls() {
-  const rail = document.getElementById('prov-rail');
-  const railCtrl = attachAutoScroll(rail, { speed: 28, mode: 'loop' });
-  attachAutoScroll(document.getElementById('spotlight-tabs'), { speed: 20, mode: 'pingpong' });
-
-  if (!rail) return;
-  document.getElementById('rail-prev')?.addEventListener('click', () => {
-    railCtrl?.pauseFor(2200);
-    rail.scrollBy({ left: -300, behavior: 'smooth' });
-  });
-  document.getElementById('rail-next')?.addEventListener('click', () => {
-    railCtrl?.pauseFor(2200);
-    rail.scrollBy({ left: 300, behavior: 'smooth' });
-  });
+function kpiTargetCardId(seriesKey) {
+  if (seriesKey === 'cpi_headline' || seriesKey === 'cpi_trim' || seriesKey === 'cpi_median') return 'card-cpi_multi';
+  if (seriesKey === 'spread_10y2y') return 'card-yield_curve';
+  return `card-${seriesKey}`;
 }
 
 /* ---------- EconVitals-Inspired Week in Review & GDP Nowcasts ---------- */
@@ -1060,7 +950,7 @@ function renderKPIs() {
     }
 
     btn.addEventListener('click', () => {
-      navigateToSection(kpi.section, `card-${kpi.seriesKey}`);
+      navigateToSection(kpi.section, kpiTargetCardId(kpi.seriesKey));
     });
     grid.append(btn);
   }
@@ -2034,7 +1924,7 @@ function buildSearchIndex() {
       title: kpi.label,
       subtitle: `${kpi.value} ${kpi.unit} · ${kpi.source}`,
       category: kpi.section.toUpperCase(),
-      action: () => navigateToSection(kpi.section, `card-${kpi.seriesKey}`),
+      action: () => navigateToSection(kpi.section, kpiTargetCardId(kpi.seriesKey)),
     });
   }
   for (const p of state.data.tables.provinces) {
@@ -2066,7 +1956,7 @@ function buildSearchIndex() {
       title: 'Side-by-Side Indicator Compare',
       subtitle: 'Compare any two Canadian macro series with custom Y-axis scaling',
       category: 'TOOL',
-      action: () => navigateToSection('tools', 'compare-grid'),
+      action: () => navigateToSection('tools', 'compare-bar'),
     },
     {
       title: 'Bank of Canada Taylor Rule Simulator',
@@ -2464,7 +2354,6 @@ async function boot() {
     wireWatchlistCustomize();
     initCompareControls();
     wireTableExports();
-    wireRailControls();
     navigateToSection(state.activeSection);
     state.suppressHashSync = false;
     syncHashFromState();
@@ -2498,7 +2387,7 @@ async function boot() {
   });
 
   document.getElementById('btn-jump-compare')?.addEventListener('click', () => {
-    navigateToSection('tools', 'compare-grid');
+    navigateToSection('tools', 'compare-bar');
   });
 
   document.getElementById('btn-live-sync')?.addEventListener('click', syncLiveBoC);

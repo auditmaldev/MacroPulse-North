@@ -26,11 +26,11 @@
   <canvas id="bg-grid-trail" aria-hidden="true"></canvas>
 
   <div class="app-shell">
-    <!-- 1. Smooth Scrolling Live Macro Marquee -->
-    <div class="ticker-bar" aria-label="Live Canadian macro ticker">
+    <!-- 1. Static Canadian Macro Summary Strip -->
+    <div class="ticker-bar" aria-label="Canadian macro summary strip">
       <span class="ticker-badge">
-        <span class="live-pulse" aria-hidden="true"></span>
-        CA LIVE
+        <span class="live-dot" aria-hidden="true"></span>
+        CA SNAPSHOT
       </span>
       <div class="ticker-viewport">
         <div class="ticker-track" id="ticker-track">
@@ -203,7 +203,7 @@
                 <span>ANALYTICAL TOOLS</span>
                 <span class="dropdown-stat-val val-pos">LIVE</span>
               </div>
-              <button class="dropdown-item" data-jump-section="tools" data-jump-target="compare-grid" type="button" role="menuitem">
+              <button class="dropdown-item" data-jump-section="tools" data-jump-target="compare-bar" type="button" role="menuitem">
                 <span>Side-by-Side Compare<span class="dropdown-item-sub">Dual charts with Y-axis scaling</span></span>
                 <span>→</span>
               </button>
@@ -380,7 +380,7 @@
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
             Canadian Macro Newsreel
           </h2>
-          <span class="section-meta">Official BoC, StatCan, CMHC &amp; S&amp;P Global releases · Hover to pause or expand for full briefing</span>
+          <span class="section-meta">Official BoC, StatCan, CMHC &amp; S&amp;P Global releases · Use arrows or expand for full briefing</span>
         </div>
         <div class="box newsreel-box" id="newsreel-box" aria-label="Canadian macroeconomic newsreel"></div>
 

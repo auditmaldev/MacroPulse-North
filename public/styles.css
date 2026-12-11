@@ -167,9 +167,6 @@ body {
 
 .bg-watermark .wm-pulse {
   stroke: var(--crimson);
-  stroke-dasharray: 2400;
-  stroke-dashoffset: 2400;
-  animation: drawLine 2.4s var(--spring) forwards;
 }
 
 #bg-grid-trail {
@@ -215,21 +212,18 @@ body {
   flex-shrink: 0;
 }
 
-/* ---------- 1. Smooth Scrolling Live Macro Marquee ---------- */
+/* ---------- 1. Static Canadian Macro Summary Strip ---------- */
 .ticker-bar {
   background: #060608;
   color: #f8f8fb;
   border-bottom: 2px solid var(--crimson);
   font-family: var(--mono);
-  font-size: 0.76rem;
-  overflow: hidden;
+  font-size: 0.75rem;
   display: flex;
-  align-items: center;
+  align-items: stretch;
 }
 
 .ticker-badge {
-  position: relative;
-  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -237,54 +231,46 @@ body {
   color: #fff;
   font-family: var(--display);
   font-weight: 700;
-  padding: 7px 14px;
-  font-size: 0.74rem;
-  letter-spacing: 0.08em;
+  padding: 7px 13px;
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
   flex-shrink: 0;
 }
 
-.live-pulse {
-  width: 7px;
-  height: 7px;
+.live-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #ffffff;
-  animation: liveBlink 1.8s ease-in-out infinite;
-}
-
-@keyframes liveBlink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(0.75); }
 }
 
 .ticker-viewport {
-  overflow: hidden;
   flex: 1;
-  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+.ticker-viewport::-webkit-scrollbar { display: none; }
 
 .ticker-track {
   display: flex;
   align-items: center;
-  gap: 28px;
-  width: max-content;
-  padding: 6px 0;
-  animation: tickerMarquee 36s linear infinite;
-}
-
-.ticker-bar:hover .ticker-track {
-  animation-play-state: paused;
-}
-
-@keyframes tickerMarquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  justify-content: space-between;
+  gap: 18px;
+  min-width: max-content;
+  padding: 6px 16px;
 }
 
 .ticker-item {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   white-space: nowrap;
+}
+
+.ticker-item + .ticker-item {
+  padding-left: 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .ticker-lbl { color: #9a9aa8; }
@@ -332,7 +318,7 @@ body {
   box-shadow: var(--shadow-hard-sm);
   transition: transform 220ms var(--spring);
 }
-.brand:hover .brand-mark { transform: rotate(-4deg) scale(1.06); }
+.brand:hover .brand-mark { border-color: var(--crimson); }
 
 .brand-title {
   font-family: var(--display);
@@ -719,41 +705,15 @@ body {
 }
 
 @keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 420ms var(--spring), transform 460ms var(--spring);
-}
+.reveal,
 .reveal.in-view {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
-
-.chart-line-anim {
-  stroke-dasharray: 1600;
-  stroke-dashoffset: 1600;
-  animation: drawLine 850ms var(--spring) forwards;
-}
-
-@keyframes drawLine {
-  to { stroke-dashoffset: 0; }
-}
-
-.chart-area-anim {
-  opacity: 0;
-  animation: fadeArea 600ms ease 200ms forwards;
-}
-@keyframes fadeArea { to { opacity: 1; } }
-
-.chart-bar-anim {
-  transform: scaleY(0);
-  animation: growBar 520ms var(--spring) forwards;
-}
-@keyframes growBar { to { transform: scaleY(1); } }
 
 /* ---------- Deep-Dive Section Context Banner ---------- */
 .section-banner {

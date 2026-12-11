@@ -1,5 +1,5 @@
 /**
- * CanVitals shared utilities — XSS escaping, CSV/PNG exports, deep links.
+ * MacroPulse North shared utilities — XSS escaping, CSV/PNG exports, toasts.
  */
 
 export function escapeHtml(str) {
@@ -69,7 +69,7 @@ export function downloadCsv(filename, headers, rows) {
 
 /**
  * High-DPI 2x PNG export directly from an inline SVG chart element.
- * Renders onto an offscreen canvas with title, subtitle, and source watermark.
+ * Resolves CSS custom properties so exported PNGs render cleanly in both themes.
  */
 export function exportSvgToPng(svgEl, { filename, title, subtitle, source, isDark }) {
   if (!svgEl) return;
@@ -89,17 +89,46 @@ export function exportSvgToPng(svgEl, { filename, title, subtitle, source, isDar
   clone.setAttribute('width', String(w));
   clone.setAttribute('height', String(h));
 
-  // Resolve CSS custom properties for standalone SVG serialization
   const computed = getComputedStyle(document.documentElement);
-  const bg = isDark ? '#0f1612' : '#ffffff';
-  const fg = isDark ? '#f1f5f9' : '#0f172a';
-  const muted = isDark ? '#94a3b8' : '#64748b';
-  const gridColor = computed.getPropertyValue('--chart-grid').trim() || (isDark ? '#1e293b' : '#e2e8f0');
+  const cssVar = (name, fallback) => computed.getPropertyValue(name).trim() || fallback;
+  const bg = isDark ? '#121216' : '#ffffff';
+  const fg = isDark ? '#f8f8fb' : '#0c0c0f';
+  const muted = cssVar('--ink-faint', isDark ? '#7e7e8c' : '#6b6b76');
+  const gridColor = cssVar('--chart-grid', isDark ? '#272732' : '#dcdcd6');
+
+  const varMap = {
+    'var(--surface)': bg,
+    'var(--ink)': fg,
+    'var(--ink-faint)': muted,
+    'var(--chart-grid)': gridColor,
+    'var(--crimson)': cssVar('--crimson', isDark ? '#ef4444' : '#dc2626'),
+    'var(--green)': cssVar('--green', isDark ? '#22c55e' : '#15803d'),
+  };
 
   clone.querySelectorAll('[data-export-grid]').forEach((el) => el.setAttribute('stroke', gridColor));
   clone.querySelectorAll('[data-export-axis]').forEach((el) => el.setAttribute('fill', muted));
+  clone.querySelectorAll('.chart-axis-text').forEach((el) => {
+    if (!el.getAttribute('style')) el.setAttribute('fill', muted);
+    el.setAttribute('font-family', 'ui-monospace, SFMono-Regular, Menlo, monospace');
+    el.setAttribute('font-size', '11px');
+  });
+  clone.querySelectorAll('.chart-pivot-label').forEach((el) => {
+    el.setAttribute('fill', varMap['var(--crimson)']);
+    el.setAttribute('font-family', 'ui-monospace, SFMono-Regular, Menlo, monospace');
+    el.setAttribute('font-size', '9px');
+    el.setAttribute('font-weight', '700');
+  });
+  clone.querySelectorAll('.chart-target-label').forEach((el) => {
+    el.setAttribute('fill', varMap['var(--green)']);
+    el.setAttribute('font-family', 'ui-monospace, SFMono-Regular, Menlo, monospace');
+    el.setAttribute('font-size', '11px');
+    el.setAttribute('font-weight', '700');
+  });
 
-  const svgString = new XMLSerializer().serializeToString(clone);
+  let svgString = new XMLSerializer().serializeToString(clone);
+  for (const [token, resolved] of Object.entries(varMap)) {
+    svgString = svgString.split(token).join(resolved);
+  }
   const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(svgBlob);
 
@@ -114,25 +143,23 @@ export function exportSvgToPng(svgEl, { filename, title, subtitle, source, isDar
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, totalW, totalH);
 
-    // Title
     ctx.fillStyle = fg;
-    ctx.font = '600 16px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    ctx.font = '600 16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
     ctx.fillText(title || 'MacroPulse North Chart', padX, 28);
 
     if (subtitle) {
       ctx.fillStyle = muted;
-      ctx.font = '400 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      ctx.font = '400 12px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
       ctx.fillText(subtitle, padX, 46);
     }
 
     ctx.drawImage(img, padX, headerH, w, h);
 
-    // Footer attribution
     ctx.fillStyle = muted;
-    ctx.font = '400 11px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    ctx.font = '400 11px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
     ctx.fillText(`Source: ${source || 'Statistics Canada / Bank of Canada'}`, padX, totalH - 12);
     ctx.textAlign = 'right';
-    ctx.fillText('MacroPulse North · Canadian Macro Hub', totalW - padX, totalH - 12);
+    ctx.fillText('MacroPulse North · Canadian Macro Terminal', totalW - padX, totalH - 12);
 
     URL.revokeObjectURL(url);
     canvas.toBlob((pngBlob) => {
@@ -140,7 +167,7 @@ export function exportSvgToPng(svgEl, { filename, title, subtitle, source, isDar
       const dlUrl = URL.createObjectURL(pngBlob);
       const a = document.createElement('a');
       a.href = dlUrl;
-      a.download = filename || 'macropulse-north-chart.png';
+      a.download = sanitizeFilename(filename, 'macropulse-north-chart.png');
       document.body.appendChild(a);
       a.click();
       a.remove();
