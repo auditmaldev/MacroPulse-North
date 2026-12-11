@@ -10,33 +10,64 @@ function svgEl(tag, attrs = {}) {
   return node;
 }
 
+// High-detail Canadian cartography on a taller 840x540 canvas
 const TERRITORIES = [
   {
     code: 'YT',
     name: 'Yukon',
-    paths: ['M 78 96 L 148 76 L 164 114 L 146 154 L 166 196 L 106 186 L 80 142 Z'],
-    lx: 118,
-    ly: 146,
+    paths: [
+      'M 94 128 L 122 118 L 154 108 L 164 134 L 152 162 L 158 192 L 172 222 L 178 248 L 116 238 L 96 206 L 88 172 L 90 148 Z',
+    ],
+    lx: 128,
+    ly: 186,
   },
   {
     code: 'NT',
     name: 'Northwest Territories',
-    paths: ['M 148 76 L 236 58 L 288 106 L 304 198 L 166 196 L 146 154 L 164 114 Z'],
-    lx: 222,
-    ly: 142,
+    paths: [
+      'M 154 108 L 188 98 L 222 106 L 254 114 L 278 132 L 292 154 L 306 184 L 314 218 L 316 254 L 178 248 L 172 222 L 158 192 L 152 162 L 164 134 Z',
+      // Banks Island (NT)
+      'M 196 58 L 224 52 L 234 72 L 214 86 L 194 78 Z',
+    ],
+    lx: 234,
+    ly: 186,
   },
   {
     code: 'NU',
     name: 'Nunavut',
     paths: [
-      'M 288 106 L 392 94 L 444 134 L 430 198 L 304 198 Z',
-      'M 426 52 L 516 74 L 552 134 L 520 162 L 466 128 L 418 84 Z',
-      'M 244 46 L 324 38 L 336 74 L 268 82 Z',
-      'M 366 18 L 438 20 L 424 52 L 368 48 Z',
+      // Mainland Nunavut (Kivalliq & Kitikmeot)
+      'M 278 132 L 324 124 L 368 128 L 414 136 L 446 154 L 454 176 L 434 198 L 424 226 L 420 256 L 316 254 L 314 218 L 306 184 L 292 154 Z',
+      // Victoria Island
+      'M 244 64 L 304 54 L 332 76 L 316 106 L 266 108 L 242 90 Z',
+      // Baffin Island
+      'M 428 66 L 468 58 L 512 82 L 548 118 L 574 156 L 560 184 L 530 198 L 500 182 L 484 154 L 460 132 L 432 106 L 418 82 Z',
+      // Southampton Island
+      'M 442 184 L 474 178 L 486 202 L 464 216 L 440 206 Z',
+      // Ellesmere & Devon Islands (High Arctic)
+      'M 374 18 L 436 14 L 464 32 L 444 50 L 398 52 L 372 38 Z',
+      'M 326 36 L 368 30 L 378 52 L 340 58 L 322 48 Z',
     ],
-    lx: 368,
-    ly: 152,
+    lx: 374,
+    ly: 196,
   },
+];
+
+// Major inland water bodies & Great Lakes for cartographic clarity
+const WATER_FEATURES = [
+  // Great Bear & Great Slave Lakes
+  'M 206 152 L 234 146 L 238 160 L 210 166 Z',
+  'M 232 204 L 266 196 L 270 210 L 236 218 Z',
+  // Lake Winnipeg
+  'M 378 326 L 390 326 L 394 366 L 380 374 L 374 352 Z',
+  // Lake Superior
+  'M 434 396 L 468 386 L 492 396 L 488 412 L 456 416 L 432 408 Z',
+  // Lake Huron & Georgian Bay
+  'M 494 416 L 522 414 L 532 434 L 518 456 L 498 446 L 490 430 Z',
+  // Lake Erie
+  'M 508 468 L 542 456 L 546 468 L 514 480 Z',
+  // Lake Ontario
+  'M 544 446 L 578 438 L 582 448 L 548 456 Z',
 ];
 
 const REGIONS = [
@@ -45,58 +76,97 @@ const REGIONS = [
     match: 'British Columbia',
     short: 'BC',
     lx: 148,
-    ly: 266,
+    ly: 334,
     paths: [
-      'M 106 186 L 204 196 L 188 266 L 206 322 L 128 320 L 108 286 L 96 244 L 84 214 Z',
-      'M 90 292 L 114 318 L 104 328 L 82 300 Z',
+      // Mainland BC with jagged Pacific coast & Rockies border
+      'M 116 238 L 214 250 L 204 286 L 194 316 L 200 352 L 214 394 L 138 394 L 122 374 L 114 348 L 100 324 L 94 294 L 84 268 L 96 250 Z',
+      // Vancouver Island
+      'M 86 356 L 102 364 L 116 392 L 106 404 L 88 384 L 80 368 Z',
+      // Haida Gwaii
+      'M 68 304 L 78 306 L 76 326 L 66 320 Z',
     ],
+    subLabels: [],
   },
   {
     id: 'prairies',
     match: 'Alberta & Prairies',
     short: 'AB · SK · MB',
-    lx: 300,
-    ly: 262,
+    lx: 306,
+    ly: 332,
     paths: [
-      'M 204 196 L 268 196 L 262 322 L 206 322 L 188 266 Z',
-      'M 268 196 L 334 196 L 338 322 L 262 322 Z',
-      'M 334 196 L 406 196 L 422 232 L 394 256 L 394 322 L 338 322 Z',
+      // Alberta
+      'M 214 250 L 274 252 L 268 394 L 214 394 L 200 352 L 194 316 L 204 286 Z',
+      // Saskatchewan
+      'M 274 252 L 338 254 L 342 394 L 268 394 Z',
+      // Manitoba (with Hudson Bay NE coast)
+      'M 338 254 L 408 256 L 424 282 L 434 300 L 404 324 L 404 394 L 342 394 Z',
+    ],
+    subLabels: [
+      { text: 'AB', x: 238, y: 292 },
+      { text: 'SK', x: 304, y: 292 },
+      { text: 'MB', x: 374, y: 292 },
     ],
   },
   {
     id: 'on',
     match: 'Ontario',
     short: 'ON',
-    lx: 472,
-    ly: 318,
+    lx: 486,
+    ly: 374,
     paths: [
-      'M 422 232 L 486 244 L 512 280 L 538 296 L 568 338 L 542 362 L 508 396 L 478 390 L 488 362 L 456 346 L 420 330 L 394 322 L 394 256 Z',
+      // Ontario with Hudson/James Bay coast, Northern Shield & Southern Peninsula
+      'M 434 300 L 478 304 L 506 320 L 516 346 L 528 368 L 548 384 L 574 402 L 598 416 L 584 434 L 556 446 L 542 460 L 514 484 L 494 484 L 502 464 L 518 448 L 516 426 L 494 414 L 474 404 L 444 396 L 404 394 L 404 324 Z',
     ],
+    subLabels: [],
   },
   {
     id: 'qc',
     match: 'Quebec',
     short: 'QC',
-    lx: 590,
-    ly: 274,
+    lx: 604,
+    ly: 344,
     paths: [
-      'M 512 280 L 522 214 L 558 176 L 614 190 L 630 228 L 656 238 L 690 250 L 672 286 L 634 308 L 618 338 L 568 338 L 538 296 Z',
+      // Quebec with Ungava Peninsula, James Bay, St. Lawrence & Gaspé Peninsula
+      'M 528 368 L 522 332 L 528 294 L 522 260 L 544 224 L 576 218 L 608 238 L 622 270 L 642 292 L 664 306 L 696 312 L 716 324 L 692 346 L 668 358 L 686 368 L 672 380 L 644 384 L 628 408 L 598 416 L 574 402 L 548 384 Z',
+      // Anticosti Island
+      'M 684 352 L 712 346 L 714 354 L 686 360 Z',
     ],
+    subLabels: [],
   },
   {
     id: 'atlantic',
     match: 'Atlantic Canada',
     short: 'ATLANTIC',
-    lx: 716,
-    ly: 294,
+    lx: 726,
+    ly: 376,
     paths: [
-      'M 634 308 L 676 308 L 688 336 L 658 352 L 634 334 Z',
-      'M 684 324 L 728 310 L 736 326 L 690 364 L 676 352 Z',
-      'M 686 304 L 712 300 L 714 310 L 688 312 Z',
-      'M 614 190 L 676 202 L 718 242 L 690 250 L 656 238 L 630 228 Z',
-      'M 724 254 L 774 268 L 784 302 L 742 310 L 722 284 Z',
+      // New Brunswick
+      'M 644 384 L 684 382 L 698 406 L 684 426 L 656 428 L 642 406 Z',
+      // Nova Scotia (mainland + Cape Breton)
+      'M 694 410 L 732 394 L 748 388 L 754 402 L 734 418 L 702 448 L 688 438 Z',
+      // Prince Edward Island
+      'M 698 384 L 724 380 L 726 390 L 700 394 Z',
+      // Labrador
+      'M 608 238 L 646 244 L 682 268 L 722 296 L 716 324 L 696 312 L 664 306 L 642 292 L 622 270 Z',
+      // Newfoundland (with Avalon Peninsula)
+      'M 730 318 L 752 314 L 774 328 L 798 348 L 792 372 L 774 378 L 758 366 L 738 368 L 726 346 Z',
+    ],
+    subLabels: [
+      { text: 'NL', x: 760, y: 348 },
+      { text: 'NB', x: 668, y: 408 },
+      { text: 'NS', x: 724, y: 424 },
     ],
   },
+];
+
+// Key Canadian economic hub markers (pure visual reference)
+const CITIES = [
+  { name: 'Vancouver', x: 118, y: 384, dx: -8, dy: 14, anchor: 'end' },
+  { name: 'Calgary', x: 230, y: 368, dx: 0, dy: 14, anchor: 'middle' },
+  { name: 'Toronto', x: 538, y: 448, dx: -10, dy: 3, anchor: 'end' },
+  { name: 'Ottawa', x: 576, y: 416, dx: 7, dy: 11, anchor: 'start', capital: true },
+  { name: 'Montréal', x: 604, y: 408, dx: 8, dy: -4, anchor: 'start' },
+  { name: 'Halifax', x: 716, y: 428, dx: 10, dy: 12, anchor: 'start' },
 ];
 
 const METRICS = {
@@ -105,7 +175,6 @@ const METRICS = {
     shortLabel: 'CPI YoY',
     parse: (row) => parseFloat(row.cpiYoy),
     format: (row) => row.cpiYoy,
-    // Higher CPI = warmer crimson intensity
     colorFor: (val, min, max) => {
       const t = max > min ? (val - min) / (max - min) : 0.5;
       if (t >= 0.7) return 'var(--map-hot)';
@@ -291,23 +360,42 @@ export function renderCanadaMap(container, { provinces, kpis, initialMetric = 'c
 
     svgHost.innerHTML = '';
     const svg = svgEl('svg', {
-      viewBox: '0 0 840 420',
+      viewBox: '0 0 840 540',
       class: 'canada-map-svg',
       role: 'img',
       'aria-label': `Interactive Canada macroeconomic map showing ${metric.label}`,
     });
 
-    // Subtle cartographic lat/lon registration lines
+    // Subtle cartographic lat/lon graticule & degree ticks
     const gridG = svgEl('g', { class: 'map-graticule', 'aria-hidden': 'true' });
-    for (const y of [100, 196, 296, 380]) {
-      gridG.append(svgEl('line', { x1: 24, y1: y, x2: 816, y2: y }));
+    const lats = [
+      { y: 120, lbl: '70°N' },
+      { y: 248, lbl: '60°N' },
+      { y: 394, lbl: '49°N' },
+      { y: 492, lbl: '42°N' },
+    ];
+    for (const lat of lats) {
+      gridG.append(svgEl('line', { x1: 38, y1: lat.y, x2: 816, y2: lat.y }));
+      const t = svgEl('text', { x: 32, y: lat.y + 3, class: 'map-coord-label', 'text-anchor': 'end' });
+      t.textContent = lat.lbl;
+      gridG.append(t);
     }
-    for (const x of [140, 280, 420, 560, 700]) {
-      gridG.append(svgEl('line', { x1: x, y1: 18, x2: x, y2: 404 }));
+    const lons = [
+      { x: 140, lbl: '130°W' },
+      { x: 280, lbl: '110°W' },
+      { x: 420, lbl: '95°W' },
+      { x: 560, lbl: '80°W' },
+      { x: 700, lbl: '65°W' },
+    ];
+    for (const lon of lons) {
+      gridG.append(svgEl('line', { x1: lon.x, y1: 14, x2: lon.x, y2: 514 }));
+      const t = svgEl('text', { x: lon.x, y: 528, class: 'map-coord-label', 'text-anchor': 'middle' });
+      t.textContent = lon.lbl;
+      gridG.append(t);
     }
     svg.append(gridG);
 
-    // Non-interactive Northern Territories silhouette for authentic Canadian geography
+    // Northern Territories silhouette for authentic Canadian geography
     const terrG = svgEl('g', { class: 'map-territories', 'aria-hidden': 'true' });
     for (const t of TERRITORIES) {
       for (const d of t.paths) {
@@ -335,32 +423,26 @@ export function renderCanadaMap(container, { provinces, kpis, initialMetric = 'c
       });
 
       for (const d of reg.paths) {
-        const path = svgEl('path', {
-          d,
-          class: 'map-region-path',
-          style: `--region-fill: ${fill}`,
-        });
-        g.append(path);
+        g.append(
+          svgEl('path', {
+            d,
+            class: 'map-region-path',
+            style: `--region-fill: ${fill}`,
+          })
+        );
       }
 
-      // Crisp callout badge directly on region
-      const codeTxt = svgEl('text', {
-        x: reg.lx,
-        y: reg.ly - 5,
-        class: 'map-region-code',
-        'text-anchor': 'middle',
-      });
-      codeTxt.textContent = reg.short;
-      g.append(codeTxt);
-
-      const valTxt = svgEl('text', {
-        x: reg.lx,
-        y: reg.ly + 11,
-        class: 'map-region-val',
-        'text-anchor': 'middle',
-      });
-      valTxt.textContent = metric.format(row);
-      g.append(valTxt);
+      // Subtle internal province codes (AB, SK, MB, NL, NB, NS)
+      for (const sub of reg.subLabels || []) {
+        const st = svgEl('text', {
+          x: sub.x,
+          y: sub.y,
+          class: 'map-sub-label',
+          'text-anchor': 'middle',
+        });
+        st.textContent = sub.text;
+        g.append(st);
+      }
 
       const selectRegion = () => {
         selectedId = reg.id;
@@ -380,6 +462,89 @@ export function renderCanadaMap(container, { provinces, kpis, initialMetric = 'c
 
       svg.append(g);
     }
+
+    // Water features (Great Lakes, Lake Winnipeg, Great Bear/Slave Lakes)
+    const waterG = svgEl('g', { class: 'map-water', 'aria-hidden': 'true' });
+    for (const d of WATER_FEATURES) {
+      waterG.append(svgEl('path', { d, class: 'map-water-path' }));
+    }
+    svg.append(waterG);
+
+    // Major Canadian economic hub markers
+    const cityG = svgEl('g', { class: 'map-cities', 'aria-hidden': 'true' });
+    for (const c of CITIES) {
+      if (c.capital) {
+        cityG.append(
+          svgEl('rect', {
+            x: c.x - 3.2,
+            y: c.y - 3.2,
+            width: 6.4,
+            height: 6.4,
+            transform: `rotate(45 ${c.x} ${c.y})`,
+            class: 'map-capital-dot',
+          })
+        );
+      } else {
+        cityG.append(svgEl('circle', { cx: c.x, cy: c.y, r: 2.6, class: 'map-city-dot' }));
+      }
+      const lbl = svgEl('text', {
+        x: c.x + c.dx,
+        y: c.y + c.dy,
+        class: `map-city-label${c.capital ? ' is-capital' : ''}`,
+        'text-anchor': c.anchor,
+      });
+      lbl.textContent = c.name;
+      cityG.append(lbl);
+    }
+    svg.append(cityG);
+
+    // Framed callout badges on top of regions & water for crystal-clear legibility
+    const badgeG = svgEl('g', { class: 'map-badges', 'aria-hidden': 'true' });
+    for (const reg of REGIONS) {
+      const row = rowById.get(reg.id);
+      if (!row) continue;
+      const bw = reg.short.length > 6 ? 88 : 66;
+      const bh = 34;
+      badgeG.append(
+        svgEl('rect', {
+          x: reg.lx - bw / 2,
+          y: reg.ly - bh / 2,
+          width: bw,
+          height: bh,
+          rx: 4,
+          class: 'map-callout-bg',
+        })
+      );
+      const codeTxt = svgEl('text', {
+        x: reg.lx,
+        y: reg.ly - 3,
+        class: 'map-region-code',
+        'text-anchor': 'middle',
+      });
+      codeTxt.textContent = reg.short;
+      badgeG.append(codeTxt);
+
+      const valTxt = svgEl('text', {
+        x: reg.lx,
+        y: reg.ly + 11,
+        class: 'map-region-val',
+        'text-anchor': 'middle',
+      });
+      valTxt.textContent = metric.format(row);
+      badgeG.append(valTxt);
+    }
+    svg.append(badgeG);
+
+    // Minimalist Swiss-terminal North Compass & Projection Stamp
+    const metaG = svgEl('g', { class: 'map-meta-stamp', 'aria-hidden': 'true' });
+    metaG.append(svgEl('path', { d: 'M 792 48 L 798 30 L 804 48 L 798 44 Z', class: 'map-compass-arrow' }));
+    const nLbl = svgEl('text', { x: 798, y: 24, class: 'map-coord-label', 'text-anchor': 'middle' });
+    nLbl.textContent = 'N';
+    metaG.append(nLbl);
+    const stamp = svgEl('text', { x: 816, y: 506, class: 'map-coord-label', 'text-anchor': 'end' });
+    stamp.textContent = 'CANADA ECONOMIC REGIONS · STATCAN / CMHC';
+    metaG.append(stamp);
+    svg.append(metaG);
 
     svgHost.append(svg);
   }

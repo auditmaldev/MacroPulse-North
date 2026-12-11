@@ -1641,7 +1641,8 @@ body {
 }
 
 .canada-svg-host {
-  padding: 12px 16px 8px;
+  padding: 14px 18px 12px;
+  min-height: 410px;
   flex: 1;
   display: flex;
   align-items: center;
@@ -1650,22 +1651,37 @@ body {
 
 .canada-map-svg {
   width: 100%;
-  max-height: 360px;
+  max-height: 485px;
   height: auto;
   display: block;
+}
+
+@media (min-width: 1560px) {
+  .canada-map-svg {
+    max-height: 540px;
+  }
 }
 
 .map-graticule line {
   stroke: var(--border-subtle);
   stroke-width: 0.75;
   stroke-dasharray: 4 6;
-  opacity: 0.55;
+  opacity: 0.5;
+}
+
+.map-coord-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--ink-faint);
+  opacity: 0.65;
+  pointer-events: none;
 }
 
 .map-territory-path {
   fill: var(--map-terr);
   stroke: var(--border-subtle);
-  stroke-width: 1.2;
+  stroke-width: 1.15;
   stroke-dasharray: 3 3;
 }
 
@@ -1674,7 +1690,16 @@ body {
   font-size: 10px;
   font-weight: 700;
   fill: var(--ink-faint);
-  opacity: 0.7;
+  opacity: 0.68;
+  pointer-events: none;
+}
+
+.map-sub-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: var(--ink-muted);
+  opacity: 0.72;
   pointer-events: none;
 }
 
@@ -1686,8 +1711,8 @@ body {
 .map-region-path {
   fill: var(--region-fill);
   stroke: var(--border);
-  stroke-width: 1.6;
-  stroke-linejoin: miter;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
   transition: fill 200ms ease, stroke 160ms ease, stroke-width 160ms ease, filter 180ms ease;
 }
 
@@ -1695,8 +1720,8 @@ body {
 .map-region-group:focus-visible .map-region-path,
 .map-region-group.active .map-region-path {
   stroke: var(--crimson);
-  stroke-width: 2.8;
-  filter: brightness(1.16);
+  stroke-width: 2.7;
+  filter: brightness(1.14);
 }
 
 :root:not([data-theme="dark"]) .map-region-group:hover .map-region-path,
@@ -1704,12 +1729,59 @@ body {
   filter: brightness(0.94);
 }
 
+.map-water-path {
+  fill: var(--bg);
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.map-city-dot {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.map-capital-dot {
+  fill: var(--crimson);
+  stroke: var(--surface);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.map-city-label {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: var(--ink-muted);
+  pointer-events: none;
+}
+
+.map-city-label.is-capital {
+  fill: var(--crimson);
+  font-weight: 800;
+}
+
+.map-callout-bg {
+  fill: var(--surface-glass);
+  stroke: var(--border);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.map-compass-arrow {
+  fill: var(--crimson);
+  pointer-events: none;
+}
+
 .map-region-code {
   font-family: var(--display);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  fill: var(--ink);
+  fill: var(--ink-muted);
   pointer-events: none;
 }
 

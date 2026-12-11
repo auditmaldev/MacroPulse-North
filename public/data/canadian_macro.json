@@ -2,10 +2,18 @@
   "meta": {
     "title": "MacroPulse North \u2014 Canadian Macroeconomic Hub",
     "asOfLabel": "Dec 10, 2026",
-    "lastUpdated": "2026-12-10T23:08:19Z",
+    "lastUpdated": "2026-12-10T23:55:00Z",
     "liveSyncSources": [
       "Bank of Canada Valet API",
       "Statistics Canada WDS"
+    ],
+    "sourcesVerified": [
+      "Bank of Canada (Dec 9\u201310, 2026)",
+      "Statistics Canada LFS (Dec 4, 2026)",
+      "Statistics Canada CPI (Nov 16, 2026)",
+      "Statistics Canada GDP (Nov 30, 2026)",
+      "CMHC Housing Starts (Nov 17, 2026)",
+      "S&P Global Canada PMI (Dec 1, 2026)"
     ]
   },
   "kpis": {
@@ -14,7 +22,7 @@
       "label": "Real GDP",
       "value": "2.2%",
       "unit": "q/q ann.",
-      "delta": "+0.4 pp",
+      "delta": "Q2 rev. 4.1%",
       "tone": "pos",
       "asOf": "Q3 2026",
       "section": "gdp",
@@ -24,9 +32,9 @@
     "employment_change": {
       "id": "employment_change",
       "label": "Employment",
-      "value": "+31.4k",
+      "value": "+24.0k",
       "unit": "m/m",
-      "delta": "3-mo avg +24k",
+      "delta": "+0.1% m/m",
       "tone": "pos",
       "asOf": "Nov 2026",
       "section": "labour",
@@ -38,8 +46,8 @@
       "label": "Unemployment",
       "value": "6.4%",
       "unit": "SA",
-      "delta": "-0.1 pp m/m",
-      "tone": "neutral",
+      "delta": "-0.3 pp m/m",
+      "tone": "pos",
       "asOf": "2026-11",
       "section": "labour",
       "source": "Statistics Canada LFS (Vector 2062815)",
@@ -84,11 +92,11 @@
     "policy_rate": {
       "id": "policy_rate",
       "label": "BoC Policy Rate",
-      "value": "2.50%",
+      "value": "2.75%",
       "unit": "Overnight",
       "delta": "+25 bp Dec 9",
       "tone": "warn",
-      "asOf": "2026-12-09",
+      "asOf": "2026-12-10",
       "section": "markets",
       "source": "Bank of Canada Valet (V39079)",
       "seriesKey": "policy_rate"
@@ -108,9 +116,9 @@
     "spread_10y2y": {
       "id": "spread_10y2y",
       "label": "10Y\u20132Y Spread",
-      "value": "+39 bp",
+      "value": "+17 bp",
       "unit": "GoC Slope",
-      "delta": "+12 bp YTD",
+      "delta": "10Y 3.62% \u2212 2Y 3.45%",
       "tone": "pos",
       "asOf": "2026-12-09",
       "section": "markets",
@@ -144,9 +152,9 @@
     "wage_growth": {
       "id": "wage_growth",
       "label": "Hourly Wages",
-      "value": "3.8%",
+      "value": "2.4%",
       "unit": "YoY",
-      "delta": "-0.3 pp m/m",
+      "delta": "+0.2 pp m/m",
       "tone": "pos",
       "asOf": "Nov 2026",
       "section": "labour",
@@ -156,11 +164,11 @@
     "retail_sales": {
       "id": "retail_sales",
       "label": "Retail Sales",
-      "value": "+0.5%",
+      "value": "+0.8%",
       "unit": "m/m SA",
-      "delta": "+0.2 pp vs est.",
+      "delta": "Oct adv. -1.5%",
       "tone": "pos",
-      "asOf": "Oct 2026",
+      "asOf": "Sep 2026",
       "section": "gdp",
       "source": "Statistics Canada (Table 20-10-0056-01)",
       "seriesKey": "retail_sales"
@@ -168,10 +176,10 @@
     "canada_pmi": {
       "id": "canada_pmi",
       "label": "Mfg. PMI",
-      "value": "51.4",
+      "value": "50.1",
       "unit": "Index (50=flat)",
-      "delta": "+0.8 pts m/m",
-      "tone": "pos",
+      "delta": "+0.5 pts m/m",
+      "tone": "neutral",
       "asOf": "Nov 2026",
       "section": "gdp",
       "source": "S&P Global Canada Manufacturing PMI",
@@ -192,11 +200,11 @@
     "job_vacancies": {
       "id": "job_vacancies",
       "label": "Job Vacancy Rate",
-      "value": "3.1%",
+      "value": "2.9%",
       "unit": "SEPH SA",
-      "delta": "-0.1 pp q/q",
+      "delta": "+0.1 pp m/m",
       "tone": "neutral",
-      "asOf": "Q3 2026",
+      "asOf": "Sep 2026",
       "section": "labour",
       "source": "Statistics Canada SEPH (Table 14-10-0326-01)",
       "seriesKey": "job_vacancies"
@@ -220,10 +228,10 @@
         },
         {
           "label": "BoC CPI-median (YoY)",
-          "value": "1.9%"
+          "value": "2.0%"
         }
       ],
-      "summary": "Headline CPI sits at 3.1% due to energy and shelter effects, while the Bank of Canada's preferred core gauges (CPI-trim and CPI-median) remain anchored just below the 2.0% midpoint."
+      "summary": "Headline CPI held at 3.1% in October on a +30.9% YoY surge in gasoline, while shelter cooled to 1.4% and the Bank of Canada\u2019s core measures (CPI-trim 1.8%, CPI-median 2.0%) remain anchored at target."
     },
     {
       "id": "q-labour",
@@ -238,14 +246,14 @@
         },
         {
           "label": "Nov employment change",
-          "value": "+31.4k"
+          "value": "+24.0k"
         },
         {
           "label": "Wage growth (YoY)",
-          "value": "3.8%"
+          "value": "2.4%"
         }
       ],
-      "summary": "Job creation has averaged +24k over the past three months, trimming the unemployment rate to 6.4% while wage growth moderates toward levels consistent with 2% inflation."
+      "summary": "November employment edged up +24.0k (+47k full-time) and the jobless rate dropped 0.3 pp to 6.4% amid lower participation, while annual hourly wage growth stayed contained at 2.4% ($37.88/hr)."
     },
     {
       "id": "q-gdp",
@@ -259,15 +267,15 @@
           "value": "2.2%"
         },
         {
-          "label": "4-quarter Real GDP",
-          "value": "1.6%"
+          "label": "Q2 Real GDP (rev.)",
+          "value": "4.1%"
         },
         {
-          "label": "BoC MPR Output Gap",
-          "value": "-0.9%"
+          "label": "Final Domestic Demand",
+          "value": "3.1%"
         }
       ],
-      "summary": "Household consumption and business investment lifted Q3 GDP to 2.2% annualized, gradually narrowing excess supply from -1.3% earlier in 2026 to -0.9%."
+      "summary": "Q3 real GDP expanded 2.2% annualized after an upward Q2 revision to 4.1%, driven by resilient domestic demand (+3.1%) even as exports (-2.5%) and inventory drawdowns weighed on headline growth."
     },
     {
       "id": "q-boc",
@@ -282,14 +290,14 @@
         },
         {
           "label": "GoC 10-year yield",
-          "value": "3.72%"
+          "value": "3.62%"
         },
         {
           "label": "USD / CAD",
-          "value": "1.4400"
+          "value": "1.4378"
         }
       ],
-      "summary": "The Bank raised the overnight rate 25 bp on Dec 9 to guard against headline inflation spillovers and a weaker loonie as U.S.\u2013Canada rate differentials widened."
+      "summary": "The Bank raised the overnight rate 25 bp on Dec 9 to 2.75% (its second consecutive hike) citing less economic slack than previously assessed, while flagging Q4 export headwinds from new US tariffs."
     }
   ],
   "vitalsComposite": {
@@ -363,7 +371,7 @@
         },
         {
           "date": "2026-Q2",
-          "value": 1.8
+          "value": 4.1
         },
         {
           "date": "2026-Q3",
@@ -563,7 +571,7 @@
         },
         {
           "date": "2026-11",
-          "value": 31.4
+          "value": 24.0
         }
       ]
     },
@@ -576,84 +584,52 @@
       "color": "#8b5cf6",
       "points": [
         {
-          "date": "2025-04",
-          "value": 4.6
-        },
-        {
-          "date": "2025-05",
-          "value": 4.5
-        },
-        {
-          "date": "2025-06",
-          "value": 4.4
-        },
-        {
-          "date": "2025-07",
-          "value": 4.5
-        },
-        {
-          "date": "2025-08",
-          "value": 4.3
-        },
-        {
-          "date": "2025-09",
-          "value": 4.2
-        },
-        {
-          "date": "2025-10",
-          "value": 4.2
-        },
-        {
-          "date": "2025-11",
-          "value": 4.1
-        },
-        {
           "date": "2025-12",
-          "value": 4.0
+          "value": 3.5
         },
         {
           "date": "2026-01",
-          "value": 4.1
+          "value": 3.4
         },
         {
           "date": "2026-02",
-          "value": 4.0
+          "value": 3.2
         },
         {
           "date": "2026-03",
-          "value": 3.9
+          "value": 3.1
         },
         {
           "date": "2026-04",
-          "value": 4.0
+          "value": 2.9
         },
         {
           "date": "2026-05",
-          "value": 3.9
+          "value": 2.8
         },
         {
           "date": "2026-06",
-          "value": 4.1
+          "value": 2.7
         },
         {
           "date": "2026-07",
-          "value": 4.0
+          "value": 2.5
         },
         {
           "date": "2026-08",
-          "value": 4.2
+          "value": 2.4
         },
         {
           "date": "2026-09",
-          "value": 4.1
+          "value": 2.3
         },
         {
           "date": "2026-10",
-          "value": 4.1
+          "value": 2.2
         },
         {
           "date": "2026-11",
-          "value": 3.8
+          "value": 2.4
         }
       ]
     },
@@ -1126,6 +1102,10 @@
         {
           "date": "2026-12-09",
           "value": 2.5
+        },
+        {
+          "date": "2026-12-10",
+          "value": 2.75
         }
       ]
     },
@@ -1337,7 +1317,7 @@
         },
         {
           "date": "2026-12",
-          "value": 34
+          "value": 17
         }
       ]
     },
@@ -1651,11 +1631,7 @@
         },
         {
           "date": "2026-09",
-          "value": 0.3
-        },
-        {
-          "date": "2026-10",
-          "value": 0.5
+          "value": 0.8
         }
       ]
     },
@@ -1709,11 +1685,11 @@
         },
         {
           "date": "2026-10",
-          "value": 50.6
+          "value": 49.6
         },
         {
           "date": "2026-11",
-          "value": 51.4
+          "value": 50.1
         }
       ]
     },
@@ -1779,49 +1755,61 @@
       "name": "Canada Job Vacancy Rate (SEPH)",
       "unit": "%",
       "category": "labour",
-      "frequency": "Quarterly",
+      "frequency": "Monthly",
       "source": "Statistics Canada SEPH",
       "color": "#0ea5e9",
       "points": [
         {
-          "date": "2024-Q2",
-          "value": 3.7
+          "date": "2025-09",
+          "value": 2.8
         },
         {
-          "date": "2024-Q3",
-          "value": 3.5
+          "date": "2025-10",
+          "value": 2.7
         },
         {
-          "date": "2024-Q4",
-          "value": 3.4
+          "date": "2025-11",
+          "value": 2.7
         },
         {
-          "date": "2025-Q1",
-          "value": 3.3
+          "date": "2025-12",
+          "value": 2.8
         },
         {
-          "date": "2025-Q2",
-          "value": 3.3
+          "date": "2026-01",
+          "value": 2.8
         },
         {
-          "date": "2025-Q3",
-          "value": 3.2
+          "date": "2026-02",
+          "value": 2.8
         },
         {
-          "date": "2025-Q4",
-          "value": 3.2
+          "date": "2026-03",
+          "value": 2.8
         },
         {
-          "date": "2026-Q1",
-          "value": 3.1
+          "date": "2026-04",
+          "value": 2.8
         },
         {
-          "date": "2026-Q2",
-          "value": 3.2
+          "date": "2026-05",
+          "value": 2.8
         },
         {
-          "date": "2026-Q3",
-          "value": 3.1
+          "date": "2026-06",
+          "value": 2.8
+        },
+        {
+          "date": "2026-07",
+          "value": 2.8
+        },
+        {
+          "date": "2026-08",
+          "value": 2.8
+        },
+        {
+          "date": "2026-09",
+          "value": 2.9
         }
       ]
     }
@@ -1840,14 +1828,14 @@
     ],
     "latest": [
       2.78,
-      2.91,
-      3.12,
-      3.38,
-      3.44,
-      3.52,
-      3.63,
-      3.72,
-      3.91
+      2.92,
+      3.16,
+      3.45,
+      3.46,
+      3.51,
+      3.56,
+      3.62,
+      3.84
     ],
     "monthAgo": [
       2.56,
@@ -1877,44 +1865,44 @@
       {
         "component": "Real Expenditure GDP",
         "latestQ": "2.2%",
-        "fourQ": "1.6%",
-        "note": "Headline output"
+        "fourQ": "2.0%",
+        "note": "Q2 revised up to 4.1%"
+      },
+      {
+        "component": "Final Domestic Demand",
+        "latestQ": "3.1%",
+        "fourQ": "2.4%",
+        "note": "Primary growth engine"
       },
       {
         "component": "Household Consumption",
-        "latestQ": "2.6%",
+        "latestQ": "2.1%",
         "fourQ": "1.9%",
-        "note": "Services & durables"
+        "note": "+1.2 pp contribution"
       },
       {
         "component": "Business Fixed Investment",
-        "latestQ": "3.1%",
-        "fourQ": "1.4%",
-        "note": "Machinery & IP"
-      },
-      {
-        "component": "Residential Structures",
-        "latestQ": "-1.2%",
-        "fourQ": "-0.8%",
-        "note": "Rate-sensitive"
+        "latestQ": "3.6%",
+        "fourQ": "1.8%",
+        "note": "Structures & machinery"
       },
       {
         "component": "Government Spending",
-        "latestQ": "2.4%",
-        "fourQ": "2.2%",
-        "note": "Federal & provincial"
+        "latestQ": "2.8%",
+        "fourQ": "2.3%",
+        "note": "Fixed inv. +15.4%"
       },
       {
         "component": "Exports (Goods & Services)",
-        "latestQ": "1.8%",
-        "fourQ": "1.5%",
-        "note": "Energy & autos"
+        "latestQ": "-2.5%",
+        "fourQ": "0.4%",
+        "note": "Subtracted 0.9 pp"
       },
       {
         "component": "Imports (Goods & Services)",
-        "latestQ": "2.1%",
-        "fourQ": "1.7%",
-        "note": "Capital goods"
+        "latestQ": "-3.6%",
+        "fourQ": "0.9%",
+        "note": "Added to net trade"
       }
     ],
     "cpiBreakdown": [
@@ -1922,7 +1910,7 @@
         "category": "All-items CPI",
         "yoy": "3.1%",
         "mom": "+0.2%",
-        "threeMoAnn": "3.0%"
+        "threeMoAnn": "2.9%"
       },
       {
         "category": "BoC CPI-trim (Core)",
@@ -1932,70 +1920,70 @@
       },
       {
         "category": "BoC CPI-median (Core)",
-        "yoy": "1.9%",
-        "mom": "+0.1%",
-        "threeMoAnn": "1.8%"
-      },
-      {
-        "category": "CPI-XFET (Ex food & energy)",
-        "yoy": "1.8%",
+        "yoy": "2.0%",
         "mom": "+0.1%",
         "threeMoAnn": "1.9%"
       },
       {
+        "category": "CPI-XFET (Ex food & energy)",
+        "yoy": "1.8%",
+        "mom": "+0.4%",
+        "threeMoAnn": "1.9%"
+      },
+      {
         "category": "Shelter (Rent + Mortgage)",
-        "yoy": "4.2%",
+        "yoy": "1.4%",
         "mom": "+0.3%",
-        "threeMoAnn": "3.9%"
+        "threeMoAnn": "1.6%"
       },
       {
-        "category": "Food (Store & Restaurant)",
-        "yoy": "2.8%",
-        "mom": "+0.2%",
-        "threeMoAnn": "2.6%"
+        "category": "Food (Store +2.0%)",
+        "yoy": "2.4%",
+        "mom": "-0.1%",
+        "threeMoAnn": "2.2%"
       },
       {
-        "category": "Energy (Gasoline & Utilities)",
-        "yoy": "6.4%",
-        "mom": "+1.1%",
-        "threeMoAnn": "7.2%"
+        "category": "Energy (Gasoline +30.9%)",
+        "yoy": "21.8%",
+        "mom": "-1.4%",
+        "threeMoAnn": "18.4%"
       }
     ],
     "provinces": [
       {
         "region": "Ontario",
-        "unemployment": "6.9%",
-        "cpiYoy": "3.0%",
+        "unemployment": "7.2%",
+        "cpiYoy": "2.5%",
         "startsSaar": "74.2k",
-        "trend": "Cooling starts, steady services"
+        "trend": "Toronto starts trend -10%; rent (+1.1%) moderating CPI"
       },
       {
         "region": "Quebec",
-        "unemployment": "5.6%",
-        "cpiYoy": "2.9%",
+        "unemployment": "5.3%",
+        "cpiYoy": "3.4%",
         "startsSaar": "55.7k",
-        "trend": "Multi-unit rebound (+6% m/m)"
+        "trend": "Montr\u00e9al multi-unit trend +6%; +16k Nov jobs"
       },
       {
         "region": "British Columbia",
         "unemployment": "5.9%",
-        "cpiYoy": "3.2%",
+        "cpiYoy": "2.5%",
         "startsSaar": "35.4k",
-        "trend": "Resilient Vancouver multi-units"
+        "trend": "Vancouver trend +2%; +14k Nov jobs, slower rents"
       },
       {
         "region": "Alberta & Prairies",
         "unemployment": "6.3%",
-        "cpiYoy": "3.4%",
+        "cpiYoy": "3.5%",
         "startsSaar": "47.2k",
-        "trend": "Strong population & energy capex"
+        "trend": "AB 6.9% / SK 5.9% / MB 4.6% unemp; AB CPI 3.3%"
       },
       {
         "region": "Atlantic Canada",
-        "unemployment": "7.2%",
-        "cpiYoy": "2.8%",
+        "unemployment": "6.9%",
+        "cpiYoy": "5.3%",
         "startsSaar": "13.8k",
-        "trend": "Moderating after 2024\u201325 boom"
+        "trend": "Energy-driven CPI (NS 5.9%, PEI 5.2%); NB +3.1k jobs"
       }
     ],
     "g7Comparison": [
@@ -2007,7 +1995,7 @@
         "core": "1.8%",
         "unemp": "6.4%",
         "policy": "2.75%",
-        "tenYr": "3.72%"
+        "tenYr": "3.62%"
       },
       {
         "economy": "United States",
@@ -2089,7 +2077,7 @@
   },
   "releaseCalendar": [
     {
-      "date": "Dec 15, 2026",
+      "date": "Dec 14, 2026",
       "time": "8:30 AM ET",
       "agency": "StatCan",
       "release": "Consumer Price Index (Nov 2026)",
@@ -2137,16 +2125,16 @@
       "date": "Dec 9",
       "actual": "2.75%",
       "consensus": "2.75%",
-      "surprise": "In-line",
-      "tone": "neutral",
+      "surprise": "In-line (+25 bp)",
+      "tone": "warn",
       "section": "markets"
     },
     {
       "release": "Labour Force Survey (Jobs)",
       "date": "Dec 4",
-      "actual": "+31.4k",
-      "consensus": "+20.0k",
-      "surprise": "Beat (+11.4k)",
+      "actual": "+24.0k",
+      "consensus": "+15.0k",
+      "surprise": "Beat (+9.0k)",
       "tone": "pos",
       "section": "labour"
     },
@@ -2154,36 +2142,36 @@
       "release": "Unemployment Rate (SA)",
       "date": "Dec 4",
       "actual": "6.4%",
-      "consensus": "6.6%",
-      "surprise": "Beat (-0.2 pp)",
+      "consensus": "6.7%",
+      "surprise": "Beat (-0.3 pp)",
       "tone": "pos",
       "section": "labour"
     },
     {
       "release": "Canada Manufacturing PMI",
-      "date": "Dec 2",
-      "actual": "51.4",
-      "consensus": "50.7",
-      "surprise": "Beat (+0.7)",
+      "date": "Dec 1",
+      "actual": "50.1",
+      "consensus": "49.8",
+      "surprise": "Beat (+0.3)",
       "tone": "pos",
       "section": "gdp"
     },
     {
       "release": "Q3 Real GDP (q/q ann.)",
-      "date": "Nov 28",
+      "date": "Nov 30",
       "actual": "2.2%",
-      "consensus": "1.9%",
-      "surprise": "Beat (+0.3 pp)",
+      "consensus": "1.5%",
+      "surprise": "Beat (+0.7 pp)",
       "tone": "pos",
       "section": "gdp"
     },
     {
       "release": "Headline CPI (YoY)",
-      "date": "Nov 18",
+      "date": "Nov 16",
       "actual": "3.1%",
-      "consensus": "3.0%",
-      "surprise": "Hot (+0.1 pp)",
-      "tone": "warn",
+      "consensus": "3.2%",
+      "surprise": "Cool (-0.1 pp)",
+      "tone": "neutral",
       "section": "inflation"
     }
   ],
