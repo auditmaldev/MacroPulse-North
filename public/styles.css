@@ -1988,4 +1988,314 @@ body {
   border: 1px solid currentColor;
 }
 
+/* ---------- Canadian Macroeconomic Newsreel Tile ---------- */
+.newsreel-box {
+  margin-bottom: 12px;
+}
+
+.newsreel-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--surface-alt);
+  border-bottom: 2px solid var(--border);
+}
+
+.newsreel-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.newsreel-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: var(--display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 180ms var(--spring);
+}
+
+.newsreel-chip:hover {
+  color: var(--ink);
+  border-color: var(--crimson);
+  transform: translateY(-1px);
+}
+
+.newsreel-chip.active {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.newsreel-chip-ct {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  opacity: 0.8;
+}
+
+.newsreel-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.newsreel-rail {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.newsreel-rail::-webkit-scrollbar { display: none; }
+
+.newsreel-card {
+  position: relative;
+  flex: 0 0 360px;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 5px;
+  padding: 14px 16px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 200ms var(--spring), border-color 160ms ease, box-shadow 200ms var(--spring);
+}
+
+.newsreel-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--crimson);
+}
+
+.newsreel-card[data-tone="pos"]::before { background: var(--green); }
+.newsreel-card[data-tone="warn"]::before { background: var(--amber); }
+.newsreel-card[data-tone="neutral"]::before { background: var(--cobalt); }
+
+.newsreel-card:hover {
+  transform: translate(-1px, -2px);
+  border-color: var(--crimson);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.newsreel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.newsreel-meta {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.newsreel-meta strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.newsreel-headline {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.newsreel-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--ink-muted);
+  flex: 1;
+}
+
+.newsreel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 2px;
+}
+
+.newsreel-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.newsreel-ext-link:hover {
+  color: var(--crimson);
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .newsreel-card {
+    flex: 0 0 290px;
+  }
+}
+
+/* ---------- Expandable Tile Focus Modal ---------- */
+.btn-expand-tile {
+  white-space: nowrap;
+}
+
+.box-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tile-expand-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(6, 6, 10, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2.2vw, 28px);
+}
+.tile-expand-backdrop[hidden] { display: none; }
+
+.tile-expand-dialog {
+  width: min(1680px, 96vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 2px solid var(--crimson);
+  border-radius: 8px;
+  box-shadow: var(--shadow-crimson);
+  overflow: hidden;
+  animation: fadeSlideUp 220ms var(--spring);
+}
+
+.tile-expand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 18px;
+  background: var(--surface-alt);
+  border-bottom: 2px solid var(--border);
+}
+
+.tile-expand-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tile-expand-badge {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--crimson);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.tile-expand-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-expand-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tile-expand-hint {
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 640px) {
+  .tile-expand-hint { display: none; }
+}
+
+.tile-expand-stage {
+  padding: 18px;
+  overflow-y: auto;
+  flex: 1;
+  background: var(--bg);
+}
+
+.tile-is-expanded {
+  width: 100%;
+  margin: 0 !important;
+  box-shadow: var(--shadow-hard-sm) !important;
+}
+
+.tile-is-expanded .chart-svg {
+  max-height: 62vh;
+}
+
+.tile-is-expanded .canada-map-svg {
+  max-height: 66vh;
+}
+
+.tile-is-expanded .newsreel-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  overflow-x: visible;
+  gap: 14px;
+}
+
+.tile-is-expanded .newsreel-card {
+  flex: unset;
+}
+
+.tile-is-expanded .btn-expand-tile {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+}
+
 .hidden-section { display: none !important; }

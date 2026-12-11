@@ -1,4 +1,4 @@
-import { escapeHtml, sanitizeTone, sanitizeColor, downloadCsv, exportSvgToPng, showToast } from './utils.js';
+import { escapeHtml, sanitizeTone, sanitizeColor, sanitizeExternalUrl, downloadCsv, exportSvgToPng, showToast } from './utils.js';
 import { renderSparkline, renderTimeSeriesChart, renderYieldCurveChart } from './charts.js';
 import { initGridTrail } from './gridTrail.js';
 import { renderCanadaMap } from './canadaMap.js';
@@ -11,6 +11,9 @@ const state = {
   spotlightKey: 'cpi_multi',
   spotlightRange: 'MAX',
   mapMetric: 'cpiYoy',
+  newsreelFilter: 'All',
+  newsreelPaused: false,
+  expandedTile: null,
   cardRanges: {},
   spotlightSvg: null,
   compareA: { key: 'cpi_headline', yMin: '', yMax: '', yStep: '' },
@@ -106,6 +109,13 @@ const ICON_PATHS = {
   arrow: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  expand: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>',
+  collapse: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>',
+  external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+  play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+  pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+  prev: '<polyline points="15 18 9 12 15 6"/>',
+  next: '<polyline points="9 18 15 12 9 6"/>',
 };
 
 const SECTION_META = {
@@ -457,9 +467,111 @@ function renderProvincialRail() {
     },
     onOpenTable: () => navigateToSection('housing', 'table-provinces'),
   });
+  attachTileExpandButton(mapHost, mapHost.querySelector('.canada-map-toolbar'), 'Provincial Macro Map');
 }
 
-function attachAutoScroll(el, { speed = 28, mode = 'loop' } = {}) {
+/* ---------- Canadian Macroeconomic Newsreel Tile ---------- */
+function renderNewsreel() {
+  const host = document.getElementById('newsreel-box');
+  const items = Array.isArray(state.data?.newsreel) ? state.data.newsreel : [];
+  if (!host || !items.length) return;
+
+  const categories = ['All', 'BoC', 'GDP', 'Labour', 'Inflation', 'Housing'];
+  if (!categories.includes(state.newsreelFilter)) state.newsreelFilter = 'All';
+
+  const filtered = state.newsreelFilter === 'All'
+    ? items
+    : items.filter((it) => it.category === state.newsreelFilter);
+
+  const filterChips = categories
+    .map((cat) => {
+      const count = cat === 'All' ? items.length : items.filter((it) => it.category === cat).length;
+      return `<button class="newsreel-chip${cat === state.newsreelFilter ? ' active' : ''}" data-news-cat="${escapeHtml(cat)}" type="button">${escapeHtml(cat)} <span class="newsreel-chip-ct">${count}</span></button>`;
+    })
+    .join('');
+
+  const cardsHtml = filtered
+    .map((it) => {
+      const tone = sanitizeTone(it.tone);
+      const safeUrl = sanitizeExternalUrl(it.url);
+      const extLink = safeUrl
+        ? `<a class="newsreel-ext-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Official Release ${icon('external')}</a>`
+        : '';
+      return `
+        <article class="newsreel-card" data-tone="${tone}">
+          <div class="newsreel-head">
+            <span class="newsreel-meta"><strong>${escapeHtml(it.source)}</strong> · ${escapeHtml(it.date)}</span>
+            <span class="pill tone-${tone}">${escapeHtml(it.category)}</span>
+          </div>
+          <h3 class="newsreel-headline">${escapeHtml(it.headline)}</h3>
+          <p class="newsreel-summary">${escapeHtml(it.summary)}</p>
+          <div class="newsreel-actions">
+            <button class="brief-link" data-news-section="${escapeHtml(it.section)}" type="button">Inspect ${escapeHtml(it.section.charAt(0).toUpperCase() + it.section.slice(1))} ${icon('arrow')}</button>
+            ${extLink}
+          </div>
+        </article>`;
+    })
+    .join('');
+
+  host.innerHTML = `
+    <div class="newsreel-toolbar">
+      <div class="newsreel-filters" role="tablist" aria-label="Filter Canadian macro newsreel">
+        ${filterChips}
+      </div>
+      <div class="newsreel-controls">
+        <button class="btn btn-sm" id="btn-newsreel-toggle" type="button" aria-pressed="${state.newsreelPaused ? 'true' : 'false'}" title="Pause or resume auto-scroll">
+          ${state.newsreelPaused ? icon('play') : icon('pause')}
+          <span>${state.newsreelPaused ? 'Resume' : 'Pause'}</span>
+        </button>
+        <button class="btn btn-sm" id="newsreel-prev" type="button" aria-label="Scroll newsreel left">${icon('prev')}</button>
+        <button class="btn btn-sm" id="newsreel-next" type="button" aria-label="Scroll newsreel right">${icon('next')}</button>
+      </div>
+    </div>
+    <div class="newsreel-rail" id="newsreel-rail" tabindex="0" aria-label="Canadian macro headlines">${cardsHtml}</div>
+  `;
+
+  host.querySelectorAll('[data-news-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.newsreelFilter = btn.dataset.newsCat;
+      renderNewsreel();
+    });
+  });
+
+  host.querySelectorAll('[data-news-section]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navigateToSection(btn.dataset.newsSection);
+    });
+  });
+
+  const rail = host.querySelector('#newsreel-rail');
+  const railCtrl = attachAutoScroll(rail, {
+    speed: 24,
+    mode: 'pingpong',
+    isPaused: () => state.newsreelPaused || host.classList.contains('tile-is-expanded'),
+  });
+
+  host.querySelector('#btn-newsreel-toggle')?.addEventListener('click', () => {
+    state.newsreelPaused = !state.newsreelPaused;
+    const toggleBtn = host.querySelector('#btn-newsreel-toggle');
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-pressed', String(state.newsreelPaused));
+      toggleBtn.innerHTML = `${state.newsreelPaused ? icon('play') : icon('pause')}<span>${state.newsreelPaused ? 'Resume' : 'Pause'}</span>`;
+    }
+  });
+
+  host.querySelector('#newsreel-prev')?.addEventListener('click', () => {
+    railCtrl?.pauseFor(2600);
+    rail?.scrollBy({ left: -360, behavior: 'smooth' });
+  });
+  host.querySelector('#newsreel-next')?.addEventListener('click', () => {
+    railCtrl?.pauseFor(2600);
+    rail?.scrollBy({ left: 360, behavior: 'smooth' });
+  });
+
+  attachTileExpandButton(host, host.querySelector('.newsreel-controls'), 'Canadian Macro Newsreel');
+}
+
+function attachAutoScroll(el, { speed = 28, mode = 'loop', isPaused = null } = {}) {
   if (!el || el.dataset.autoScrollBound === 'true') return null;
   el.dataset.autoScrollBound = 'true';
 
@@ -488,6 +600,7 @@ function attachAutoScroll(el, { speed = 28, mode = 'loop' } = {}) {
   el.addEventListener('wheel', () => pauseFor(2400), { passive: true });
 
   const step = (ts) => {
+    if (!el.isConnected) return;
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
@@ -498,6 +611,7 @@ function attachAutoScroll(el, { speed = 28, mode = 'loop' } = {}) {
       !hovered &&
       !focused &&
       !pointerDown &&
+      !(isPaused && isPaused()) &&
       ts >= pauseUntil &&
       el.offsetParent !== null;
 
@@ -825,6 +939,8 @@ function renderSingleChartCard(containerId, seriesKey, options = {}) {
     );
     showToast(`Downloaded ${series.name} CSV.`);
   });
+
+  attachTileExpandButton(card, card.querySelector('.panel-tools'), series.name);
 }
 
 function renderInflationMultiCard() {
@@ -885,6 +1001,8 @@ function renderInflationMultiCard() {
     downloadCsv('macropulse-north-inflation-core.csv', ['Date', 'Headline CPI', 'CPI-trim', 'CPI-median'], rows);
     showToast('Downloaded Inflation CSV.');
   });
+
+  attachTileExpandButton(card, card.querySelector('.panel-tools'), 'Headline CPI vs. Bank of Canada Core');
 }
 
 function renderYieldCurveCard() {
@@ -932,6 +1050,8 @@ function renderYieldCurveCard() {
     );
     showToast('Downloaded GoC Yield Curve CSV.');
   });
+
+  attachTileExpandButton(card, card.querySelector('.panel-tools'), 'Government of Canada Yield Curve');
 }
 
 function renderTable(containerId, headers, rows, highlightFn = null) {
@@ -1136,6 +1256,8 @@ function renderComparePane(paneId, slot) {
     );
     showToast(`Downloaded ${paneLabel} CSV.`);
   });
+
+  attachTileExpandButton(pane, pane.querySelector('.panel-tools'), `${paneLabel}: ${series.name}`);
 }
 
 /* ---------- Taylor Rule Simulator ---------- */
@@ -1286,8 +1408,142 @@ function initMortgageStress() {
   setType('fixed');
 }
 
+/* ---------- Live Tile Expand / Focus Modal ---------- */
+function updateExpandButtonAppearance(btn, isExpanded) {
+  if (!btn) return;
+  btn.innerHTML = `${isExpanded ? icon('collapse') : icon('expand')}<span>${isExpanded ? 'Collapse' : 'Expand'}</span>`;
+  btn.setAttribute('aria-expanded', String(isExpanded));
+  btn.title = isExpanded ? 'Collapse tile (Esc)' : 'Expand tile to focus view';
+}
+
+function getTileLabel(tileEl, fallback = 'Dashboard Tile') {
+  const titleEl = tileEl.querySelector('.spot-title, .panel-title, .box-bar-title, .inspector-title');
+  const txt = titleEl?.textContent?.trim();
+  return txt || fallback;
+}
+
+function collapseExpandedTile() {
+  const current = state.expandedTile;
+  if (!current) return;
+  const { tileEl, placeholder, triggerBtn } = current;
+  const modal = document.getElementById('tile-expand-modal');
+  if (placeholder?.parentNode) {
+    placeholder.parentNode.insertBefore(tileEl, placeholder);
+    placeholder.remove();
+  }
+  tileEl.classList.remove('tile-is-expanded');
+  const activeBtn = tileEl.querySelector('[data-tile-expand="true"]') || triggerBtn;
+  updateExpandButtonAppearance(activeBtn, false);
+  if (modal) modal.hidden = true;
+  document.body.style.overflow = '';
+  state.expandedTile = null;
+  activeBtn?.focus?.();
+}
+
+function expandTile(tileEl, triggerBtn, explicitTitle = '') {
+  if (!tileEl) return;
+  if (state.expandedTile?.tileEl === tileEl) {
+    collapseExpandedTile();
+    return;
+  }
+  if (state.expandedTile) collapseExpandedTile();
+
+  const modal = document.getElementById('tile-expand-modal');
+  const stage = document.getElementById('tile-expand-stage');
+  const titleEl = document.getElementById('tile-expand-title');
+  if (!modal || !stage || !tileEl.parentNode) return;
+
+  closeAllDropdowns();
+  const placeholder = document.createComment('tile-expand-placeholder');
+  tileEl.parentNode.insertBefore(placeholder, tileEl);
+  stage.innerHTML = '';
+  stage.appendChild(tileEl);
+  tileEl.classList.add('tile-is-expanded');
+  state.expandedTile = { tileEl, placeholder, triggerBtn };
+
+  if (titleEl) titleEl.textContent = explicitTitle || getTileLabel(tileEl);
+  updateExpandButtonAppearance(triggerBtn, true);
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.getElementById('btn-collapse-tile')?.focus?.();
+}
+
+function attachTileExpandButton(tileEl, slotEl, label = '') {
+  if (!tileEl || !slotEl) return;
+  const isExpanded = state.expandedTile?.tileEl === tileEl;
+  let btn = slotEl.querySelector(':scope > [data-tile-expand="true"]');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-expand-tile';
+    btn.dataset.tileExpand = 'true';
+    btn.addEventListener('click', () => {
+      const dynamicTitle = tileEl.classList.contains('spotlight-box')
+        ? document.getElementById('spot-title')?.textContent?.trim() || 'Spotlight Chart'
+        : label || getTileLabel(tileEl);
+      expandTile(tileEl, btn, dynamicTitle);
+    });
+    slotEl.appendChild(btn);
+  }
+  updateExpandButtonAppearance(btn, isExpanded);
+}
+
+function attachAllTileExpanders() {
+  const spotBox = document.querySelector('.spotlight-box');
+  if (spotBox) {
+    attachTileExpandButton(spotBox, spotBox.querySelector('.panel-tools'), 'Spotlight Chart');
+  }
+
+  const ledgerBox = document.querySelector('.ledger-box');
+  if (ledgerBox) {
+    const firstBar = ledgerBox.querySelector('.box-bar');
+    if (firstBar) {
+      let rightWrap = firstBar.querySelector('.box-bar-right');
+      if (!rightWrap) {
+        rightWrap = document.createElement('span');
+        rightWrap.className = 'box-bar-right';
+        const statusSpan = firstBar.querySelector('#sync-status-label');
+        if (statusSpan) rightWrap.appendChild(statusSpan);
+        firstBar.appendChild(rightWrap);
+      }
+      attachTileExpandButton(ledgerBox, rightWrap, 'Macro Pulse & Watchlist');
+    }
+  }
+
+  document.querySelectorAll('#detailed-sections .panel-card').forEach((card) => {
+    const head = card.querySelector(':scope > .panel-head');
+    if (!head) return;
+    let tools = head.querySelector(':scope > .panel-tools');
+    if (!tools) {
+      tools = document.createElement('div');
+      tools.className = 'panel-tools';
+      const looseBtns = Array.from(head.children).filter((el) => el.tagName === 'BUTTON');
+      looseBtns.forEach((b) => tools.appendChild(b));
+      head.appendChild(tools);
+    }
+    attachTileExpandButton(card, tools, getTileLabel(card));
+  });
+}
+
+function initTileExpanders() {
+  const modal = document.getElementById('tile-expand-modal');
+  document.getElementById('btn-collapse-tile')?.addEventListener('click', collapseExpandedTile);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) collapseExpandedTile();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.expandedTile) {
+      const cmdModal = document.getElementById('cmd-modal');
+      if (!cmdModal || cmdModal.hidden) {
+        collapseExpandedTile();
+      }
+    }
+  });
+}
+
 /* ---------- Navigation + Context Banner ---------- */
 function navigateToSection(section, focusId = null) {
+  if (state.expandedTile) collapseExpandedTile();
   state.activeSection = section;
 
   document.querySelectorAll('.nav-bar > .nav-tab').forEach((btn) => {
@@ -1353,6 +1609,14 @@ function buildSearchIndex() {
       subtitle: `${r.date} · ${r.agency} (${r.impact} impact)`,
       category: 'CALENDAR',
       action: () => navigateToSection('tools', 'table-calendar'),
+    });
+  }
+  for (const n of state.data.newsreel || []) {
+    items.push({
+      title: n.headline,
+      subtitle: `${n.date} · ${n.source} (${n.category})`,
+      category: 'NEWSREEL',
+      action: () => navigateToSection('all', 'newsreel-box'),
     });
   }
   items.push(
@@ -1586,6 +1850,7 @@ function renderAll() {
   updateDropdownStats();
   renderPulseAndLedger();
   renderSpotlight(state.spotlightKey);
+  renderNewsreel();
   renderProvincialRail();
   renderWeekInReview();
   renderKPIs();
@@ -1608,12 +1873,14 @@ function renderAll() {
   renderTables();
   renderComparePane('compare-pane-a', 'compareA');
   renderComparePane('compare-pane-b', 'compareB');
+  attachAllTileExpanders();
   initScrollReveal();
 }
 
 async function boot() {
   initTheme();
   initHeaderDropdowns();
+  initTileExpanders();
   initGridTrail('bg-grid-trail');
 
   try {

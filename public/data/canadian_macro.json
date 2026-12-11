@@ -2212,5 +2212,106 @@
       "note": "Steady services",
       "highlight": false
     }
+  ],
+  "newsreel": [
+    {
+      "id": "nr-boc-dec9",
+      "date": "Dec 9, 2026",
+      "source": "Bank of Canada",
+      "category": "BoC",
+      "tone": "warn",
+      "section": "markets",
+      "headline": "Bank of Canada raises policy rate 25 bp to 2.75% in second straight hike",
+      "summary": "Overnight target raised to 2.75% (Bank Rate 3.00%, deposit rate 2.70%) citing less economic slack than assessed; flags Q4 export drag from new US tariffs.",
+      "url": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
+    },
+    {
+      "id": "nr-statcan-iip-q3",
+      "date": "Dec 10, 2026",
+      "source": "Statistics Canada",
+      "category": "GDP",
+      "tone": "neutral",
+      "section": "gdp",
+      "headline": "Canada's net foreign asset position eases $41.5B to $2,068.6B in Q3",
+      "summary": "Statistics Canada reports Canada's net international investment position moderated slightly in Q3 following a record increase in Q2 2026.",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261210/dq261210a-eng.htm"
+    },
+    {
+      "id": "nr-statcan-lfs-nov",
+      "date": "Dec 4, 2026",
+      "source": "Statistics Canada",
+      "category": "Labour",
+      "tone": "pos",
+      "section": "labour",
+      "headline": "Unemployment rate falls 0.3 pp to 6.4% as economy adds 24,000 jobs",
+      "summary": "Full-time employment rose +47k (construction +17k, finance/real estate +24k); average hourly wages rose 2.4% YoY to $37.88.",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204a-eng.htm"
+    },
+    {
+      "id": "nr-sp-pmi-nov",
+      "date": "Dec 1, 2026",
+      "source": "S&P Global",
+      "category": "GDP",
+      "tone": "neutral",
+      "section": "gdp",
+      "headline": "Canada Manufacturing PMI edges back into expansion at 50.1",
+      "summary": "Index recovered from October's 10-month low of 49.6 as hiring resumed and confidence hit a 2-year high, despite tariff and delivery headwinds.",
+      "url": "https://www.pmi.spglobal.com/Public/Home/PressRelease/9d8ff42372f546d6a61c6546562feac6"
+    },
+    {
+      "id": "nr-statcan-gdp-q3",
+      "date": "Nov 30, 2026",
+      "source": "Statistics Canada",
+      "category": "GDP",
+      "tone": "pos",
+      "section": "gdp",
+      "headline": "Q3 real GDP grows 2.2% annualized; Q2 revised up to 4.1%",
+      "summary": "Final domestic demand climbed 3.1% annualized on household spending (+2.1%) and business investment (+3.6%), offsetting weaker exports (-2.5%).",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261130/dq261130a-eng.htm"
+    },
+    {
+      "id": "nr-statcan-seph-sep",
+      "date": "Nov 26, 2026",
+      "source": "Statistics Canada",
+      "category": "Labour",
+      "tone": "neutral",
+      "section": "labour",
+      "headline": "Job vacancy rate ticks up to 2.9% (528,100 unfilled positions)",
+      "summary": "First monthly vacancy increase since December 2025 (+17.3k m/m, +7.3% YoY); average weekly earnings rose 3.3% YoY to $1,357.92.",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261126/dq261126a-eng.htm"
+    },
+    {
+      "id": "nr-statcan-retail-sep",
+      "date": "Nov 20, 2026",
+      "source": "Statistics Canada",
+      "category": "GDP",
+      "tone": "neutral",
+      "section": "gdp",
+      "headline": "Retail sales climb 0.8% to $75.3B in September; Oct flash points to -1.5%",
+      "summary": "Gains led by gasoline stations (+6.9%); core retail edged up 0.1% and volume rose 0.1%, with October official data due Dec 18.",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261120/dq261120a-eng.htm"
+    },
+    {
+      "id": "nr-cmhc-starts-oct",
+      "date": "Nov 17, 2026",
+      "source": "CMHC",
+      "category": "Housing",
+      "tone": "neutral",
+      "section": "housing",
+      "headline": "Housing starts ease 2% to 244,558 SAAR; Montréal +6% trend vs. Toronto -10%",
+      "summary": "Six-month national trend edged down 1.7% to 246,231 units as Vancouver (+2%) and Montréal (+6%) offset Ontario softness.",
+      "url": "https://www.cmhc-schl.gc.ca/media-newsroom/news-releases/2026/housing-starts-construction-data-october-2026"
+    },
+    {
+      "id": "nr-statcan-cpi-oct",
+      "date": "Nov 16, 2026",
+      "source": "Statistics Canada",
+      "category": "Inflation",
+      "tone": "warn",
+      "section": "inflation",
+      "headline": "Headline CPI holds at 3.1% YoY on gasoline (+30.9%); BoC core stays at 1.8–2.0%",
+      "summary": "Shelter cooled to 1.4% YoY and grocery inflation held at 2.0%, keeping CPI-trim (1.8%) and CPI-median (2.0%) near target ahead of Dec 14 Nov CPI.",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261116/dq261116a-eng.htm"
+    }
   ]
 }

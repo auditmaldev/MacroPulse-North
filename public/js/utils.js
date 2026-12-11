@@ -30,6 +30,16 @@ export function sanitizeFilename(name, fallback = 'macropulse-export') {
   return cleaned || fallback;
 }
 
+export function sanitizeExternalUrl(url) {
+  try {
+    const parsed = new URL(String(url ?? '').trim());
+    if (parsed.protocol === 'https:') return parsed.href;
+  } catch (_) {
+    // Reject invalid or non-HTTPS URLs
+  }
+  return null;
+}
+
 export function downloadCsv(filename, headers, rows) {
   const escapeCell = (val) => {
     let s = String(val ?? '');
