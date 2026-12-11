@@ -1,25 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MacroPulse North Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="MacroPulse North Logo">
   <defs>
     <linearGradient id="mpn-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#e11d48"/>
-      <stop offset="48%" stop-color="#991b1b"/>
-      <stop offset="100%" stop-color="#050507"/>
+      <stop offset="0%" stop-color="#141419"/>
+      <stop offset="100%" stop-color="#070709"/>
     </linearGradient>
     <linearGradient id="mpn-pulse" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="55%" stop-color="#fde047"/>
-      <stop offset="100%" stop-color="#22c55e"/>
-    </linearGradient>
-    <linearGradient id="mpn-glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#dc2626"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#mpn-bg)"/>
-  <rect x="2" y="2" width="60" height="28" rx="14" fill="url(#mpn-glass)"/>
-  <!-- Stylized Maple Leaf -->
-  <path d="M32 10 L35.2 19.2 L41.5 16.8 L39.2 24.4 L47.6 22.8 L44.4 28.8 L50 31.2 L41.5 37.8 L43 42.2 L34.2 40.6 L34.2 50 L29.8 50 L29.8 40.6 L21 42.2 L22.5 37.8 L14 31.2 L19.6 28.8 L16.4 22.8 L24.8 24.4 L22.5 16.8 L28.8 19.2 Z" fill="#ffffff" fill-opacity="0.95"/>
-  <!-- Rising MacroPulse line -->
-  <path d="M10 47 L21 47 L26.5 37.5 L32.5 49 L39 32.5 L45 40.5 L54 29.5" fill="none" stroke="url(#mpn-pulse)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="54" cy="29.5" r="3.2" fill="#22c55e"/>
+
+  <!-- Brutalist rounded-square obsidian frame with crimson border -->
+  <rect x="3" y="3" width="58" height="58" rx="13" fill="url(#mpn-bg)" stroke="#dc2626" stroke-width="3"/>
+
+  <!-- Subtle architectural north-axis crosshairs -->
+  <line x1="32" y1="9" x2="32" y2="55" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.2"/>
+  <line x1="9" y1="36" x2="55" y2="36" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.2"/>
+
+  <!-- Stylized Geometric North Chevron / Maple Peak -->
+  <path d="M 32 11 L 43 27 L 37.5 27 L 32 19 L 26.5 27 L 21 27 Z" fill="#ffffff"/>
+
+  <!-- Razor-sharp Macro Pulse Waveform -->
+  <path
+    d="M 10 38 L 19 38 L 24 27 L 30 49 L 37 21 L 43 38 L 54 38"
+    fill="none"
+    stroke="url(#mpn-pulse)"
+    stroke-width="3.8"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Live Crimson Beacon Node -->
+  <circle cx="53" cy="38" r="3.4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4"/>
 </svg>

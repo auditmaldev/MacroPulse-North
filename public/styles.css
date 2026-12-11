@@ -104,15 +104,50 @@ body {
   margin: 0;
   font-family: var(--sans);
   background-color: var(--bg);
-  /* Subtle architectural dot-matrix + soft ambient gradient (no grid lines) */
+  /* Sleek linear architectural contour & ambient crimson-charcoal wash (no grid or dots) */
   background-image:
-    radial-gradient(var(--dot-color) 1.25px, transparent 1.25px),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0px,
+      transparent 38px,
+      rgba(128, 128, 140, 0.032) 38px,
+      rgba(128, 128, 140, 0.032) 39px
+    ),
     var(--bg-ambient);
-  background-size: 24px 24px, 100% 100%;
-  background-attachment: scroll, fixed;
+  background-attachment: fixed;
   color: var(--ink);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Linear MacroPulse North Logo Watermark in the Background */
+.bg-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0.085;
+}
+
+:root[data-theme="dark"] .bg-watermark {
+  opacity: 0.11;
+}
+
+.bg-watermark svg {
+  width: min(1450px, 118vw);
+  height: auto;
+  color: var(--ink);
+}
+
+.bg-watermark .wm-pulse {
+  stroke: var(--crimson);
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  animation: drawLine 2.4s var(--spring) forwards;
 }
 
 #bg-grid-trail {
@@ -266,14 +301,14 @@ body {
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   border: 2px solid var(--border);
   box-shadow: var(--shadow-hard-sm);
   transition: transform 220ms var(--spring);
 }
-.brand:hover .brand-mark { transform: rotate(-4deg) scale(1.05); }
+.brand:hover .brand-mark { transform: rotate(-4deg) scale(1.06); }
 
 .brand-title {
   font-size: 1.05rem;

@@ -11,6 +11,18 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
+  <!-- Linear Architectural Brand Watermark Background -->
+  <div class="bg-watermark" aria-hidden="true">
+    <svg viewBox="0 0 1400 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="285" x2="1400" y2="285" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"/>
+      <line x1="700" y1="20" x2="700" y2="500" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="6 8"/>
+      <rect x="575" y="135" width="250" height="250" rx="34" stroke="currentColor" stroke-opacity="0.38" stroke-width="1.5"/>
+      <path d="M 700 72 L 778 192 L 740 192 L 700 132 L 660 192 L 622 192 Z" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.6"/>
+      <path class="wm-pulse" d="M 0 285 L 490 285 L 555 285 L 605 198 L 665 390 L 735 128 L 795 285 L 910 285 L 1400 285" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+      <circle cx="735" cy="128" r="6" stroke="#dc2626" stroke-width="2"/>
+      <circle cx="910" cy="285" r="5" fill="#dc2626"/>
+    </svg>
+  </div>
   <canvas id="bg-grid-trail" aria-hidden="true"></canvas>
 
   <div class="app-shell">
@@ -31,7 +43,7 @@
     <header class="topbar" role="banner">
       <div class="topbar-inner">
         <a class="brand" href="#desk" id="brand-home">
-          <img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />
+          <img class="brand-mark" src="favicon.svg" alt="MacroPulse North emblem" width="38" height="38" />
           <span>
             <span class="brand-title">MacroPulse <span class="brand-accent">North</span></span>
             <span class="brand-sub" id="topbar-asof">CANADA MACRO · DEC 10, 2026</span>
@@ -588,7 +600,10 @@
       </div>
 
       <footer class="footer" role="contentinfo">
-        <span>MacroPulse North · Statistics Canada WDS · Bank of Canada Valet · CMHC</span>
+        <span style="display:inline-flex;align-items:center;gap:9px;">
+          <img src="favicon.svg" alt="" width="22" height="22" style="border-radius:5px;border:1.5px solid var(--border);" />
+          <strong>MacroPulse North</strong> · Statistics Canada WDS · Bank of Canada Valet · CMHC
+        </span>
         <span>Press <span class="kbd">⌘K</span> or <span class="kbd">/</span> to search</span>
       </footer>
     </main>
@@ -598,7 +613,7 @@
   <div class="modal-backdrop" id="cmd-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cmd-label">
     <div class="modal-card">
       <div class="cmd-input-wrap">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <img src="favicon.svg" alt="" width="22" height="22" style="border-radius:5px;flex-shrink:0;" />
         <input
           class="cmd-input"
           id="cmd-input"
