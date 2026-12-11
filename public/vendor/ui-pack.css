@@ -4,11 +4,11 @@
  */
 
 :root {
-  --radius-tab: 9px;
-  --radius-btn: 9px;
-  --radius-chip: 8px;
-  --radius-box: 14px;
-  --radius-modal: 16px;
+  --radius-tab: 5px;
+  --radius-btn: 5px;
+  --radius-chip: 5px;
+  --radius-box: 12px;
+  --radius-modal: 14px;
 
   --border: #d4d4d8;
   --border-subtle: #e4e4e7;
@@ -56,11 +56,11 @@
 }
 
 .brand-mark {
-  border-radius: 10px;
+  border-radius: 8px;
   border-width: 1.5px;
 }
 
-/* Softly Curved Tabs, Chips & Segmented Controls (No Pills) */
+/* Crisp Rectangular Tabs, Chips & Controls (Subtle 4px-5px Corner Soften) */
 .nav-tab {
   border-radius: var(--radius-tab);
   padding: 0 13px;
@@ -68,19 +68,19 @@
 
 .spot-tab {
   border-radius: var(--radius-tab);
-  padding: 6px 13px;
+  padding: 5px 12px;
 }
 
 .theme-toggle,
 .range-group {
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 3px;
   border-width: 1.5px;
 }
 
 .theme-opt,
 .range-btn {
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 4px 8px;
 }
 
@@ -91,18 +91,18 @@
 
 .pill,
 .freshness-pill {
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .newsreel-chip {
-  padding: 0 11px;
+  padding: 0 10px;
 }
 
 .pill {
-  padding: 2px 8px;
+  padding: 2px 7px;
 }
 
-/* Curved Tactile Buttons, Inputs & Dropdowns */
+/* Crisp Tactile Buttons, Inputs & Dropdowns */
 .btn,
 .search-trigger {
   border-radius: var(--radius-btn);
@@ -110,7 +110,7 @@
 }
 
 .btn-sm {
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .btn:hover,
@@ -122,7 +122,7 @@
 .select-input,
 .scale-input,
 .embed-code-box {
-  border-radius: 8px;
+  border-radius: 5px;
   border-width: 1.5px;
 }
 
