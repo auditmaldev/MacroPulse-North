@@ -141,6 +141,67 @@ function sliceSeriesByRange(series, range) {
   return { ...series, points: filtered };
 }
 
+export const BOC_PIVOTS = [
+  { date: '2020-03', label: 'BoC 0.25%' },
+  { date: '2022-03', label: 'Lift-off' },
+  { date: '2023-07', label: '5.00% Peak' },
+  { date: '2024-06', label: '1st Cut' },
+  { date: '2026-12', label: '2.75% Hike' },
+];
+
+function appendPivotMarkers(svg, dates, xOf, pad, plotH) {
+  if (!Array.isArray(dates) || dates.length < 2) return;
+  const dateMonths = dates.map((d) => parseDateMonths(d));
+  let lastLabelX = -999;
+
+  for (const pivot of BOC_PIVOTS) {
+    const targetM = parseDateMonths(pivot.date);
+    if (targetM === null) continue;
+    let bestIdx = -1;
+    let bestDiff = Infinity;
+    for (let i = 0; i < dateMonths.length; i++) {
+      const m = dateMonths[i];
+      if (m === null) continue;
+      const diff = Math.abs(m - targetM);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx === -1 || bestDiff > 2) continue;
+
+    const px = xOf(bestIdx);
+    svg.append(
+      el('line', {
+        x1: px.toFixed(1),
+        x2: px.toFixed(1),
+        y1: pad.top,
+        y2: pad.top + plotH,
+        stroke: 'var(--crimson)',
+        'stroke-width': '1.1',
+        'stroke-dasharray': '2 3',
+        opacity: '0.52',
+      })
+    );
+
+    if (px - lastLabelX >= 56) {
+      svg.append(
+        el(
+          'text',
+          {
+            x: px.toFixed(1),
+            y: (pad.top - 5).toFixed(1),
+            'text-anchor': px > 580 ? 'end' : px < 90 ? 'start' : 'middle',
+            class: 'chart-pivot-label',
+          },
+          pivot.label
+        )
+      );
+      lastLabelX = px;
+    }
+  }
+}
+
 export function renderTimeSeriesChart(container, config) {
   container.innerHTML = '';
   const {
@@ -150,6 +211,7 @@ export function renderTimeSeriesChart(container, config) {
     targetLine = null,
     targetBand = null,
     recessionBands = [{ start: '2020-02', end: '2020-05', label: '2020 Shock' }],
+    showPivots = false,
     range = 'MAX',
     scale = {},
     height = 260,
@@ -333,6 +395,11 @@ export function renderTimeSeriesChart(container, config) {
         targetLine.label || `Target ${targetLine.value}%`
       )
     );
+  }
+
+  // Optional Bank of Canada policy pivot markers
+  if (showPivots) {
+    appendPivotMarkers(svg, dates, xOf, pad, plotH);
   }
 
   // X-axis labels
@@ -588,4 +655,328 @@ export function renderYieldCurveChart(container, yc) {
     height: 260,
     ariaLabel: 'Government of Canada Benchmark Yield Curve',
   });
+}
+
+function pearsonCorrelation(xs, ys) {
+  const n = Math.min(xs.length, ys.length);
+  if (n < 3) return null;
+  let sx = 0;
+  let sy = 0;
+  for (let i = 0; i < n; i++) {
+    sx += xs[i];
+    sy += ys[i];
+  }
+  const mx = sx / n;
+  const my = sy / n;
+  let num = 0;
+  let dx = 0;
+  let dy = 0;
+  for (let i = 0; i < n; i++) {
+    const a = xs[i] - mx;
+    const b = ys[i] - my;
+    num += a * b;
+    dx += a * a;
+    dy += b * b;
+  }
+  const denom = Math.sqrt(dx * dy);
+  return denom > 0 ? num / denom : null;
+}
+
+export function renderDualAxisChart(container, config) {
+  container.innerHTML = '';
+  const {
+    seriesA,
+    seriesB,
+    range = 'MAX',
+    showPivots = false,
+    height = 285,
+    ariaLabel = 'Dual-axis Canadian macroeconomic comparison',
+  } = config;
+
+  if (!seriesA?.points?.length || !seriesB?.points?.length) {
+    container.textContent = 'Select two series with valid observations.';
+    return { svg: null, stats: { r: null, n: 0, spanLabel: '—', spreadText: '—' } };
+  }
+
+  const sA = sliceSeriesByRange(seriesA, range);
+  const sB = sliceSeriesByRange(seriesB, range);
+  const colorA = '#ef4444';
+  const colorB = '#38bdf8';
+
+  const mapA = new Map(sA.points.map((p) => [dateKey(p.date, true), p.value]));
+  const mapB = new Map(sB.points.map((p) => [dateKey(p.date, true), p.value]));
+  const dates = Array.from(new Set([...mapA.keys(), ...mapB.keys()])).sort((a, b) => a.localeCompare(b));
+
+  if (dates.length < 2) {
+    container.textContent = 'Not enough observations to compare.';
+    return { svg: null, stats: { r: null, n: 0, spanLabel: '—', spreadText: '—' } };
+  }
+
+  const sharedXs = [];
+  const sharedYs = [];
+  let lastSharedA = null;
+  let lastSharedB = null;
+  for (const d of dates) {
+    if (mapA.has(d) && mapB.has(d)) {
+      const va = mapA.get(d);
+      const vb = mapB.get(d);
+      sharedXs.push(va);
+      sharedYs.push(vb);
+      lastSharedA = va;
+      lastSharedB = vb;
+    }
+  }
+
+  const r = pearsonCorrelation(sharedXs, sharedYs);
+  const spanLabel = `${dates[0]} → ${dates[dates.length - 1]}`;
+  let spreadText = '—';
+  if (lastSharedA !== null && lastSharedB !== null) {
+    if (seriesA.unit === '%' && seriesB.unit === '%') {
+      const diff = lastSharedA - lastSharedB;
+      spreadText = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} pp`;
+    } else {
+      spreadText = `${lastSharedA} ${seriesA.unit} vs ${lastSharedB} ${seriesB.unit}`;
+    }
+  }
+
+  const W = 680;
+  const H = height;
+  const pad = { top: 24, right: 56, bottom: 36, left: 56 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const bA = niceBounds(Array.from(mapA.values()));
+  const bB = niceBounds(Array.from(mapB.values()));
+  const spanA = bA.yMax - bA.yMin || 1;
+  const spanB = bB.yMax - bB.yMin || 1;
+
+  const xOf = (idx) => pad.left + (idx / (dates.length - 1)) * plotW;
+  const yOfA = (v) => pad.top + plotH - ((v - bA.yMin) / spanA) * plotH;
+  const yOfB = (v) => pad.top + plotH - ((v - bB.yMin) / spanB) * plotH;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'chart-svg-wrap';
+
+  const svg = el('svg', {
+    viewBox: `0 0 ${W} ${H}`,
+    class: 'chart-svg',
+    role: 'img',
+    'aria-label': ariaLabel,
+  });
+
+  const defs = el('defs');
+  svg.append(defs);
+
+  // Horizontal grid + Left Y-axis (Series A)
+  for (const t of bA.ticks) {
+    const y = yOfA(t);
+    svg.append(
+      el('line', {
+        x1: pad.left,
+        x2: W - pad.right,
+        y1: y.toFixed(1),
+        y2: y.toFixed(1),
+        stroke: 'var(--chart-grid)',
+        'stroke-width': t === 0 ? '1.2' : '1',
+        'stroke-dasharray': t === 0 ? null : '3 3',
+        'data-export-grid': '1',
+      })
+    );
+    const lbl = Math.abs(t) >= 100 ? String(Math.round(t)) : Number(t.toFixed(2)).toString();
+    svg.append(
+      el(
+        'text',
+        {
+          x: pad.left - 9,
+          y: (y + 4).toFixed(1),
+          'text-anchor': 'end',
+          class: 'chart-axis-text',
+          style: `fill:${colorA};`,
+        },
+        lbl
+      )
+    );
+  }
+
+  // Right Y-axis (Series B)
+  for (const t of bB.ticks) {
+    const y = yOfB(t);
+    const lbl = Math.abs(t) >= 100 ? String(Math.round(t)) : Number(t.toFixed(2)).toString();
+    svg.append(
+      el(
+        'text',
+        {
+          x: W - pad.right + 9,
+          y: (y + 4).toFixed(1),
+          'text-anchor': 'start',
+          class: 'chart-axis-text',
+          style: `fill:${colorB};`,
+        },
+        lbl
+      )
+    );
+  }
+
+  if (showPivots) {
+    appendPivotMarkers(svg, dates, xOf, pad, plotH);
+  }
+
+  // X-axis labels
+  const maxXLabels = Math.min(6, dates.length);
+  const stepX = Math.max(1, Math.floor((dates.length - 1) / Math.max(1, maxXLabels - 1)));
+  for (let i = 0; i < dates.length; i += stepX) {
+    svg.append(
+      el(
+        'text',
+        {
+          x: xOf(i).toFixed(1),
+          y: H - 10,
+          'text-anchor': i === 0 ? 'start' : i >= dates.length - stepX ? 'end' : 'middle',
+          class: 'chart-axis-text',
+        },
+        dates[i]
+      )
+    );
+  }
+
+  const ptsA = [];
+  const ptsB = [];
+  dates.forEach((d, idx) => {
+    if (mapA.has(d)) ptsA.push([xOf(idx), yOfA(mapA.get(d))]);
+    if (mapB.has(d)) ptsB.push([xOf(idx), yOfB(mapB.get(d))]);
+  });
+
+  const drawCurve = (pts, color, withArea) => {
+    if (pts.length < 2) return;
+    const dStr = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    if (withArea) {
+      const gId = `dual-area-${++uidCounter}`;
+      const grad = el('linearGradient', { id: gId, x1: '0', y1: '0', x2: '0', y2: '1' });
+      grad.append(
+        el('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.13' }),
+        el('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.0' })
+      );
+      defs.append(grad);
+      const baseY = (pad.top + plotH).toFixed(1);
+      svg.append(
+        el('path', {
+          d: `${dStr} L ${pts[pts.length - 1][0].toFixed(1)} ${baseY} L ${pts[0][0].toFixed(1)} ${baseY} Z`,
+          fill: `url(#${gId})`,
+          class: 'chart-area-anim',
+        })
+      );
+    }
+    svg.append(
+      el('path', {
+        d: dStr,
+        fill: 'none',
+        stroke: color,
+        'stroke-width': '2.5',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        class: 'chart-line-anim',
+      })
+    );
+    const last = pts[pts.length - 1];
+    svg.append(
+      el('circle', {
+        cx: last[0].toFixed(1),
+        cy: last[1].toFixed(1),
+        r: '4.2',
+        fill: color,
+        stroke: 'var(--surface)',
+        'stroke-width': '1.6',
+      })
+    );
+  };
+
+  drawCurve(ptsA, colorA, true);
+  drawCurve(ptsB, colorB, false);
+
+  const hoverLine = el('line', {
+    x1: 0,
+    x2: 0,
+    y1: pad.top,
+    y2: pad.top + plotH,
+    stroke: 'var(--ink-faint)',
+    'stroke-width': '1.2',
+    'stroke-dasharray': '3 3',
+    opacity: '0',
+  });
+  const dotA = el('circle', { cx: 0, cy: 0, r: '5', fill: colorA, stroke: 'var(--surface)', 'stroke-width': '2', opacity: '0' });
+  const dotB = el('circle', { cx: 0, cy: 0, r: '5', fill: colorB, stroke: 'var(--surface)', 'stroke-width': '2', opacity: '0' });
+  svg.append(hoverLine, dotA, dotB);
+
+  const tooltip = document.createElement('div');
+  tooltip.className = 'chart-tooltip';
+  tooltip.hidden = true;
+
+  const hitRect = el('rect', {
+    x: pad.left,
+    y: pad.top,
+    width: plotW,
+    height: plotH,
+    fill: 'transparent',
+    style: 'cursor: crosshair;',
+  });
+
+  hitRect.addEventListener('pointermove', (e) => {
+    const rect = svg.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / rect.width) * W;
+    const norm = Math.min(1, Math.max(0, (relX - pad.left) / plotW));
+    const idx = Math.round(norm * (dates.length - 1));
+    const d = dates[idx];
+    const cx = xOf(idx);
+
+    hoverLine.setAttribute('x1', cx.toFixed(1));
+    hoverLine.setAttribute('x2', cx.toFixed(1));
+    hoverLine.setAttribute('opacity', '0.9');
+
+    tooltip.hidden = false;
+    tooltip.innerHTML = '';
+    const dateEl = document.createElement('div');
+    dateEl.className = 'tt-date';
+    dateEl.textContent = d;
+    tooltip.append(dateEl);
+
+    const addRow = (name, val, unit, color, dotEl, yFn) => {
+      if (val === undefined) {
+        dotEl.setAttribute('opacity', '0');
+        return;
+      }
+      dotEl.setAttribute('cx', cx.toFixed(1));
+      dotEl.setAttribute('cy', yFn(val).toFixed(1));
+      dotEl.setAttribute('opacity', '1');
+      const row = document.createElement('div');
+      row.className = 'tt-row';
+      const sw = document.createElement('span');
+      sw.className = 'tt-dot';
+      sw.style.background = color;
+      const lbl = document.createElement('span');
+      lbl.textContent = `${name}: `;
+      const strong = document.createElement('strong');
+      strong.textContent = `${val}${unit ? ` ${unit}` : ''}`;
+      row.append(sw, lbl, strong);
+      tooltip.append(row);
+    };
+
+    addRow(seriesA.name, mapA.get(d), seriesA.unit, colorA, dotA, yOfA);
+    addRow(seriesB.name, mapB.get(d), seriesB.unit, colorB, dotB, yOfB);
+
+    const pctX = (cx / W) * 100;
+    tooltip.style.left = pctX > 58 ? `calc(${pctX}% - 205px)` : `calc(${pctX}% + 12px)`;
+    tooltip.style.top = '12px';
+  });
+
+  hitRect.addEventListener('pointerleave', () => {
+    hoverLine.setAttribute('opacity', '0');
+    dotA.setAttribute('opacity', '0');
+    dotB.setAttribute('opacity', '0');
+    tooltip.hidden = true;
+  });
+
+  svg.append(hitRect);
+  wrap.append(svg, tooltip);
+  container.append(wrap);
+  return { svg, stats: { r, n: sharedXs.length, spanLabel, spreadText } };
 }

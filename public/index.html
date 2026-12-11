@@ -323,6 +323,7 @@
                     <button class="range-btn" data-spot-range="10Y" type="button">10Y</button>
                     <button class="range-btn active" data-spot-range="MAX" type="button">MAX</button>
                   </div>
+                  <button class="btn btn-sm" id="spot-pivots" type="button" aria-pressed="false" title="Toggle Bank of Canada policy pivot markers">Pivots</button>
                   <button class="btn btn-sm" id="spot-share" type="button" title="Copy shareable link to this view">
                     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                     Share
@@ -362,8 +363,9 @@
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
                 Flagship Watchlist
               </span>
-              <span>CLICK TO CHART</span>
+              <button class="btn btn-sm" id="btn-customize-watchlist" type="button" aria-expanded="false" aria-controls="watchlist-editor">Customize</button>
             </div>
+            <div class="watchlist-editor" id="watchlist-editor" hidden></div>
             <div class="ledger-list" id="ledger-list"></div>
           </aside>
         </div>
@@ -397,6 +399,16 @@
           <span class="section-meta">Actual vs. consensus estimate · Click any release to inspect</span>
         </div>
         <div class="surprise-grid" id="surprise-grid"></div>
+
+        <!-- 4c. Canada Transmission Channels Strip -->
+        <div class="section-strip">
+          <h2>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Canada Transmission Channels
+          </h2>
+          <span class="section-meta">Energy terms of trade &amp; household debt leverage · Click to inspect</span>
+        </div>
+        <div class="transmission-grid" id="transmission-grid"></div>
 
         <!-- 5. Roomy, High-Readability 4-Column KPI Grid -->
         <div class="section-strip">
@@ -552,6 +564,22 @@
             <span class="section-meta">Direct axis scaling · 2× PNG &amp; CSV exports</span>
           </div>
 
+          <div class="compare-bar" id="compare-bar">
+            <div class="range-group" role="group" aria-label="Compare chart mode">
+              <button class="range-btn active" id="cmp-mode-side" data-cmp-mode="side" type="button" aria-pressed="true">Side-by-Side</button>
+              <button class="range-btn" id="cmp-mode-overlay" data-cmp-mode="overlay" type="button" aria-pressed="false">Overlay (Dual Axis)</button>
+            </div>
+            <div class="compare-presets" aria-label="Quick compare presets">
+              <span class="compare-presets-lbl">Presets:</span>
+              <button class="btn btn-sm" data-cmp-preset="cpi_headline:policy_rate" type="button">CPI vs. BoC</button>
+              <button class="btn btn-sm" data-cmp-preset="goc_10y:housing_starts" type="button">Rates vs. Housing</button>
+              <button class="btn btn-sm" data-cmp-preset="unemployment_rate:wage_growth" type="button">Jobs vs. Wages</button>
+              <button class="btn btn-sm" data-cmp-preset="goc_10y:usdcad" type="button">Yields vs. CAD</button>
+            </div>
+          </div>
+
+          <article class="panel-card hidden-section" id="compare-overlay-card"></article>
+
           <div class="compare-grid" id="compare-grid">
             <article class="panel-card" id="compare-pane-a"></article>
             <article class="panel-card" id="compare-pane-b"></article>
@@ -688,7 +716,10 @@
           <strong>MacroPulse North</strong> · Statistics Canada WDS · Bank of Canada Valet · CMHC
           <span class="freshness-pill" id="footer-verified">Verified snapshot</span>
         </span>
-        <span>Press <span class="kbd">⌘K</span> or <span class="kbd">/</span> to search</span>
+        <span style="display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <a class="footer-link" href="disclaimer.html">Disclaimers &amp; Sources</a>
+          <span>Press <span class="kbd">⌘K</span> or <span class="kbd">/</span> to search</span>
+        </span>
       </footer>
     </main>
   </div>

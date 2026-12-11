@@ -8213,5 +8213,51 @@
       "summary": "Shelter cooled to 1.4% YoY and grocery inflation held at 2.0%, keeping CPI-trim (1.8%) and CPI-median (2.0%) near target ahead of Dec 14 Nov CPI.",
       "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261116/dq261116a-eng.htm"
     }
+  ],
+  "transmissionChannels": [
+    {
+      "id": "wti_crude",
+      "label": "WTI Crude Oil",
+      "value": "$68.40",
+      "unit": "USD/bbl",
+      "delta": "-1.2% m/m",
+      "tone": "neutral",
+      "note": "North American benchmark \u00b7 CAD terms-of-trade driver",
+      "section": "markets",
+      "target": "card-usdcad"
+    },
+    {
+      "id": "wcs_crude",
+      "label": "WCS Western Select",
+      "value": "$54.10",
+      "unit": "USD/bbl",
+      "delta": "-$14.30 vs WTI",
+      "tone": "warn",
+      "note": "Alberta heavy crude \u00b7 TMX pipeline keeps diff contained",
+      "section": "markets",
+      "target": "card-usdcad"
+    },
+    {
+      "id": "hh_dti",
+      "label": "Household Debt-to-Income",
+      "value": "174.9%",
+      "unit": "Q3 2026",
+      "delta": "-1.4 pp y/y",
+      "tone": "warn",
+      "note": "StatCan credit-market debt vs. disposable income",
+      "section": "tools",
+      "target": "mortgage-heading"
+    },
+    {
+      "id": "hh_dsr",
+      "label": "Debt Service Ratio (DSR)",
+      "value": "14.7%",
+      "unit": "of income",
+      "delta": "-0.2 pp q/q",
+      "tone": "pos",
+      "note": "Principal + interest share \u00b7 Renewal wave key watch",
+      "section": "tools",
+      "target": "mortgage-heading"
+    }
   ]
 }

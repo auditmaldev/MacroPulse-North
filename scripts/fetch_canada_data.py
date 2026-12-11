@@ -12,6 +12,7 @@ temporarily unavailable.
 
 from __future__ import annotations
 
+import email.utils
 import json
 import math
 import re
@@ -19,6 +20,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -28,6 +30,8 @@ DATA_PATH = ROOT / "public" / "data" / "canadian_macro.json"
 
 BOC_VALET_BASE = "https://www.bankofcanada.ca/valet/observations"
 STATCAN_WDS_URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+BOC_RSS_URL = "https://www.bankofcanada.ca/content_type/press-releases/feed/"
+STATCAN_ATOM_URL = "https://www150.statcan.gc.ca/n1/rss/dai-quo/0-eng.atom"
 ALLOWED_HOSTS = {"www.bankofcanada.ca", "www150.statcan.gc.ca"}
 MAX_RESPONSE_BYTES = 5 * 1024 * 1024  # 5 MB cap
 DATE_RE = re.compile(r"^\d{4}-\d{2}(?:-\d{2})?$")
@@ -236,6 +240,141 @@ def compute_quarterly_annualized(points: list[dict[str, Any]]) -> list[dict[str,
     return out
 
 
+def http_get_text(url: str, timeout: int = 15) -> str | None:
+    _validate_url(url)
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "MacroPulseNorth-ETL/1.2 (+https://github.com)"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_RESPONSE_BYTES:
+                print(f"[warn] Feed exceeded size cap for {url}", file=sys.stderr)
+                return None
+            return raw.decode("utf-8", errors="replace")
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        print(f"[warn] Feed GET failed for {url}: {exc}", file=sys.stderr)
+        return None
+
+
+def _clean_summary(raw: str, max_len: int = 185) -> str:
+    text = re.sub(r"<[^>]+>", " ", raw or "")
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= max_len:
+        return text
+    return text[: max_len - 1].rsplit(" ", 1)[0] + "…"
+
+
+def _format_feed_date(raw: str) -> str:
+    if not raw:
+        return datetime.now(timezone.utc).strftime("%b %d, %Y").replace(" 0", " ")
+    try:
+        dt = email.utils.parsedate_to_datetime(raw)
+        return dt.strftime("%b %d, %Y").replace(" 0", " ")
+    except (TypeError, ValueError):
+        pass
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", raw.strip())
+    if m:
+        try:
+            dt = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            return dt.strftime("%b %d, %Y").replace(" 0", " ")
+        except ValueError:
+            pass
+    return raw.strip()[:20]
+
+
+def _classify_news_item(title: str, default_cat: str) -> tuple[str, str, str]:
+    t = title.lower()
+    if any(k in t for k in ("consumer price", "inflation", "cpi")):
+        return "Inflation", "inflation", "warn"
+    if any(k in t for k in ("labour force", "employment", "unemployment", "payroll", "job vacanc")):
+        return "Labour", "labour", "pos"
+    if any(k in t for k in ("housing", "building permit", "residential", "cmhc")):
+        return "Housing", "housing", "neutral"
+    if any(k in t for k in ("gross domestic product", "gdp", "retail trade", "manufacturing")):
+        return "GDP", "gdp", "pos"
+    if any(k in t for k in ("overnight rate", "policy rate", "bank of canada", "monetary policy", "interest rate")):
+        return "BoC", "markets", "neg"
+    sec_map = {"BoC": "markets", "GDP": "gdp", "Labour": "labour", "Inflation": "inflation", "Housing": "housing"}
+    return default_cat, sec_map.get(default_cat, "gdp"), "neutral"
+
+
+def _is_allowed_link(link: str) -> bool:
+    if not link:
+        return False
+    parsed = urllib.parse.urlparse(link.strip())
+    return parsed.scheme == "https" and parsed.hostname in ALLOWED_HOSTS
+
+
+def fetch_official_newsreel(max_per_feed: int = 4) -> list[dict[str, Any]]:
+    """Fetch recent press releases from Bank of Canada RSS and StatCan The Daily Atom."""
+    items: list[dict[str, Any]] = []
+
+    boc_xml = http_get_text(BOC_RSS_URL)
+    if boc_xml:
+        try:
+            root = ET.fromstring(boc_xml)
+            count = 0
+            for item in root.findall(".//item"):
+                if count >= max_per_feed:
+                    break
+                title = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                desc = (item.findtext("description") or "").strip()
+                pub = (item.findtext("pubDate") or "").strip()
+                if not title or not _is_allowed_link(link):
+                    continue
+                cat, sec, tone = _classify_news_item(title, "BoC")
+                items.append({
+                    "date": _format_feed_date(pub),
+                    "source": "Bank of Canada",
+                    "category": cat,
+                    "tone": tone,
+                    "section": sec,
+                    "headline": title,
+                    "summary": _clean_summary(desc) or "Official Bank of Canada press release.",
+                    "url": link,
+                })
+                count += 1
+        except ET.ParseError as exc:
+            print(f"[warn] Could not parse BoC RSS: {exc}", file=sys.stderr)
+
+    sc_xml = http_get_text(STATCAN_ATOM_URL)
+    if sc_xml:
+        try:
+            root = ET.fromstring(sc_xml)
+            ns = {"atom": "http://www.w3.org/2005/Atom"}
+            entries = root.findall("atom:entry", ns) or root.findall(".//entry")
+            count = 0
+            for entry in entries:
+                if count >= max_per_feed:
+                    break
+                title = (entry.findtext("atom:title", default="", namespaces=ns) or entry.findtext("title") or "").strip()
+                summary = (entry.findtext("atom:summary", default="", namespaces=ns) or entry.findtext("summary") or "").strip()
+                updated = (entry.findtext("atom:updated", default="", namespaces=ns) or entry.findtext("updated") or "").strip()
+                link_el = entry.find("atom:link[@rel='alternate']", ns) or entry.find("atom:link", ns) or entry.find("link")
+                link = (link_el.get("href", "") if link_el is not None else "").strip()
+                if not title or not _is_allowed_link(link):
+                    continue
+                cat, sec, tone = _classify_news_item(title, "GDP")
+                items.append({
+                    "date": _format_feed_date(updated),
+                    "source": "StatCan The Daily",
+                    "category": cat,
+                    "tone": tone,
+                    "section": sec,
+                    "headline": title,
+                    "summary": _clean_summary(summary) or "Official Statistics Canada release from The Daily.",
+                    "url": link,
+                })
+                count += 1
+        except ET.ParseError as exc:
+            print(f"[warn] Could not parse StatCan Atom feed: {exc}", file=sys.stderr)
+
+    return items
+
+
 def main() -> int:
     if not DATA_PATH.exists():
         print(f"[error] Missing base snapshot at {DATA_PATH}", file=sys.stderr)
@@ -381,6 +520,20 @@ def main() -> int:
                 c_yoy = compute_yoy(sc_live[c_key])
                 if c_yoy:
                     row["cpiYoy"] = f"{c_yoy[-1]['value']:.1f}%"
+
+    # 3. Sync official Bank of Canada & StatCan The Daily RSS/Atom feeds into newsreel
+    live_news = fetch_official_newsreel()
+    if live_news:
+        existing = snapshot.get("newsreel", [])
+        seen_urls = {str(it.get("url", "")).strip() for it in existing}
+        merged = []
+        for item in live_news:
+            if item["url"] not in seen_urls:
+                merged.append(item)
+                seen_urls.add(item["url"])
+        if merged:
+            snapshot["newsreel"] = (merged + existing)[:12]
+            updated_sources.append("BoC & StatCan RSS Feeds")
 
     if updated_sources:
         now = datetime.now(timezone.utc)

@@ -1,24 +1,51 @@
 import { escapeHtml, sanitizeTone, sanitizeColor, sanitizeExternalUrl, downloadCsv, exportSvgToPng, showToast } from './utils.js';
-import { renderSparkline, renderTimeSeriesChart, renderYieldCurveChart } from './charts.js';
+import { renderSparkline, renderTimeSeriesChart, renderYieldCurveChart, renderDualAxisChart } from './charts.js';
 import { initGridTrail } from './gridTrail.js';
 import { renderCanadaMap } from './canadaMap.js';
 
 const BOC_VALET = 'https://www.bankofcanada.ca/valet/observations';
+const WATCHLIST_STORAGE_KEY = 'macropulse-watchlist-v1';
+const DEFAULT_WATCHLIST = ['cpi_headline', 'real_gdp', 'unemployment_rate', 'policy_rate', 'goc_10y', 'usdcad'];
+
+function loadSavedWatchlist() {
+  try {
+    const raw = localStorage.getItem(WATCHLIST_STORAGE_KEY);
+    if (!raw) return [...DEFAULT_WATCHLIST];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length >= 2 && parsed.length <= 8) {
+      return parsed.filter((k) => typeof k === 'string');
+    }
+  } catch (_) {
+    // Fallback to default
+  }
+  return [...DEFAULT_WATCHLIST];
+}
+
+function saveWatchlist(keys) {
+  try {
+    localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(keys));
+  } catch (_) {
+    // Ignore storage quota errors
+  }
+}
 
 const state = {
   data: null,
   activeSection: 'all',
   spotlightKey: 'cpi_multi',
   spotlightRange: 'MAX',
+  showPivots: false,
   mapMetric: 'cpiYoy',
   newsreelFilter: 'All',
   newsreelPaused: false,
   expandedTile: null,
   cardRanges: {},
   spotlightSvg: null,
+  compareMode: 'side',
   compareA: { key: 'cpi_headline', range: 'MAX', yMin: '', yMax: '', yStep: '' },
   compareB: { key: 'policy_rate', range: 'MAX', yMin: '', yMax: '', yStep: '' },
   compareSyncRange: true,
+  watchlistKeys: loadSavedWatchlist(),
   searchIndex: [],
   cmdSelectedIdx: 0,
   revealObserver: null,
@@ -382,6 +409,12 @@ function renderSpotlight(key = state.spotlightKey) {
   });
   const rangeGroup = document.getElementById('spot-range-group');
   if (rangeGroup) rangeGroup.hidden = key === 'yield_curve';
+  const pivotBtn = document.getElementById('spot-pivots');
+  if (pivotBtn) {
+    pivotBtn.hidden = key === 'yield_curve';
+    pivotBtn.classList.toggle('btn-primary', state.showPivots);
+    pivotBtn.setAttribute('aria-pressed', String(state.showPivots));
+  }
   document.querySelectorAll('[data-spot-range]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.spotRange === state.spotlightRange);
   });
@@ -418,6 +451,7 @@ function renderSpotlight(key = state.spotlightKey) {
       type: 'line',
       unit: '%',
       range: state.spotlightRange,
+      showPivots: state.showPivots,
       targetLine: { value: 2.0, label: 'BoC 2.0% Target' },
       targetBand: { min: 1.0, max: 3.0 },
       height: 270,
@@ -467,6 +501,7 @@ function renderSpotlight(key = state.spotlightKey) {
     type: key === 'real_gdp' || key === 'employment_change' || key === 'retail_sales' ? 'bar' : 'line',
     unit: series.unit,
     range: state.spotlightRange,
+    showPivots: state.showPivots,
     targetLine: key === 'canada_pmi' ? { value: 50, label: '50 Expansion Line' } : null,
     height: 270,
     ariaLabel: series.name,
@@ -502,33 +537,106 @@ function renderPulseAndLedger() {
 
   const ledgerHost = document.getElementById('ledger-list');
   if (!ledgerHost) return;
-  const watchlist = [
-    { spot: 'cpi_multi', icon: 'inflation', kpi: state.data.kpis.cpi_headline, sub: `Core Trim ${state.data.kpis.cpi_trim.value}` },
-    { spot: 'real_gdp', icon: 'gdp', kpi: state.data.kpis.real_gdp, sub: state.data.kpis.real_gdp.asOf },
-    { spot: 'unemployment_rate', icon: 'labour', kpi: state.data.kpis.unemployment_rate, sub: `Jobs ${state.data.kpis.employment_change.value}` },
-    { spot: 'policy_rate', icon: 'markets', kpi: state.data.kpis.policy_rate, sub: state.data.kpis.policy_rate.asOf },
-    { spot: 'yield_curve', icon: 'curve', kpi: state.data.kpis.goc_10y, sub: `Slope ${state.data.kpis.spread_10y2y.value}` },
-    { spot: 'usdcad', icon: 'fx', kpi: state.data.kpis.usdcad, sub: state.data.kpis.usdcad.asOf },
-  ];
+  const validKeys = state.watchlistKeys.filter((k) => state.data.kpis[k]);
+  const activeKeys = validKeys.length >= 2 ? validKeys : DEFAULT_WATCHLIST;
+
+  const mapSpotKey = (k) => (k === 'cpi_headline' ? 'cpi_multi' : k === 'goc_10y' ? 'yield_curve' : state.data.kpis[k]?.seriesKey || k);
+  const mapSub = (k, kpi) => {
+    if (k === 'cpi_headline') return `Core Trim ${state.data.kpis.cpi_trim.value}`;
+    if (k === 'unemployment_rate') return `Jobs ${state.data.kpis.employment_change.value}`;
+    if (k === 'goc_10y') return `Slope ${state.data.kpis.spread_10y2y.value}`;
+    return kpi.asOf;
+  };
 
   ledgerHost.innerHTML = '';
-  for (const item of watchlist) {
+  for (const k of activeKeys) {
+    const kpi = state.data.kpis[k];
+    if (!kpi) continue;
+    const spotKey = mapSpotKey(k);
+    const icoName = k === 'usdcad' ? 'fx' : k === 'goc_10y' ? 'curve' : kpi.section;
     const row = document.createElement('button');
     row.type = 'button';
-    row.className = `ledger-row${item.spot === state.spotlightKey ? ' active' : ''}`;
-    row.dataset.spot = item.spot;
-    const tone = sanitizeTone(item.kpi.tone);
+    row.className = `ledger-row${spotKey === state.spotlightKey ? ' active' : ''}`;
+    row.dataset.spot = spotKey;
+    const tone = sanitizeTone(kpi.tone);
     row.innerHTML = `
       <span>
-        <span class="ledger-name">${icon(item.icon)} ${escapeHtml(item.kpi.label)}</span>
-        <span class="ledger-sub">${escapeHtml(item.sub)}</span>
+        <span class="ledger-name">${icon(icoName)} ${escapeHtml(kpi.label)}</span>
+        <span class="ledger-sub">${escapeHtml(mapSub(k, kpi))}</span>
       </span>
-      <span class="ledger-val">${escapeHtml(item.kpi.value)}</span>
-      <span class="pill tone-${tone}">${escapeHtml(item.kpi.delta)}</span>
+      <span class="ledger-val">${escapeHtml(kpi.value)}</span>
+      <span class="pill tone-${tone}">${escapeHtml(kpi.delta)}</span>
     `;
-    row.addEventListener('click', () => renderSpotlight(item.spot));
+    row.addEventListener('click', () => renderSpotlight(spotKey));
     ledgerHost.append(row);
   }
+}
+
+function renderWatchlistEditor() {
+  const editor = document.getElementById('watchlist-editor');
+  if (!editor || !state.data) return;
+  const entries = Object.entries(state.data.kpis);
+  editor.innerHTML = `
+    <div class="wl-head">
+      <span>PIN 2–8 INDICATORS (${state.watchlistKeys.length}/8)</span>
+      <button class="btn btn-sm" id="btn-reset-watchlist" type="button">Reset</button>
+    </div>
+    <div class="wl-grid">
+      ${entries
+        .map(([k, kpi]) => {
+          const checked = state.watchlistKeys.includes(k);
+          return `<label class="wl-opt"><input type="checkbox" value="${escapeHtml(k)}"${checked ? ' checked' : ''} /><span>${escapeHtml(kpi.label)}</span></label>`;
+        })
+        .join('')}
+    </div>
+  `;
+
+  editor.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const k = cb.value;
+      if (cb.checked) {
+        if (state.watchlistKeys.length >= 8) {
+          cb.checked = false;
+          showToast('Watchlist is capped at 8 indicators.');
+          return;
+        }
+        if (!state.watchlistKeys.includes(k)) state.watchlistKeys = [...state.watchlistKeys, k];
+      } else {
+        if (state.watchlistKeys.length <= 2) {
+          cb.checked = true;
+          showToast('Keep at least 2 indicators pinned.');
+          return;
+        }
+        state.watchlistKeys = state.watchlistKeys.filter((item) => item !== k);
+      }
+      saveWatchlist(state.watchlistKeys);
+      renderPulseAndLedger();
+      renderWatchlistEditor();
+    });
+  });
+
+  editor.querySelector('#btn-reset-watchlist')?.addEventListener('click', () => {
+    state.watchlistKeys = [...DEFAULT_WATCHLIST];
+    saveWatchlist(state.watchlistKeys);
+    renderPulseAndLedger();
+    renderWatchlistEditor();
+    showToast('Restored default flagship watchlist.');
+  });
+}
+
+function wireWatchlistCustomize() {
+  const btn = document.getElementById('btn-customize-watchlist');
+  const editor = document.getElementById('watchlist-editor');
+  if (!btn || !editor || btn.dataset.bound === 'true') return;
+  btn.dataset.bound = 'true';
+  btn.addEventListener('click', () => {
+    const nextOpen = editor.hidden;
+    editor.hidden = !nextOpen;
+    btn.setAttribute('aria-expanded', String(nextOpen));
+    btn.classList.toggle('btn-primary', nextOpen);
+    btn.textContent = nextOpen ? 'Done' : 'Customize';
+    if (nextOpen) renderWatchlistEditor();
+  });
 }
 
 /* ---------- Interactive Canada Provincial Map & Spotlight Tabs Auto-Scroll ---------- */
@@ -765,6 +873,32 @@ function renderWeekInReview() {
       </div>
     `;
     card.addEventListener('click', () => navigateToSection(item.section));
+    host.append(card);
+  }
+}
+
+function renderTransmissionChannels() {
+  const host = document.getElementById('transmission-grid');
+  const items = Array.isArray(state.data?.transmissionChannels) ? state.data.transmissionChannels : [];
+  if (!host || !items.length) return;
+  host.innerHTML = '';
+  for (const item of items) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'trans-card reveal';
+    const tone = sanitizeTone(item.tone);
+    card.innerHTML = `
+      <div class="trans-top">
+        <span class="trans-lbl">${escapeHtml(item.label)}</span>
+        <span class="pill tone-${tone}">${escapeHtml(item.delta)}</span>
+      </div>
+      <div class="trans-mid">
+        <span class="trans-val">${escapeHtml(item.value)}</span>
+        <span class="trans-unit">${escapeHtml(item.unit)}</span>
+      </div>
+      <p class="trans-note">${escapeHtml(item.note)}</p>
+    `;
+    card.addEventListener('click', () => navigateToSection(item.section, item.target || null));
     host.append(card);
   }
 }
@@ -1383,6 +1517,168 @@ function renderComparePane(paneId, slot) {
   attachTileExpandButton(pane, pane.querySelector('.panel-tools'), `${paneLabel}: ${series.name}`);
 }
 
+function renderCompareOverlay() {
+  const card = document.getElementById('compare-overlay-card');
+  if (!card || !state.data) return;
+  const seriesKeys = Object.keys(state.data.series);
+  const sA = state.data.series[state.compareA.key] || state.data.series[seriesKeys[0]];
+  const sB = state.data.series[state.compareB.key] || state.data.series[seriesKeys[1]];
+  const activeRange = state.compareA.range || 'MAX';
+
+  const makeOpts = (selected) =>
+    seriesKeys
+      .map((k) => `<option value="${escapeHtml(k)}"${k === selected ? ' selected' : ''}>${escapeHtml(state.data.series[k].name)}</option>`)
+      .join('');
+
+  const rangeHtml = `<div class="range-group" role="group" aria-label="Overlay timeframe">${RANGE_OPTIONS
+    .map((r) => `<button class="range-btn${r === activeRange ? ' active' : ''}" data-ov-range="${r}" type="button">${r}</button>`)
+    .join('')}</div>`;
+
+  card.innerHTML = `
+    <div class="panel-head">
+      <div>
+        <h3 class="panel-title">Dual-Axis Overlay: ${escapeHtml(sA.name)} vs. ${escapeHtml(sB.name)}</h3>
+        <div class="panel-sub">Left axis (crimson): ${escapeHtml(sA.unit)} · Right axis (cobalt): ${escapeHtml(sB.unit)}</div>
+      </div>
+      <div class="panel-tools">
+        <select class="select-input" data-ov-select="compareA" aria-label="Select left-axis series">${makeOpts(state.compareA.key)}</select>
+        <select class="select-input" data-ov-select="compareB" aria-label="Select right-axis series">${makeOpts(state.compareB.key)}</select>
+        ${rangeHtml}
+        <button class="btn btn-sm${state.showPivots ? ' btn-primary' : ''}" data-ov-pivots="1" type="button" aria-pressed="${state.showPivots ? 'true' : 'false'}">Pivots</button>
+        <button class="btn btn-sm" data-ov-action="png" type="button">${icon('download')} PNG</button>
+        <button class="btn btn-sm" data-ov-action="csv" type="button">${icon('file')} CSV</button>
+      </div>
+    </div>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>${escapeHtml(sA.name)} (Left, ${escapeHtml(sA.unit)})</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>${escapeHtml(sB.name)} (Right, ${escapeHtml(sB.unit)})</span>
+    </div>
+    <div class="chart-host"></div>
+    <div class="overlay-stats-bar" aria-label="Dual-axis statistical summary"></div>
+  `;
+
+  const { svg, stats } = renderDualAxisChart(card.querySelector('.chart-host'), {
+    seriesA: sA,
+    seriesB: sB,
+    range: activeRange,
+    showPivots: state.showPivots,
+    height: 300,
+    ariaLabel: `${sA.name} vs ${sB.name} dual-axis overlay`,
+  });
+
+  const rText = stats.r === null ? 'N/A' : `${stats.r >= 0 ? '+' : ''}${stats.r.toFixed(2)}`;
+  const rDesc = stats.r === null ? 'Insufficient overlap' : Math.abs(stats.r) >= 0.7 ? 'Strong co-movement' : Math.abs(stats.r) >= 0.4 ? 'Moderate link' : 'Weak linear link';
+  card.querySelector('.overlay-stats-bar').innerHTML = `
+    <div class="spot-stat-cell">
+      <span class="spot-stat-lbl">Pearson Correlation (r)</span>
+      <span class="spot-stat-val">${escapeHtml(rText)}</span>
+      <span class="spot-stat-sub">${escapeHtml(rDesc)} · n = ${stats.n}</span>
+    </div>
+    <div class="spot-stat-cell">
+      <span class="spot-stat-lbl">Aligned Window</span>
+      <span class="spot-stat-val">${escapeHtml(stats.spanLabel)}</span>
+      <span class="spot-stat-sub">Range: ${escapeHtml(activeRange)}</span>
+    </div>
+    <div class="spot-stat-cell">
+      <span class="spot-stat-lbl">Latest Spread / Levels</span>
+      <span class="spot-stat-val">${escapeHtml(stats.spreadText)}</span>
+      <span class="spot-stat-sub">${escapeHtml(sA.name)} vs. ${escapeHtml(sB.name)}</span>
+    </div>
+  `;
+
+  card.querySelectorAll('[data-ov-select]').forEach((sel) => {
+    sel.addEventListener('change', (e) => {
+      const slot = sel.dataset.ovSelect;
+      state[slot] = { ...state[slot], key: e.target.value, yMin: '', yMax: '', yStep: '' };
+      renderCompareSection();
+      syncHashFromState();
+    });
+  });
+
+  card.querySelectorAll('[data-ov-range]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.compareA.range = btn.dataset.ovRange;
+      state.compareB.range = btn.dataset.ovRange;
+      renderCompareSection();
+    });
+  });
+
+  card.querySelector('[data-ov-pivots]')?.addEventListener('click', () => {
+    state.showPivots = !state.showPivots;
+    renderSpotlight(state.spotlightKey);
+    renderCompareOverlay();
+  });
+
+  card.querySelector('[data-ov-action="png"]')?.addEventListener('click', () => {
+    exportSvgToPng(svg, {
+      filename: `macropulse-north-overlay-${state.compareA.key}-vs-${state.compareB.key}.png`,
+      title: `${sA.name} vs. ${sB.name}`,
+      subtitle: `Dual-Axis Overlay · r = ${rText} (n = ${stats.n})`,
+      source: `${sA.source} & ${sB.source}`,
+      isDark: document.documentElement.dataset.theme === 'dark',
+    });
+    showToast('Downloaded Dual-Axis Overlay PNG.');
+  });
+
+  card.querySelector('[data-ov-action="csv"]')?.addEventListener('click', () => {
+    const mapA = new Map(sA.points.map((p) => [p.date.slice(0, 7), p.value]));
+    const mapB = new Map(sB.points.map((p) => [p.date.slice(0, 7), p.value]));
+    const dates = Array.from(new Set([...mapA.keys(), ...mapB.keys()])).sort();
+    downloadCsv(
+      `macropulse-north-overlay-${state.compareA.key}-vs-${state.compareB.key}.csv`,
+      ['Date', `${sA.name} (${sA.unit})`, `${sB.name} (${sB.unit})`],
+      dates.map((d) => [d, mapA.get(d) ?? '', mapB.get(d) ?? ''])
+    );
+    showToast('Downloaded Dual-Axis Overlay CSV.');
+  });
+
+  attachTileExpandButton(card, card.querySelector('.panel-tools'), `Overlay: ${sA.name} vs. ${sB.name}`);
+}
+
+function renderCompareSection() {
+  const grid = document.getElementById('compare-grid');
+  const overlay = document.getElementById('compare-overlay-card');
+  const isOverlay = state.compareMode === 'overlay';
+  if (grid) grid.classList.toggle('hidden-section', isOverlay);
+  if (overlay) overlay.classList.toggle('hidden-section', !isOverlay);
+  document.querySelectorAll('[data-cmp-mode]').forEach((btn) => {
+    const active = btn.dataset.cmpMode === state.compareMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  if (isOverlay) {
+    renderCompareOverlay();
+  } else {
+    renderComparePane('compare-pane-a', 'compareA');
+    renderComparePane('compare-pane-b', 'compareB');
+  }
+}
+
+function initCompareControls() {
+  document.querySelectorAll('[data-cmp-mode]').forEach((btn) => {
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => {
+      state.compareMode = btn.dataset.cmpMode === 'overlay' ? 'overlay' : 'side';
+      renderCompareSection();
+    });
+  });
+  document.querySelectorAll('[data-cmp-preset]').forEach((btn) => {
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => {
+      const [kA, kB] = (btn.dataset.cmpPreset || '').split(':');
+      if (hasOwnSeries(kA) && hasOwnSeries(kB)) {
+        state.compareA = { ...state.compareA, key: kA, yMin: '', yMax: '', yStep: '' };
+        state.compareB = { ...state.compareB, key: kB, yMin: '', yMax: '', yStep: '' };
+        state.compareMode = 'overlay';
+        renderCompareSection();
+        syncHashFromState();
+      }
+    });
+  });
+}
+
 /* ---------- Taylor Rule Simulator ---------- */
 function initTaylorRule() {
   const pairs = [
@@ -1891,6 +2187,12 @@ function wireSpotlightExports() {
     });
   });
 
+  document.getElementById('spot-pivots')?.addEventListener('click', () => {
+    state.showPivots = !state.showPivots;
+    renderSpotlight(state.spotlightKey);
+    if (state.compareMode === 'overlay') renderCompareOverlay();
+  });
+
   document.getElementById('spot-share')?.addEventListener('click', copyShareableLink);
 
   document.getElementById('spot-png')?.addEventListener('click', () => {
@@ -1976,6 +2278,7 @@ function renderAll() {
   renderNewsreel();
   renderProvincialRail();
   renderWeekInReview();
+  renderTransmissionChannels();
   renderKPIs();
   renderFourQuestions();
   renderSingleChartCard('card-real_gdp', 'real_gdp', { type: 'bar' });
@@ -1994,8 +2297,7 @@ function renderAll() {
   renderSingleChartCard('card-breakeven_10y', 'breakeven_10y', { targetLine: { value: 2.0, label: 'BoC 2.0% Anchor' } });
   renderSingleChartCard('card-housing_starts', 'housing_starts');
   renderTables();
-  renderComparePane('compare-pane-a', 'compareA');
-  renderComparePane('compare-pane-b', 'compareB');
+  renderCompareSection();
   attachAllTileExpanders();
   initScrollReveal();
 }
@@ -2016,6 +2318,8 @@ async function boot() {
     initTaylorRule();
     initMortgageStress();
     wireSpotlightExports();
+    wireWatchlistCustomize();
+    initCompareControls();
     wireTableExports();
     wireRailControls();
     navigateToSection(state.activeSection);
@@ -2026,8 +2330,7 @@ async function boot() {
       applyStateFromHash();
       renderSpotlight(state.spotlightKey);
       renderProvincialRail();
-      renderComparePane('compare-pane-a', 'compareA');
-      renderComparePane('compare-pane-b', 'compareB');
+      renderCompareSection();
       navigateToSection(state.activeSection);
       state.suppressHashSync = false;
     });
