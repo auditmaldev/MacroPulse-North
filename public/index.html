@@ -342,6 +342,7 @@
               </div>
               <div class="chart-legend" id="spot-legend"></div>
               <div id="spot-chart-host"></div>
+              <div class="spot-stats-bar" id="spot-stats-bar" aria-label="Spotlight summary statistics"></div>
             </div>
           </div>
 
@@ -461,7 +462,7 @@
             </h2>
             <span class="section-meta">Statistics Canada · Labour Force Survey &amp; SEPH</span>
           </div>
-          <div class="panels-grid">
+          <div class="panels-grid panels-grid-even">
             <article class="panel-card" id="card-unemployment_rate"></article>
             <article class="panel-card" id="card-employment_change"></article>
             <article class="panel-card" id="card-wage_growth"></article>
@@ -477,7 +478,7 @@
             </h2>
             <span class="section-meta">2.0% inflation-control midpoint (1%–3% target band shaded)</span>
           </div>
-          <div class="panels-grid">
+          <div class="panels-grid panels-grid-even">
             <article class="panel-card" id="card-cpi_multi"></article>
             <article class="panel-card">
               <div class="panel-head">
@@ -526,7 +527,7 @@
             </h2>
             <span class="section-meta">CMHC Starts Survey · StatCan Table 34-10-0158-01</span>
           </div>
-          <div class="panels-grid">
+          <div class="panels-grid panels-grid-even">
             <article class="panel-card" id="card-housing_starts"></article>
             <article class="panel-card">
               <div class="panel-head">
@@ -555,7 +556,8 @@
             <article class="panel-card" id="compare-pane-b"></article>
           </div>
 
-          <article class="panel-card" style="margin-top: 18px;" aria-labelledby="taylor-heading">
+          <div class="simulators-grid">
+          <article class="panel-card" aria-labelledby="taylor-heading">
             <div class="panel-head">
               <div>
                 <h3 class="panel-title" id="taylor-heading">Bank of Canada Taylor Rule Simulator</h3>
@@ -592,7 +594,7 @@
             </div>
           </article>
 
-          <article class="panel-card" style="margin-top: 18px;" aria-labelledby="mortgage-heading">
+          <article class="panel-card" aria-labelledby="mortgage-heading">
             <div class="panel-head">
               <div>
                 <h3 class="panel-title" id="mortgage-heading">Canadian Mortgage Renewal &amp; Payment Stress</h3>
@@ -654,8 +656,9 @@
               </div>
             </div>
           </article>
+          </div>
 
-          <div class="panels-grid" style="margin-top: 18px;">
+          <div class="panels-grid panels-grid-even" style="margin-top: 18px;">
             <article class="panel-card">
               <div class="panel-head">
                 <div>

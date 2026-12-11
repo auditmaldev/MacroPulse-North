@@ -301,6 +301,54 @@ function renderTicker() {
 }
 
 /* ---------- Command Desk: Spotlight Chart + Watchlist Ledger ---------- */
+function sliceSeriesByRange(points, range) {
+  if (!Array.isArray(points) || !points.length || range === 'MAX') return points || [];
+  const months = range === '6M' ? 6 : range === '1Y' ? 12 : range === '2Y' ? 24 : 0;
+  if (!months) return points;
+  return points.slice(-Math.min(points.length, months));
+}
+
+function renderSpotlightStats(stats) {
+  const bar = document.getElementById('spot-stats-bar');
+  if (!bar) return;
+  bar.innerHTML = stats
+    .map(
+      (s) => `
+      <div class="spot-stat-cell">
+        <span class="spot-stat-lbl">${escapeHtml(s.label)}</span>
+        <span class="spot-stat-val">${escapeHtml(s.value)}</span>
+        <span class="spot-stat-sub">${escapeHtml(s.sub || '')}</span>
+      </div>`
+    )
+    .join('');
+}
+
+function buildSeriesStats(series, range) {
+  const pts = sliceSeriesByRange(series.points, range);
+  if (!pts.length) return [];
+  let hi = pts[0];
+  let lo = pts[0];
+  let sum = 0;
+  for (const p of pts) {
+    if (p.value > hi.value) hi = p;
+    if (p.value < lo.value) lo = p;
+    sum += p.value;
+  }
+  const avg = sum / pts.length;
+  const last = pts[pts.length - 1];
+  const prev = pts.length > 1 ? pts[pts.length - 2] : last;
+  const diff = last.value - prev.value;
+  const dec = series.unit === 'CAD/USD' ? 4 : Math.abs(last.value) >= 100 ? 1 : 2;
+  const fmt = (v) => (series.unit === '%' ? `${v.toFixed(dec)}%` : v.toFixed(dec));
+  const sign = diff >= 0 ? '+' : '';
+  return [
+    { label: `${range} High`, value: fmt(hi.value), sub: hi.date },
+    { label: `${range} Low`, value: fmt(lo.value), sub: lo.date },
+    { label: `${range} Avg`, value: fmt(avg), sub: `${pts.length} obs` },
+    { label: 'Prior Step Δ', value: `${sign}${diff.toFixed(dec)}`, sub: `vs ${prev.date}` },
+  ];
+}
+
 function renderSpotlight(key = state.spotlightKey) {
   state.spotlightKey = key;
   const host = document.getElementById('spot-chart-host');
@@ -356,11 +404,13 @@ function renderSpotlight(key = state.spotlightKey) {
       height: 270,
       ariaLabel: 'Canada Headline CPI vs BoC Core Inflation',
     });
+    renderSpotlightStats(buildSeriesStats(state.data.series.cpi_headline, state.spotlightRange));
     syncHashFromState();
     return;
   }
 
   if (key === 'yield_curve') {
+    const yc = state.data.yieldCurve;
     setTxt('spot-kicker', 'BANK OF CANADA VALET · BENCHMARK CURVE');
     setTxt('spot-title', 'Government of Canada Yield Curve (3M–30Y)');
     setTxt('spot-big-val', k.goc_10y.value);
@@ -370,7 +420,15 @@ function renderSpotlight(key = state.spotlightKey) {
       <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>Latest</span>
       <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>1 Month Ago</span>
       <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span>End of 2025</span>`;
-    state.spotlightSvg = renderYieldCurveChart(host, state.data.yieldCurve);
+    state.spotlightSvg = renderYieldCurveChart(host, yc);
+    const idx = (t) => yc.tenors.indexOf(t);
+    const fmtY = (t) => (idx(t) >= 0 ? `${Number(yc.latest[idx(t)]).toFixed(2)}%` : '—');
+    renderSpotlightStats([
+      { label: '3M T-Bill', value: fmtY('3M'), sub: 'Front end' },
+      { label: '2Y Benchmark', value: fmtY('2Y'), sub: 'Policy sensitive' },
+      { label: '5Y Benchmark', value: fmtY('5Y'), sub: 'Mortgage anchor' },
+      { label: '30Y Long Bond', value: fmtY('30Y'), sub: `10Y–2Y ${k.spread_10y2y.value}` },
+    ]);
     syncHashFromState();
     return;
   }
@@ -394,6 +452,7 @@ function renderSpotlight(key = state.spotlightKey) {
     height: 270,
     ariaLabel: series.name,
   });
+  renderSpotlightStats(buildSeriesStats(series, state.spotlightRange));
   syncHashFromState();
 }
 
@@ -527,7 +586,7 @@ function renderNewsreel() {
         <button class="btn btn-sm" id="newsreel-next" type="button" aria-label="Scroll newsreel right">${icon('next')}</button>
       </div>
     </div>
-    <div class="newsreel-rail" id="newsreel-rail" tabindex="0" aria-label="Canadian macro headlines">${cardsHtml}</div>
+    <div class="newsreel-rail${filtered.length <= 4 ? ' is-compact-grid' : ''}" id="newsreel-rail" tabindex="0" aria-label="Canadian macro headlines">${cardsHtml}</div>
   `;
 
   host.querySelectorAll('[data-news-cat]').forEach((btn) => {
@@ -547,7 +606,7 @@ function renderNewsreel() {
   const railCtrl = attachAutoScroll(rail, {
     speed: 24,
     mode: 'pingpong',
-    isPaused: () => state.newsreelPaused || host.classList.contains('tile-is-expanded'),
+    isPaused: () => state.newsreelPaused || filtered.length <= 4 || host.classList.contains('tile-is-expanded'),
   });
 
   host.querySelector('#btn-newsreel-toggle')?.addEventListener('click', () => {

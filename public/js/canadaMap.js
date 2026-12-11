@@ -257,10 +257,28 @@ export function renderCanadaMap(container, { provinces, kpis, initialMetric = 'c
     const cpiTone = cpiVal > 3.0 ? 'warn' : 'pos';
     const diffStr = (d, unit) => `${d >= 0 ? '+' : ''}${d.toFixed(1)} ${unit} vs CA`;
 
-    const quickPills = REGIONS.map((r) => {
-      const isSel = r.id === reg.id;
-      return `<button type="button" class="map-region-chip${isSel ? ' active' : ''}" data-pick-region="${r.id}">${escapeHtml(r.short)}</button>`;
-    }).join('');
+    const metric = METRICS[activeMetric] || METRICS.cpiYoy;
+    const ranked = REGIONS
+      .map((r) => ({ reg: r, row: rowById.get(r.id) }))
+      .filter((x) => x.row)
+      .map((x) => ({ ...x, val: metric.parse(x.row) }))
+      .sort((a, b) => b.val - a.val);
+    const maxRankVal = Math.max(0.01, ...ranked.map((x) => x.val));
+
+    const rankingHtml = ranked
+      .map((item) => {
+        const pct = Math.max(12, Math.min(100, (item.val / maxRankVal) * 100));
+        const isSel = item.reg.id === reg.id;
+        return `
+          <button type="button" class="rank-row${isSel ? ' active' : ''}" data-pick-region="${item.reg.id}">
+            <span class="rank-top">
+              <span class="rank-name">${escapeHtml(item.row.region)}</span>
+              <span class="rank-val">${escapeHtml(metric.format(item.row))}</span>
+            </span>
+            <span class="rank-bar-track"><span class="rank-bar-fill" style="width:${pct.toFixed(1)}%"></span></span>
+          </button>`;
+      })
+      .join('');
 
     inspectorHost.innerHTML = `
       <div class="inspector-top">
@@ -294,8 +312,12 @@ export function renderCanadaMap(container, { provinces, kpis, initialMetric = 'c
         <p class="inspector-trend-text">${escapeHtml(row.trend)}</p>
       </div>
 
-      <div class="inspector-switcher" aria-label="Quick region selector">
-        ${quickPills}
+      <div class="inspector-ranking" aria-label="Provincial comparison by ${escapeHtml(metric.label)}">
+        <div class="inspector-ranking-head">
+          <span>REGIONAL RANKING · ${escapeHtml(metric.shortLabel.toUpperCase())}</span>
+          <span>CLICK TO INSPECT</span>
+        </div>
+        <div class="rank-list">${rankingHtml}</div>
       </div>
 
       <button class="btn btn-sm btn-primary inspector-cta" type="button" id="btn-map-full-table">
@@ -534,6 +556,7 @@ export function renderCanadaMap(container, { provinces, kpis, initialMetric = 'c
         b.setAttribute('aria-selected', String(isAct));
       });
       drawMap();
+      renderInspector(selectedId);
       if (typeof onMetricChange === 'function') onMetricChange(activeMetric);
     });
   });
