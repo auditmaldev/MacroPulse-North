@@ -53,23 +53,6 @@ const TERRITORIES = [
   },
 ];
 
-// Major inland water bodies & Great Lakes for cartographic clarity
-const WATER_FEATURES = [
-  // Great Bear & Great Slave Lakes
-  'M 206 152 L 234 146 L 238 160 L 210 166 Z',
-  'M 232 204 L 266 196 L 270 210 L 236 218 Z',
-  // Lake Winnipeg
-  'M 378 326 L 390 326 L 394 366 L 380 374 L 374 352 Z',
-  // Lake Superior
-  'M 434 396 L 468 386 L 492 396 L 488 412 L 456 416 L 432 408 Z',
-  // Lake Huron & Georgian Bay
-  'M 494 416 L 522 414 L 532 434 L 518 456 L 498 446 L 490 430 Z',
-  // Lake Erie
-  'M 508 468 L 542 456 L 546 468 L 514 480 Z',
-  // Lake Ontario
-  'M 544 446 L 578 438 L 582 448 L 548 456 Z',
-];
-
 const REGIONS = [
   {
     id: 'bc',
@@ -462,13 +445,6 @@ export function renderCanadaMap(container, { provinces, kpis, initialMetric = 'c
 
       svg.append(g);
     }
-
-    // Water features (Great Lakes, Lake Winnipeg, Great Bear/Slave Lakes)
-    const waterG = svgEl('g', { class: 'map-water', 'aria-hidden': 'true' });
-    for (const d of WATER_FEATURES) {
-      waterG.append(svgEl('path', { d, class: 'map-water-path' }));
-    }
-    svg.append(waterG);
 
     // Major Canadian economic hub markers
     const cityG = svgEl('g', { class: 'map-cities', 'aria-hidden': 'true' });

@@ -15,10 +15,29 @@ export function sanitizeTone(tone) {
   return ['pos', 'neg', 'warn', 'neutral'].includes(tone) ? tone : 'neutral';
 }
 
+export function sanitizeColor(color, fallback = '#dc2626') {
+  const s = String(color ?? '').trim();
+  if (/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(s)) return s;
+  if (/^var\(--[a-z0-9-]+\)$/.test(s)) return s;
+  return fallback;
+}
+
+export function sanitizeFilename(name, fallback = 'macropulse-export') {
+  const cleaned = String(name ?? '')
+    .replace(/[^a-zA-Z0-9._-]/g, '-')
+    .replace(/^\.+/, '')
+    .slice(0, 120);
+  return cleaned || fallback;
+}
+
 export function downloadCsv(filename, headers, rows) {
   const escapeCell = (val) => {
-    const s = String(val ?? '');
-    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+    let s = String(val ?? '');
+    // Neutralize CSV formula injection (DDE / Excel) while preserving pure signed numbers
+    if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+(\.\d+)?$/.test(s)) {
+      s = `'${s}`;
+    }
+    if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
       return `"${s.replace(/"/g, '""')}"`;
     }
     return s;
@@ -31,7 +50,7 @@ export function downloadCsv(filename, headers, rows) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filename;
+  a.download = sanitizeFilename(filename, 'macropulse-data.csv');
   document.body.appendChild(a);
   a.click();
   a.remove();

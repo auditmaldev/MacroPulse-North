@@ -6,12 +6,14 @@ on:
     - cron: "0 14 * * 1-5"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   refresh-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,12 +28,12 @@ jobs:
 
       - name: Commit updated snapshot if changed
         run: |
-          git config user.name "CanVitals Data Bot"
+          git config user.name "MacroPulse North Data Bot"
           git config user.email "actions@users.noreply.github.com"
           if ! git diff --quiet public/data/canadian_macro.json; then
             git add public/data/canadian_macro.json
             git commit -m "chore(data): refresh Canadian macro snapshot"
-            git push
+            git push origin HEAD:main
           else
             echo "No new Canadian macro updates detected."
           fi

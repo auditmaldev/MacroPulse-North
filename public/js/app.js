@@ -1,4 +1,4 @@
-import { escapeHtml, sanitizeTone, downloadCsv, exportSvgToPng, showToast } from './utils.js';
+import { escapeHtml, sanitizeTone, sanitizeColor, downloadCsv, exportSvgToPng, showToast } from './utils.js';
 import { renderSparkline, renderTimeSeriesChart, renderYieldCurveChart } from './charts.js';
 import { initGridTrail } from './gridTrail.js';
 import { renderCanadaMap } from './canadaMap.js';
@@ -43,6 +43,10 @@ function syncHashFromState() {
   }
 }
 
+function hasOwnSeries(key) {
+  return Boolean(key && state.data?.series && Object.prototype.hasOwnProperty.call(state.data.series, key));
+}
+
 function applyStateFromHash() {
   const raw = window.location.hash.replace(/^#/, '');
   if (!raw || !raw.includes('=')) return;
@@ -51,7 +55,7 @@ function applyStateFromHash() {
   if (sec && VALID_SECTIONS.has(sec)) state.activeSection = sec;
 
   const spot = params.get('spot');
-  if (spot && (spot === 'cpi_multi' || spot === 'yield_curve' || state.data?.series?.[spot])) {
+  if (spot && (spot === 'cpi_multi' || spot === 'yield_curve' || hasOwnSeries(spot))) {
     state.spotlightKey = spot;
   }
 
@@ -62,9 +66,9 @@ function applyStateFromHash() {
   if (map && VALID_MAP_METRICS.has(map)) state.mapMetric = map;
 
   const a = params.get('a');
-  if (a && state.data?.series?.[a]) state.compareA.key = a;
+  if (hasOwnSeries(a)) state.compareA.key = a;
   const b = params.get('b');
-  if (b && state.data?.series?.[b]) state.compareB.key = b;
+  if (hasOwnSeries(b)) state.compareB.key = b;
 }
 
 async function copyShareableLink() {
@@ -329,7 +333,7 @@ function renderSpotlight(key = state.spotlightKey) {
     legendEl.innerHTML = sList
       .map(
         (s) =>
-          `<span class="legend-item"><span class="legend-swatch" style="background:${escapeHtml(s.color)}"></span>${escapeHtml(s.name)}</span>`
+          `<span class="legend-item"><span class="legend-swatch" style="background:${sanitizeColor(s.color)}"></span>${escapeHtml(s.name)}</span>`
       )
       .join('');
     state.spotlightSvg = renderTimeSeriesChart(host, {
@@ -607,18 +611,25 @@ async function syncLiveBoC() {
   if (btn) btn.disabled = true;
   if (lbl) lbl.textContent = 'Syncing...';
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
   try {
     const seriesCodes = ['V39079', 'FXUSDCAD', 'BD.CDN.10YR.DQ.YLD', 'BD.CDN.2YR.DQ.YLD'];
-    const res = await fetch(`${BOC_VALET}/${seriesCodes.join(',')}/json?recent=12`);
+    const res = await fetch(`${BOC_VALET}/${seriesCodes.join(',')}/json?recent=12`, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal,
+    });
     if (!res.ok) throw new Error(`BoC Valet HTTP ${res.status}`);
     const payload = await res.json();
-    const obs = payload.observations || [];
+    const obs = Array.isArray(payload?.observations) ? payload.observations : [];
+    const dateRe = /^\d{4}-\d{2}-\d{2}$/;
 
     const extract = (code) =>
       obs
-        .filter((o) => o[code] && o[code].v !== '' && o[code].v != null)
+        .filter((o) => o && typeof o.d === 'string' && dateRe.test(o.d) && o[code] && o[code].v !== '' && o[code].v != null)
         .map((o) => ({ date: o.d, value: Number(o[code].v) }))
-        .filter((p) => Number.isFinite(p.value))
+        .filter((p) => Number.isFinite(p.value) && p.value > -20 && p.value < 100)
         .sort((a, b) => a.date.localeCompare(b.date));
 
     const ratePts = extract('V39079');
@@ -662,6 +673,7 @@ async function syncLiveBoC() {
   } catch (err) {
     showToast('Could not reach Bank of Canada Valet API (showing cached snapshot).');
   } finally {
+    clearTimeout(timer);
     if (btn) btn.disabled = false;
     if (lbl) lbl.textContent = 'Sync BoC';
   }
@@ -823,7 +835,7 @@ function renderInflationMultiCard() {
   const legendHtml = sList
     .map(
       (s) =>
-        `<span class="legend-item"><span class="legend-swatch" style="background:${escapeHtml(s.color)}"></span>${escapeHtml(s.name)}</span>`
+        `<span class="legend-item"><span class="legend-swatch" style="background:${sanitizeColor(s.color)}"></span>${escapeHtml(s.name)}</span>`
     )
     .join('');
 

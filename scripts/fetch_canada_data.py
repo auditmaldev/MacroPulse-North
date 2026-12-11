@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +28,9 @@ DATA_PATH = ROOT / "public" / "data" / "canadian_macro.json"
 
 BOC_VALET_BASE = "https://www.bankofcanada.ca/valet/observations"
 STATCAN_WDS_URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+ALLOWED_HOSTS = {"www.bankofcanada.ca", "www150.statcan.gc.ca"}
+MAX_RESPONSE_BYTES = 5 * 1024 * 1024  # 5 MB cap
+DATE_RE = re.compile(r"^\d{4}-\d{2}(?:-\d{2})?$")
 
 # Verified Statistics Canada WDS Vector IDs
 STATCAN_VECTORS = {
@@ -77,34 +82,50 @@ YIELD_CURVE_ORDER = [
 ]
 
 
+def _validate_url(url: str) -> None:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
+        raise ValueError(f"Blocked disallowed URL: {url}")
+
+
 def http_get_json(url: str, timeout: int = 15) -> dict[str, Any] | None:
+    _validate_url(url)
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "MacroPulseNorth-ETL/1.1 (+https://github.com)"},
+        headers={"User-Agent": "MacroPulseNorth-ETL/1.2 (+https://github.com)"},
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_RESPONSE_BYTES:
+                print(f"[warn] Response exceeded size cap for {url}", file=sys.stderr)
+                return None
+            return json.loads(raw.decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
         print(f"[warn] GET failed for {url}: {exc}", file=sys.stderr)
         return None
 
 
 def http_post_json(url: str, payload: Any, timeout: int = 20) -> Any | None:
+    _validate_url(url)
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         url,
         data=body,
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "MacroPulseNorth-ETL/1.1 (+https://github.com)",
+            "User-Agent": "MacroPulseNorth-ETL/1.2 (+https://github.com)",
         },
         method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_RESPONSE_BYTES:
+                print(f"[warn] Response exceeded size cap for {url}", file=sys.stderr)
+                return None
+            return json.loads(raw.decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
         print(f"[warn] POST failed for {url}: {exc}", file=sys.stderr)
         return None
 
@@ -118,16 +139,16 @@ def fetch_boc_series(series_name: str, recent: int = 36) -> list[dict[str, Any]]
     for obs in data["observations"]:
         d = obs.get("d")
         val_obj = obs.get(series_name)
-        if not d or not isinstance(val_obj, dict):
+        if not isinstance(d, str) or not DATE_RE.match(d) or not isinstance(val_obj, dict):
             continue
         raw_v = val_obj.get("v")
         if raw_v in (None, ""):
             continue
         try:
             v = float(raw_v)
-            if not math.isnan(v):
+            if math.isfinite(v):
                 points.append({"date": d, "value": round(v, 4)})
-        except ValueError:
+        except (ValueError, TypeError):
             continue
     points.sort(key=lambda x: x["date"])
     return points
