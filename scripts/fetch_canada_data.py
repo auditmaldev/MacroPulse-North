@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CanVitals ETL Pipeline (Zero External Dependencies)
+MacroPulse North ETL Pipeline (Zero External Dependencies)
 Fetches official Canadian macroeconomic data from:
   1. Bank of Canada Valet API (https://www.bankofcanada.ca/valet/)
   2. Statistics Canada Web Data Service (https://www150.statcan.gc.ca/t1/wds/rest/)
@@ -30,30 +30,51 @@ STATCAN_WDS_URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAn
 # Verified Statistics Canada WDS Vector IDs
 STATCAN_VECTORS = {
     "cpi_all_items": 41690973,       # Table 18-10-0004-01: All-items CPI (2002=100)
-    "unemployment_rate": 2062815,    # Table 14-10-0287-01: Unemployment rate, SA (%)
-    "employment_total": 2062811,     # Table 14-10-0287-01: Employment, SA (thousands)
-    "participation_rate": 2062816,   # Table 14-10-0287-01: Participation rate, SA (%)
+    "unemployment_rate": 2062815,    # Table 14-10-0287-01: Canada Unemployment rate, SA (%)
+    "employment_total": 2062811,     # Table 14-10-0287-01: Canada Employment, SA (thousands)
     "housing_starts_saar": 52300157, # Table 34-10-0158-01: CMHC Housing starts, Canada SAAR
+    "real_gdp_level": 62305752,      # Table 36-10-0104-01: Expenditure GDP, chained 2017 $, SAAR
+    "unemp_on": 2063949,             # Table 14-10-0287-01: Ontario unemployment rate, SA (%)
+    "unemp_qc": 2063760,             # Table 14-10-0287-01: Quebec unemployment rate, SA (%)
+    "unemp_bc": 2064705,             # Table 14-10-0287-01: British Columbia unemployment rate, SA (%)
+    "unemp_ab": 2064516,             # Table 14-10-0287-01: Alberta unemployment rate, SA (%)
 }
 
 # Verified Bank of Canada Valet Series
 BOC_SERIES = {
     "policy_rate": "V39079",             # Target for the overnight rate (%)
     "usdcad": "FXUSDCAD",                # USD/CAD daily average exchange rate
+    "tbill_3m": "V39065",                # 3-month Treasury bill yield (%)
+    "tbill_6m": "V39066",                # 6-month Treasury bill yield (%)
+    "tbill_1y": "V39067",                # 1-year Treasury bill yield (%)
     "goc_2y": "BD.CDN.2YR.DQ.YLD",       # GoC 2-year benchmark bond yield (%)
+    "goc_3y": "BD.CDN.3YR.DQ.YLD",       # GoC 3-year benchmark bond yield (%)
     "goc_5y": "BD.CDN.5YR.DQ.YLD",       # GoC 5-year benchmark bond yield (%)
+    "goc_7y": "BD.CDN.7YR.DQ.YLD",       # GoC 7-year benchmark bond yield (%)
     "goc_10y": "BD.CDN.10YR.DQ.YLD",     # GoC 10-year benchmark bond yield (%)
     "goc_30y": "BD.CDN.LONG.DQ.YLD",     # GoC long-term benchmark bond yield (%)
+    "goc_rrb": "BD.CDN.RRB.DQ.YLD",      # GoC long-term Real Return Bond yield (%)
     "cpi_trim": "CPI_TRIM",              # BoC CPI-trim YoY (%)
     "cpi_median": "CPI_MEDIAN",          # BoC CPI-median YoY (%)
-    "cpi_common": "CPI_COMMON",          # BoC CPI-common YoY (%)
 }
+
+YIELD_CURVE_ORDER = [
+    ("3M", "tbill_3m"),
+    ("6M", "tbill_6m"),
+    ("1Y", "tbill_1y"),
+    ("2Y", "goc_2y"),
+    ("3Y", "goc_3y"),
+    ("5Y", "goc_5y"),
+    ("7Y", "goc_7y"),
+    ("10Y", "goc_10y"),
+    ("30Y", "goc_30y"),
+]
 
 
 def http_get_json(url: str, timeout: int = 15) -> dict[str, Any] | None:
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "CanVitals-ETL/1.0 (+https://github.com)"},
+        headers={"User-Agent": "MacroPulseNorth-ETL/1.1 (+https://github.com)"},
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -70,7 +91,7 @@ def http_post_json(url: str, payload: Any, timeout: int = 20) -> Any | None:
         data=body,
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "CanVitals-ETL/1.0 (+https://github.com)",
+            "User-Agent": "MacroPulseNorth-ETL/1.1 (+https://github.com)",
         },
         method="POST",
     )
@@ -148,6 +169,34 @@ def compute_yoy(points: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def compute_mom_diff(points: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Compute month-over-month net change (e.g., thousands of jobs)."""
+    out = []
+    for i in range(1, len(points)):
+        diff = points[i]["value"] - points[i - 1]["value"]
+        out.append({"date": points[i]["date"], "value": round(diff, 1)})
+    return out
+
+
+def compute_quarterly_annualized(points: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Convert quarterly chained-dollar GDP levels into q/q annualized % growth."""
+    out = []
+    for i in range(1, len(points)):
+        prev = points[i - 1]["value"]
+        curr = points[i]["value"]
+        if prev <= 0:
+            continue
+        ann = (((curr / prev) ** 4) - 1.0) * 100.0
+        d = points[i]["date"]
+        q_label = d
+        if len(d) >= 7 and d[4] == "-":
+            month = int(d[5:7])
+            q_num = (month - 1) // 3 + 1
+            q_label = f"{d[:4]}-Q{q_num}"
+        out.append({"date": q_label, "value": round(ann, 1)})
+    return out
+
+
 def main() -> int:
     if not DATA_PATH.exists():
         print(f"[error] Missing base snapshot at {DATA_PATH}", file=sys.stderr)
@@ -159,7 +208,8 @@ def main() -> int:
     # 1. Fetch Bank of Canada Valet series
     boc_live: dict[str, list[dict[str, Any]]] = {}
     for key, code in BOC_SERIES.items():
-        pts = fetch_boc_series(code, recent=60 if key in ("policy_rate", "usdcad", "goc_10y", "goc_2y") else 36)
+        recent = 45 if key not in ("cpi_trim", "cpi_median") else 36
+        pts = fetch_boc_series(code, recent=recent)
         if pts:
             boc_live[key] = pts
 
@@ -181,9 +231,26 @@ def main() -> int:
             snapshot["kpis"]["goc_10y"]["value"] = f"{latest['value']:.2f}%"
             snapshot["kpis"]["goc_10y"]["asOf"] = latest["date"]
         if "goc_10y" in boc_live and "goc_2y" in boc_live:
-            spread_bp = round((boc_live["goc_10y"][-1]["value"] - boc_live["goc_2y"][-1]["value"]) * 100)
-            snapshot["kpis"]["spread_10y2y"]["value"] = f"{spread_bp:+d} bp"
-            snapshot["kpis"]["spread_10y2y"]["asOf"] = boc_live["goc_10y"][-1]["date"]
+            y2_by_date = {p["date"]: p["value"] for p in boc_live["goc_2y"]}
+            spread_pts = []
+            for p in boc_live["goc_10y"]:
+                if p["date"] in y2_by_date:
+                    spread_pts.append({"date": p["date"], "value": round((p["value"] - y2_by_date[p["date"]]) * 100)})
+            if spread_pts:
+                snapshot["series"]["spread_10y2y"]["points"] = spread_pts[-24:]
+                latest_bp = spread_pts[-1]["value"]
+                snapshot["kpis"]["spread_10y2y"]["value"] = f"{latest_bp:+d} bp"
+                snapshot["kpis"]["spread_10y2y"]["asOf"] = spread_pts[-1]["date"]
+        if "goc_30y" in boc_live and "goc_rrb" in boc_live and "breakeven_10y" in snapshot["series"]:
+            rrb_by_date = {p["date"]: p["value"] for p in boc_live["goc_rrb"]}
+            be_pts = []
+            for p in boc_live["goc_30y"]:
+                if p["date"] in rrb_by_date:
+                    be_pts.append({"date": p["date"], "value": round(p["value"] - rrb_by_date[p["date"]], 2)})
+            if be_pts:
+                snapshot["series"]["breakeven_10y"]["points"] = be_pts[-24:]
+                snapshot["kpis"]["breakeven_10y"]["value"] = f"{be_pts[-1]['value']:.2f}%"
+                snapshot["kpis"]["breakeven_10y"]["asOf"] = be_pts[-1]["date"]
         if "cpi_trim" in boc_live:
             latest = boc_live["cpi_trim"][-1]
             snapshot["series"]["cpi_trim"]["points"] = boc_live["cpi_trim"][-24:]
@@ -195,6 +262,17 @@ def main() -> int:
             snapshot["kpis"]["cpi_median"]["value"] = f"{latest['value']:.1f}%"
             snapshot["kpis"]["cpi_median"]["asOf"] = latest["date"]
 
+        # Update full 9-tenor GoC Yield Curve (latest & ~1 month ago)
+        if all(key in boc_live for _, key in YIELD_CURVE_ORDER):
+            yc_latest = [round(boc_live[key][-1]["value"], 2) for _, key in YIELD_CURVE_ORDER]
+            yc_month_ago = [
+                round(boc_live[key][-22]["value"] if len(boc_live[key]) >= 22 else boc_live[key][0]["value"], 2)
+                for _, key in YIELD_CURVE_ORDER
+            ]
+            snapshot["yieldCurve"]["tenors"] = [label for label, _ in YIELD_CURVE_ORDER]
+            snapshot["yieldCurve"]["latest"] = yc_latest
+            snapshot["yieldCurve"]["monthAgo"] = yc_month_ago
+
     # 2. Fetch Statistics Canada WDS vectors
     sc_live = fetch_statcan_vectors(latest_n=36)
     if sc_live:
@@ -204,6 +282,16 @@ def main() -> int:
             snapshot["series"]["unemployment_rate"]["points"] = pts[-24:]
             snapshot["kpis"]["unemployment_rate"]["value"] = f"{pts[-1]['value']:.1f}%"
             snapshot["kpis"]["unemployment_rate"]["asOf"] = pts[-1]["date"]
+        if "employment_total" in sc_live:
+            emp_chg = compute_mom_diff(sc_live["employment_total"])
+            if emp_chg:
+                snapshot["series"]["employment_change"]["points"] = emp_chg[-20:]
+                latest_emp = emp_chg[-1]
+                snapshot["kpis"]["employment_change"]["value"] = f"{latest_emp['value']:+.1f}k"
+                snapshot["kpis"]["employment_change"]["asOf"] = latest_emp["date"]
+                if len(emp_chg) >= 3:
+                    avg3 = sum(p["value"] for p in emp_chg[-3:]) / 3.0
+                    snapshot["kpis"]["employment_change"]["delta"] = f"3-mo avg {avg3:+.0f}k"
         if "cpi_all_items" in sc_live:
             yoy = compute_yoy(sc_live["cpi_all_items"])
             if yoy:
@@ -215,9 +303,33 @@ def main() -> int:
             snapshot["series"]["housing_starts"]["points"] = pts[-24:]
             snapshot["kpis"]["housing_starts"]["value"] = f"{pts[-1]['value']:.1f}k"
             snapshot["kpis"]["housing_starts"]["asOf"] = pts[-1]["date"]
+        if "real_gdp_level" in sc_live:
+            gdp_ann = compute_quarterly_annualized(sc_live["real_gdp_level"])
+            if gdp_ann:
+                snapshot["series"]["real_gdp"]["points"] = gdp_ann[-15:]
+                latest_gdp = gdp_ann[-1]
+                snapshot["kpis"]["real_gdp"]["value"] = f"{latest_gdp['value']:.1f}%"
+                snapshot["kpis"]["real_gdp"]["asOf"] = latest_gdp["date"]
+                if len(gdp_ann) >= 2:
+                    delta_pp = latest_gdp["value"] - gdp_ann[-2]["value"]
+                    snapshot["kpis"]["real_gdp"]["delta"] = f"{delta_pp:+.1f} pp"
+
+        # Update provincial unemployment rates in the Provincial table
+        prov_map = {
+            "Ontario": "unemp_on",
+            "Quebec": "unemp_qc",
+            "British Columbia": "unemp_bc",
+            "Alberta & Prairies": "unemp_ab",
+        }
+        for row in snapshot.get("tables", {}).get("provinces", []):
+            vec_key = prov_map.get(row.get("region"))
+            if vec_key and vec_key in sc_live and sc_live[vec_key]:
+                row["unemployment"] = f"{sc_live[vec_key][-1]['value']:.1f}%"
 
     if updated_sources:
-        snapshot["meta"]["lastUpdated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        now = datetime.now(timezone.utc)
+        snapshot["meta"]["lastUpdated"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        snapshot["meta"]["asOfLabel"] = now.strftime("%b %d, %Y").replace(" 0", " ")
         snapshot["meta"]["liveSyncSources"] = updated_sources
         DATA_PATH.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
         print(f"[ok] Updated {DATA_PATH} from {', '.join(updated_sources)}")
