@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "MacroPulse North \u2014 Canadian Macroeconomic Hub",
-    "asOfLabel": "Dec 11, 2026",
-    "lastUpdated": "2026-12-11T15:23:42Z",
+    "asOfLabel": "Dec 14, 2026",
+    "lastUpdated": "2026-12-14T15:44:02Z",
     "liveSyncSources": [
       "Bank of Canada Valet API",
       "Statistics Canada WDS"
@@ -52,11 +52,11 @@
     "cpi_headline": {
       "id": "cpi_headline",
       "label": "Headline CPI",
-      "value": "3.1%",
+      "value": "2.4%",
       "unit": "YoY",
       "delta": "+0.1 pp m/m",
       "tone": "warn",
-      "asOf": "2026-10",
+      "asOf": "2026-11",
       "section": "inflation",
       "source": "Statistics Canada CPI (Vector 41690973)",
       "seriesKey": "cpi_headline"
@@ -92,7 +92,7 @@
       "unit": "Overnight",
       "delta": "+25 bp Dec 9",
       "tone": "warn",
-      "asOf": "2026-12-10",
+      "asOf": "2026-12-11",
       "section": "markets",
       "source": "Bank of Canada Valet (V39079)",
       "seriesKey": "policy_rate"
@@ -104,7 +104,7 @@
       "unit": "EOD Yield",
       "delta": "+48 bp YTD",
       "tone": "neutral",
-      "asOf": "2026-12-10",
+      "asOf": "2026-12-11",
       "section": "markets",
       "source": "Bank of Canada Valet (BD.CDN.10YR.DQ.YLD)",
       "seriesKey": "goc_10y"
@@ -112,11 +112,11 @@
     "spread_10y2y": {
       "id": "spread_10y2y",
       "label": "10Y\u20132Y Spread",
-      "value": "+40 bp",
+      "value": "+44 bp",
       "unit": "GoC Slope",
       "delta": "10Y 3.62% \u2212 2Y 3.45%",
       "tone": "pos",
-      "asOf": "2026-12-10",
+      "asOf": "2026-12-11",
       "section": "markets",
       "source": "Bank of Canada Valet (10Y minus 2Y)",
       "seriesKey": "spread_10y2y"
@@ -124,11 +124,11 @@
     "usdcad": {
       "id": "usdcad",
       "label": "USD / CAD",
-      "value": "1.4378",
+      "value": "1.4371",
       "unit": "CAD per USD",
       "delta": "+4.9% YTD",
       "tone": "warn",
-      "asOf": "2026-12-10",
+      "asOf": "2026-12-11",
       "section": "markets",
       "source": "Bank of Canada Valet (FXUSDCAD)",
       "seriesKey": "usdcad"
@@ -184,11 +184,11 @@
     "breakeven_10y": {
       "id": "breakeven_10y",
       "label": "10Y Breakeven",
-      "value": "2.17%",
+      "value": "2.14%",
       "unit": "Implied CPI",
       "delta": "-3 bp m/m",
       "tone": "pos",
-      "asOf": "2026-12-10",
+      "asOf": "2026-12-11",
       "section": "markets",
       "source": "Bank of Canada GoC Nominal minus RRB",
       "seriesKey": "breakeven_10y"
@@ -1950,10 +1950,6 @@
       "color": "#dc2626",
       "points": [
         {
-          "date": "2016-11",
-          "value": 1.18
-        },
-        {
           "date": "2016-12",
           "value": 1.5
         },
@@ -2428,6 +2424,10 @@
         {
           "date": "2026-10",
           "value": 3.09
+        },
+        {
+          "date": "2026-11",
+          "value": 2.36
         }
       ]
     },
@@ -4861,7 +4861,7 @@
         },
         {
           "date": "2026-12",
-          "value": 40
+          "value": 44
         }
       ]
     },
@@ -5351,7 +5351,7 @@
         },
         {
           "date": "2026-12",
-          "value": 1.4378
+          "value": 1.4371
         }
       ]
     },
@@ -7295,7 +7295,7 @@
         },
         {
           "date": "2026-12",
-          "value": 2.17
+          "value": 2.14
         }
       ]
     },
@@ -7917,35 +7917,35 @@
       {
         "region": "Ontario",
         "unemployment": "7.2%",
-        "cpiYoy": "2.5%",
+        "cpiYoy": "1.9%",
         "startsSaar": "74.2k",
         "trend": "Toronto starts trend -10%; rent (+1.1%) moderating CPI"
       },
       {
         "region": "Quebec",
         "unemployment": "5.3%",
-        "cpiYoy": "3.4%",
+        "cpiYoy": "2.8%",
         "startsSaar": "55.7k",
         "trend": "Montr\u00e9al multi-unit trend +6%; +16k Nov jobs"
       },
       {
         "region": "British Columbia",
         "unemployment": "5.9%",
-        "cpiYoy": "2.5%",
+        "cpiYoy": "1.8%",
         "startsSaar": "35.4k",
         "trend": "Vancouver trend +2%; +14k Nov jobs, slower rents"
       },
       {
         "region": "Alberta & Prairies",
         "unemployment": "6.9%",
-        "cpiYoy": "3.4%",
+        "cpiYoy": "2.6%",
         "startsSaar": "47.2k",
         "trend": "AB 6.9% / SK 5.9% / MB 4.6% unemp; AB CPI 3.3%"
       },
       {
         "region": "Atlantic Canada",
         "unemployment": "7.3%",
-        "cpiYoy": "5.9%",
+        "cpiYoy": "4.7%",
         "startsSaar": "13.8k",
         "trend": "Energy-driven CPI (NS 5.9%, PEI 5.2%); NB +3.1k jobs"
       }
