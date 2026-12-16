@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "MacroPulse North \u2014 Canadian Macroeconomic Hub",
-    "asOfLabel": "Dec 15, 2026",
-    "lastUpdated": "2026-12-15T15:26:04Z",
+    "asOfLabel": "Dec 16, 2026",
+    "lastUpdated": "2026-12-16T14:39:19Z",
     "liveSyncSources": [
       "Bank of Canada Valet API",
       "Statistics Canada WDS"
@@ -88,7 +88,7 @@
     "policy_rate": {
       "id": "policy_rate",
       "label": "BoC Policy Rate",
-      "value": "2.50%",
+      "value": "2.75%",
       "unit": "Overnight",
       "delta": "+25 bp Dec 9",
       "tone": "warn",
@@ -100,11 +100,11 @@
     "goc_10y": {
       "id": "goc_10y",
       "label": "GoC 10-Year",
-      "value": "3.55%",
+      "value": "3.56%",
       "unit": "EOD Yield",
       "delta": "+48 bp YTD",
       "tone": "neutral",
-      "asOf": "2026-12-14",
+      "asOf": "2026-12-15",
       "section": "markets",
       "source": "Bank of Canada Valet (BD.CDN.10YR.DQ.YLD)",
       "seriesKey": "goc_10y"
@@ -112,11 +112,11 @@
     "spread_10y2y": {
       "id": "spread_10y2y",
       "label": "10Y\u20132Y Spread",
-      "value": "+41 bp",
+      "value": "+43 bp",
       "unit": "GoC Slope",
       "delta": "10Y 3.62% \u2212 2Y 3.45%",
       "tone": "pos",
-      "asOf": "2026-12-14",
+      "asOf": "2026-12-15",
       "section": "markets",
       "source": "Bank of Canada Valet (10Y minus 2Y)",
       "seriesKey": "spread_10y2y"
@@ -124,11 +124,11 @@
     "usdcad": {
       "id": "usdcad",
       "label": "USD / CAD",
-      "value": "1.4428",
+      "value": "1.4412",
       "unit": "CAD per USD",
       "delta": "+4.9% YTD",
       "tone": "warn",
-      "asOf": "2026-12-14",
+      "asOf": "2026-12-15",
       "section": "markets",
       "source": "Bank of Canada Valet (FXUSDCAD)",
       "seriesKey": "usdcad"
@@ -136,11 +136,11 @@
     "housing_starts": {
       "id": "housing_starts",
       "label": "Housing Starts",
-      "value": "244.6k",
+      "value": "258.4k",
       "unit": "SAAR",
       "delta": "-2.2% m/m",
       "tone": "neutral",
-      "asOf": "2026-10",
+      "asOf": "2026-11",
       "section": "housing",
       "source": "CMHC / StatCan (Table 34-10-0158-01)",
       "seriesKey": "housing_starts"
@@ -184,11 +184,11 @@
     "breakeven_10y": {
       "id": "breakeven_10y",
       "label": "10Y Breakeven",
-      "value": "2.13%",
+      "value": "2.10%",
       "unit": "Implied CPI",
       "delta": "-3 bp m/m",
       "tone": "pos",
-      "asOf": "2026-12-14",
+      "asOf": "2026-12-15",
       "section": "markets",
       "source": "Bank of Canada GoC Nominal minus RRB",
       "seriesKey": "breakeven_10y"
@@ -3889,7 +3889,7 @@
         },
         {
           "date": "2026-12",
-          "value": 2.5
+          "value": 2.75
         }
       ]
     },
@@ -4379,7 +4379,7 @@
         },
         {
           "date": "2026-12",
-          "value": 3.55
+          "value": 3.56
         }
       ]
     },
@@ -4869,7 +4869,7 @@
         },
         {
           "date": "2026-12",
-          "value": 41
+          "value": 43
         }
       ]
     },
@@ -5359,7 +5359,7 @@
         },
         {
           "date": "2026-12",
-          "value": 1.4428
+          "value": 1.4412
         }
       ]
     },
@@ -5371,10 +5371,6 @@
       "source": "CMHC / StatCan (Table 34-10-0158-01)",
       "color": "#f97316",
       "points": [
-        {
-          "date": "2016-11",
-          "value": 185.786
-        },
         {
           "date": "2016-12",
           "value": 202.693
@@ -5841,15 +5837,19 @@
         },
         {
           "date": "2026-08",
-          "value": 241.991
+          "value": 241.476
         },
         {
           "date": "2026-09",
-          "value": 250.072
+          "value": 249.652
         },
         {
           "date": "2026-10",
-          "value": 244.558
+          "value": 243.442
+        },
+        {
+          "date": "2026-11",
+          "value": 258.438
         }
       ]
     },
@@ -7303,7 +7303,7 @@
         },
         {
           "date": "2026-12",
-          "value": 2.13
+          "value": 2.1
         }
       ]
     },
