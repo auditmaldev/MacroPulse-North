@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "MacroPulse North \u2014 Canadian Macroeconomic Hub",
-    "asOfLabel": "Dec 17, 2026",
-    "lastUpdated": "2026-12-17T14:37:43Z",
+    "asOfLabel": "Dec 18, 2026",
+    "lastUpdated": "2026-12-18T14:36:22Z",
     "liveSyncSources": [
       "Bank of Canada Valet API",
       "Statistics Canada WDS"
@@ -92,7 +92,7 @@
       "unit": "Overnight",
       "delta": "+25 bp Dec 9",
       "tone": "warn",
-      "asOf": "2026-12-15",
+      "asOf": "2026-12-17",
       "section": "markets",
       "source": "Bank of Canada Valet (V39079)",
       "seriesKey": "policy_rate"
@@ -124,11 +124,11 @@
     "usdcad": {
       "id": "usdcad",
       "label": "USD / CAD",
-      "value": "1.4470",
+      "value": "1.4449",
       "unit": "CAD per USD",
       "delta": "+4.9% YTD",
       "tone": "warn",
-      "asOf": "2026-12-16",
+      "asOf": "2026-12-17",
       "section": "markets",
       "source": "Bank of Canada Valet (FXUSDCAD)",
       "seriesKey": "usdcad"
@@ -5359,7 +5359,7 @@
         },
         {
           "date": "2026-12",
-          "value": 1.447
+          "value": 1.4449
         }
       ]
     },
