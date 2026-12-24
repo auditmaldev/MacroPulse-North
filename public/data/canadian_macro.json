@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "MacroPulse North \u2014 Canadian Macroeconomic Hub",
-    "asOfLabel": "Dec 23, 2026",
-    "lastUpdated": "2026-12-23T14:39:58Z",
+    "asOfLabel": "Dec 24, 2026",
+    "lastUpdated": "2026-12-24T14:38:24Z",
     "liveSyncSources": [
       "Bank of Canada Valet API",
       "Statistics Canada WDS"
@@ -92,7 +92,7 @@
       "unit": "Overnight",
       "delta": "+25 bp Dec 9",
       "tone": "warn",
-      "asOf": "2026-12-22",
+      "asOf": "2026-12-23",
       "section": "markets",
       "source": "Bank of Canada Valet (V39079)",
       "seriesKey": "policy_rate"
@@ -104,7 +104,7 @@
       "unit": "EOD Yield",
       "delta": "+48 bp YTD",
       "tone": "neutral",
-      "asOf": "2026-12-22",
+      "asOf": "2026-12-23",
       "section": "markets",
       "source": "Bank of Canada Valet (BD.CDN.10YR.DQ.YLD)",
       "seriesKey": "goc_10y"
@@ -112,11 +112,11 @@
     "spread_10y2y": {
       "id": "spread_10y2y",
       "label": "10Y\u20132Y Spread",
-      "value": "+45 bp",
+      "value": "+46 bp",
       "unit": "GoC Slope",
       "delta": "10Y 3.62% \u2212 2Y 3.45%",
       "tone": "pos",
-      "asOf": "2026-12-22",
+      "asOf": "2026-12-23",
       "section": "markets",
       "source": "Bank of Canada Valet (10Y minus 2Y)",
       "seriesKey": "spread_10y2y"
@@ -124,11 +124,11 @@
     "usdcad": {
       "id": "usdcad",
       "label": "USD / CAD",
-      "value": "1.4347",
+      "value": "1.4377",
       "unit": "CAD per USD",
       "delta": "+4.9% YTD",
       "tone": "warn",
-      "asOf": "2026-12-22",
+      "asOf": "2026-12-23",
       "section": "markets",
       "source": "Bank of Canada Valet (FXUSDCAD)",
       "seriesKey": "usdcad"
@@ -184,11 +184,11 @@
     "breakeven_10y": {
       "id": "breakeven_10y",
       "label": "10Y Breakeven",
-      "value": "2.14%",
+      "value": "2.13%",
       "unit": "Implied CPI",
       "delta": "-3 bp m/m",
       "tone": "pos",
-      "asOf": "2026-12-22",
+      "asOf": "2026-12-23",
       "section": "markets",
       "source": "Bank of Canada GoC Nominal minus RRB",
       "seriesKey": "breakeven_10y"
@@ -4869,7 +4869,7 @@
         },
         {
           "date": "2026-12",
-          "value": 45
+          "value": 46
         }
       ]
     },
@@ -5359,7 +5359,7 @@
         },
         {
           "date": "2026-12",
-          "value": 1.4347
+          "value": 1.4377
         }
       ]
     },
@@ -7303,7 +7303,7 @@
         },
         {
           "date": "2026-12",
-          "value": 2.14
+          "value": 2.13
         }
       ]
     },
